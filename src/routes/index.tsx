@@ -45,22 +45,6 @@ const LOGO_ASSETS = {
 } as const;
 
 export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      { title: "MIVAAN — Digital Marketing Agency in Surat" },
-      {
-        name: "description",
-        content:
-          "MIVAAN Digital Solutions: digital marketing, websites, landing pages, social media, and growth systems crafted from Surat.",
-      },
-      { property: "og:title", content: "MIVAAN — Digital Marketing Agency in Surat" },
-      {
-        property: "og:description",
-        content:
-          "Digital marketing, websites, landing pages, social media, and growth systems crafted from Surat.",
-      },
-    ],
-  }),
   component: Index,
 });
 
