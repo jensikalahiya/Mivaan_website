@@ -636,15 +636,16 @@ function Services() {
                     aria-hidden="true"
                     loading={i === 0 ? "eager" : "lazy"}
                     decoding="async"
-                    className={`pointer-events-none absolute inset-0 h-full w-full object-cover transition-all duration-700 ${
+                    className={`pointer-events-none absolute inset-0 h-full w-full bg-[#050505] object-contain transition-all duration-700 ${
                       isActive
                         ? "scale-100 opacity-100 saturate-125"
-                        : "scale-110 opacity-80 saturate-75 group-hover:opacity-100 group-hover:saturate-100"
+                        : "scale-100 opacity-80 saturate-75 group-hover:opacity-100 group-hover:saturate-100"
                     }`}
                   />
+                  <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-[62%] bg-gradient-to-t from-black via-black/80 to-transparent" />
                   <span
                     aria-hidden
-                    className={`absolute inset-x-0 bottom-0 h-0.5 origin-left bg-[#E30613] transition-transform duration-700 ${
+                     className={`absolute inset-x-0 bottom-0 z-[2] h-0.5 origin-left bg-[#E30613] transition-transform duration-700 ${
                       isActive ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"
                     }`}
                   />
@@ -1095,15 +1096,19 @@ function Work() {
                 className="group relative h-[390px] w-[80vw] max-w-[calc(100vw-4.5rem)] shrink-0 snap-start overflow-hidden rounded-2xl border border-white/10 bg-[#101010] sm:h-[440px] sm:w-[78vw] sm:max-w-[620px] md:h-[540px] md:w-[58vw] md:max-w-[780px] lg:w-[720px]"
               >
                 {/* 3D portfolio art is rendered in the background layer below. */}
-                <div
-                  aria-hidden
-                  className="absolute inset-0"
-                  style={{
-                    backgroundImage: "linear-gradient(180deg, rgba(0,0,0,0.08) 0%, rgba(0,0,0,0.72) 100%), url('/portfolio-3d-sprite.png')",
-                    backgroundSize: "100% 100%, 300% 200%",
-                    backgroundPosition: `center, ${p.artPosition}`,
-                  }}
-                />
+                <div aria-hidden className="absolute inset-0 bg-[#050505]">
+                  <div className="absolute inset-y-0 left-1/2 aspect-square -translate-x-1/2 overflow-hidden">
+                    <div
+                      className="absolute -inset-[5%]"
+                      style={{
+                        backgroundImage: "url('/portfolio-3d-sprite.png')",
+                        backgroundSize: "300% 200%",
+                        backgroundPosition: p.artPosition,
+                      }}
+                    />
+                  </div>
+                  <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.04),rgba(0,0,0,0.32))]" />
+                </div>
                 <a
                   href="#contact"
                   aria-label={`Open preview for ${p.t}`}
