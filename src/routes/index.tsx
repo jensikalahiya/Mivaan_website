@@ -277,14 +277,14 @@ function Hero() {
         <div className="grid items-center gap-10 lg:grid-cols-[1.08fr_0.92fr] xl:gap-16">
           <div>
             <Reveal delay={120}>
-              <h1 className="font-display max-w-5xl text-balance text-[clamp(2.65rem,13vw,6.75rem)] text-white">
+              <h1 className="font-display text-[clamp(1.5rem,4.0vw,4.0rem)] max-w-5xl text-balance text-white">
                 Marketing that turns attention into{" "}
                 <span className="block text-[#E30613]">qualified leads.</span>
               </h1>
             </Reveal>
 
             <Reveal delay={220} className="mt-6 max-w-2xl sm:mt-8">
-              <p className="text-base leading-relaxed text-[#B3B3B3] sm:text-lg md:text-xl">
+              <p className="text-base leading-relaxed text-[#B3B3B3]">
                 MIVAAN builds campaign funnels, landing pages, social content
                 and websites that help ambitious brands grow with clarity,
                 consistency and measurable results.
@@ -421,7 +421,7 @@ function HeroLegacy() {
         </Reveal>
 
         <Reveal delay={120}>
-          <h1 className="font-display mt-8 text-[clamp(2.75rem,9vw,8rem)] text-white text-balance">
+          <h1 className="font-display mt-8 text-[clamp(1.5rem,4.0vw,4.0rem)] text-white text-balance">
             Digital systems
             <br />
             with <span className="text-[#E30613]">cinematic</span> craft.
@@ -522,7 +522,7 @@ function Services() {
       t: "Digital Marketing",
       d: "Revenue-focused campaigns and funnels built to turn attention into qualified conversations.",
       icon: Megaphone,
-      image: "/digital-marketing.png",
+      image: "/Digital-marketing-3D.png",
       line: "Ads, funnels and promotion systems for measurable growth.",
       tags: [
         "Google Ads",
@@ -537,7 +537,7 @@ function Services() {
       t: "Website Design",
       d: "Sharp, fast, responsive websites that make your brand credible and easy to act on.",
       icon: Code2,
-      image: "/website-design.png",
+      image: "/website-design-3D.png",
       line: "Strategy, UX and responsive design in one polished build.",
       tags: ["Responsive Design", "CMS Ready", "SEO Structure", "Performance"],
     },
@@ -546,7 +546,7 @@ function Services() {
       t: "Landing Page Design",
       d: "Campaign pages designed around one action, one message and a clean conversion path.",
       icon: MousePointerClick,
-      image: "/landing-page-design.png",
+      image: "/landing-page-design-3D.png",
       line: "Launch pages for offers, lead magnets, events and paid campaigns.",
       tags: ["Offer Framing", "A/B Ready", "Lead Capture", "Conversion Copy"],
     },
@@ -555,7 +555,7 @@ function Services() {
       t: "Graphic Design",
       d: "Visual assets that make every post, campaign and pitch feel unmistakably on-brand.",
       icon: Palette,
-      image: "/graphic-design.png",
+      image: "/graphic-design-3D.png",
       line: "Creative production for launches, ads, decks and daily brand touchpoints.",
       tags: ["Ad Creatives", "Brand Kits", "Social Posts", "Sales Collateral"],
     },
@@ -564,7 +564,7 @@ function Services() {
       t: "Social Media Management",
       d: "Consistent content systems for brands that need to show up with clarity and momentum.",
       icon: Share2,
-      image: "/social-media-management.png",
+      image: "/social-media-management-3D.png",
       line: "Planning, creative direction, publishing and performance feedback.",
       tags: ["Content Calendar", "Community", "Reels & Stories", "Reporting"],
     },
@@ -590,7 +590,7 @@ function Services() {
             <span className="text-xs font-bold uppercase tracking-[0.26em] text-[#F9232F]">
               ◆ Services
             </span>
-            <h2 className="font-display mt-4 max-w-6xl text-balance text-[clamp(2.15rem,8vw,5rem)] text-white">
+            <h2 className="font-display mt-4 max-w-6xl text-balance text-[clamp(1.5rem,4.0vw,4.0rem)] text-white">
               Growth services{" "}
               with <span className="text-[#E30613]">brand</span> discipline.
             </h2>
@@ -784,7 +784,7 @@ function ServicesLegacy() {
             <span className="text-xs font-bold uppercase tracking-[0.26em] text-[#F9232F]">
               ◆ Expertise
             </span>
-            <h2 className="font-display mt-4 text-[clamp(2.25rem,6vw,5rem)] text-white text-balance max-w-3xl">
+            <h2 className="font-display mt-4 text-[clamp(1.5rem,4.0vw,4.0rem)] text-white text-balance max-w-3xl">
               Four disciplines.
               <br />
               One <span className="text-[#E30613]">obsessive</span> standard.
@@ -847,6 +847,7 @@ function Work() {
       visual: "website",
       span: "md:col-span-2 md:row-span-2",
       h: "h-[520px]",
+      artPosition: "0% 0%",
     },
     {
       t: "Real Estate Lead Page",
@@ -857,6 +858,7 @@ function Work() {
       visual: "landing",
       span: "",
       h: "h-[250px]",
+      artPosition: "50% 0%",
     },
     {
       t: "Social Brand Kit",
@@ -867,6 +869,7 @@ function Work() {
       visual: "social",
       span: "",
       h: "h-[250px]",
+      artPosition: "100% 0%",
     },
     {
       t: "Meta Ads Campaign",
@@ -877,6 +880,7 @@ function Work() {
       visual: "ads",
       span: "",
       h: "h-[250px]",
+      artPosition: "0% 100%",
     },
     {
       t: "E-commerce Growth Build",
@@ -887,6 +891,7 @@ function Work() {
       visual: "commerce",
       span: "",
       h: "h-[250px]",
+      artPosition: "50% 100%",
     },
     {
       t: "Local Business Growth Story",
@@ -897,6 +902,7 @@ function Work() {
       visual: "growth",
       span: "md:col-span-2",
       h: "h-[300px]",
+      artPosition: "100% 100%",
     },
   ];
   const railRef = useRef<HTMLDivElement | null>(null);
@@ -962,7 +968,7 @@ function Work() {
     }, 0);
   };
 
-  const renderProjectVisual = (visual: string) => {
+  /* Legacy corner graphics are disabled in favour of the 3D portfolio artwork.
     switch (visual) {
       case "website":
         return (
@@ -1045,7 +1051,7 @@ function Work() {
           </div>
         );
     }
-  };
+  */
 
   return (
     <section id="work" className="relative bg-[#0A0A0A] py-16 md:py-28 grain">
@@ -1053,7 +1059,7 @@ function Work() {
         <div className="flex flex-wrap items-end justify-between gap-6">
           <Reveal>
             <span className="text-xs font-bold uppercase tracking-[0.26em] text-[#F9232F]">Portfolio / Previous Work</span>
-            <h2 className="font-display mt-4 max-w-7xl text-[clamp(2.1rem,7.4vw,5rem)] text-white text-balance">
+            <h2 className="font-display mt-4 max-w-7xl text-[clamp(1.5rem,4.0vw,4.0rem)] text-white text-balance">
               Proof across websites, campaigns and
               <span className="text-[#E30613]"> creative systems.</span>
             </h2>
@@ -1088,17 +1094,14 @@ function Work() {
                 delay={i * 60}
                 className="group relative h-[390px] w-[80vw] max-w-[calc(100vw-4.5rem)] shrink-0 snap-start overflow-hidden rounded-2xl border border-white/10 bg-[#101010] sm:h-[440px] sm:w-[78vw] sm:max-w-[620px] md:h-[540px] md:w-[58vw] md:max-w-[780px] lg:w-[720px]"
               >
-                {renderProjectVisual(p.visual)}
+                {/* 3D portfolio art is rendered in the background layer below. */}
                 <div
                   aria-hidden
                   className="absolute inset-0"
                   style={{
-                    background:
-                      i % 3 === 0
-                        ? "radial-gradient(circle at 30% 30%, #E30613 0%, #1a0008 40%, #000 80%)"
-                        : i % 3 === 1
-                          ? "linear-gradient(135deg, #0A0A0A 0%, #1a1a1a 50%, #E30613 140%)"
-                          : "conic-gradient(from 210deg at 70% 60%, #E30613, #0A0A0A 40%, #000 70%, #E30613 100%)",
+                    backgroundImage: "linear-gradient(180deg, rgba(0,0,0,0.08) 0%, rgba(0,0,0,0.72) 100%), url('/portfolio-3d-sprite.png')",
+                    backgroundSize: "100% 100%, 300% 200%",
+                    backgroundPosition: `center, ${p.artPosition}`,
                   }}
                 />
                 <a
@@ -1192,7 +1195,7 @@ function Process() {
       <div className="page-shell">
         <Reveal>
           <span className="text-xs font-bold uppercase tracking-[0.26em] text-[#F9232F]">◆ Our Process</span>
-          <h2 className="font-display mt-4 max-w-7xl text-[clamp(2.1rem,7.2vw,5rem)] text-white text-balance">
+          <h2 className="font-display mt-4 max-w-7xl text-[clamp(1.5rem,4.0vw,4.0rem)] text-white text-balance">
             A method built for <span className="text-[#E30613]">momentum</span>.
           </h2>
         </Reveal>
@@ -1282,7 +1285,7 @@ function Why() {
         <div className="grid gap-10 items-end lg:grid-cols-[1.05fr_0.95fr] lg:gap-20">
           <Reveal>
             <span className="text-xs font-bold uppercase tracking-[0.26em] text-[#F9232F]">About MIVAAN</span>
-            <h2 className="font-display mt-4 max-w-6xl text-[clamp(2.1rem,7.2vw,4.5rem)] text-white text-balance">
+            <h2 className="font-display mt-4 max-w-6xl text-[clamp(1.5rem,4.0vw,4.0rem)] text-white text-balance">
               A growth partner for brands that want
               <span className="text-[#E30613]"> clarity and leads.</span>
             </h2>
@@ -1404,7 +1407,7 @@ function Industries() {
         <div className="flex flex-wrap items-end justify-between gap-6 md:gap-8">
           <Reveal>
             <span className="text-xs font-bold uppercase tracking-[0.26em] text-[#F9232F]">Industries We Serve</span>
-            <h2 className="font-display mt-4 max-w-7xl text-[clamp(2.1rem,7.2vw,5rem)] text-white text-balance">
+            <h2 className="font-display mt-4 max-w-7xl text-[clamp(1.5rem,4.0vw,4.0rem)] text-white text-balance">
               Domain-aware marketing for brands with
               <span className="text-[#E30613]"> real growth goals.</span>
             </h2>
@@ -1504,7 +1507,7 @@ function WhyChooseUs() {
       <div className="page-shell">
         <Reveal>
           <span className="text-xs font-bold uppercase tracking-[0.26em] text-[#F9232F]">Why Choose Us</span>
-          <h2 className="font-display mt-4 max-w-7xl text-[clamp(2.1rem,7.2vw,5rem)] text-white text-balance">
+          <h2 className="font-display mt-4 max-w-7xl text-[clamp(1.5rem,4.0vw,4.0rem)] text-white text-balance">
             Strategic execution that makes growth feel
             <span className="text-[#E30613]"> less random.</span>
           </h2>
@@ -1832,7 +1835,7 @@ function FlowerBloomFeature() {
             <span className="text-xs font-bold uppercase tracking-[0.26em] text-[#F9232F]">
               Growth in motion
             </span>
-            <h2 className="font-display mt-4 text-[clamp(2.05rem,11vw,5.5rem)] text-white text-balance md:mt-5">
+            <h2 className="font-display mt-4 text-[clamp(1.5rem,4.0vw,4.0rem)] text-white text-balance md:mt-5">
               Growth blooms with the
               <span className="text-[#E30613]"> right strategy.</span>
             </h2>
@@ -1871,7 +1874,7 @@ function Contact() {
           <div>
             <Reveal>
               <span className="text-xs font-bold uppercase tracking-[0.26em] text-[#F9232F]">◆ Let's build</span>
-              <h2 className="font-display mt-4 text-[clamp(2.15rem,13vw,6rem)] text-white text-balance">
+              <h2 className="font-display mt-4 text-[clamp(1.5rem,4.0vw,4.0rem)] text-white text-balance">
                 Start a
                 <br />
                 <span className="text-[#E30613]">project.</span>
@@ -1884,17 +1887,14 @@ function Contact() {
 
             <Reveal delay={120} className="mt-10 space-y-5 md:mt-12">
               {[
-                ["Email", "mivaanmarketing@gmail.com"],
-                ["Mobile", "7041438646 / 9067853260"],
-                [
-                  "Studio",
-                  "207-208, Nishal Arcade, Nishal Circle, Pal, Adajan, Surat - 394510",
-                ],
+                ["Email", "mivaanmarketing@gmail.com", "mailto:mivaanmarketing@gmail.com"],
+                ["Mobile", "7041438646 / 9067853260", "tel:+917041438646"],
+                ["Studio", "207-208, Nishal Arcade, Nishal Circle, Pal, Adajan, Surat - 394510", "https://www.google.com/maps/search/?api=1&query=207-208%2C%20Nishal%20Arcade%2C%20Nishal%20Circle%2C%20Pal%2C%20Adajan%2C%20Surat%20-%20394510"],
                 ["Hours", "Mon - Fri · 9am to 6pm IST"],
-              ].map(([k, v]) => (
+              ].map(([k, v, href]) => (
                 <div key={k} className="flex flex-col gap-2 border-t border-white/10 pt-5 sm:flex-row sm:items-start sm:gap-6">
                   <span className="w-20 shrink-0 text-xs uppercase tracking-[0.25em] text-[#B3B3B3]">{k}</span>
-                  <span className="break-words text-white">{v}</span>
+                  {href ? <a href={href} target={k === "Studio" ? "_blank" : undefined} rel={k === "Studio" ? "noreferrer" : undefined} className="break-words text-white underline-offset-4 transition-colors hover:text-[#E30613] hover:underline">{v}</a> : <span className="break-words text-white">{v}</span>}
                 </div>
               ))}
             </Reveal>
@@ -2009,23 +2009,35 @@ function Footer() {
   ];
 
   return (
-    <footer className="relative border-t border-white/10 bg-black pb-8 pt-16 md:pt-20">
+    <footer className="relative border-t border-white/10 bg-[#060606] pb-8 pt-14 md:pt-20">
       <div className="page-shell">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr] lg:gap-12">
+        <div className="mb-10 flex flex-col gap-6 border-b border-white/10 pb-8 sm:mb-12 sm:flex-row sm:items-end sm:justify-between sm:pb-10">
           <div>
-            <Logo imageClassName="h-12 sm:h-14" />
-            <p className="mt-5 max-w-xs text-sm leading-relaxed text-[#B3B3B3] sm:mt-6">
-              MIVAAN Digital Solutions. A premium studio crafting brands,
-              interfaces and growth systems from Surat.
+            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#E30613]">MIVAAN Digital Solutions</p>
+            <p className="mt-3 max-w-lg text-sm leading-relaxed text-[#B3B3B3]">
+              Strategy, design and campaigns that give ambitious brands a clearer route to growth.
+            </p>
+          </div>
+          <a href="#contact" className="group inline-flex w-fit items-center gap-2 rounded-full border border-white/20 px-5 py-3 text-sm font-medium text-white transition hover:border-[#E30613] hover:bg-[#E30613]">
+            Start a conversation
+            <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden />
+          </a>
+        </div>
+        <div className="grid gap-12 border-b border-white/10 pb-12 sm:grid-cols-2 lg:grid-cols-[1.45fr_0.8fr_1.45fr_0.7fr] lg:gap-12">
+          <div>
+            <Logo imageClassName="h-10 sm:h-11" />
+            <p className="mt-5 max-w-sm text-sm leading-relaxed text-[#B3B3B3] sm:mt-6">
+              MIVAAN is a growth-focused digital partner for brands ready to
+              turn attention into a meaningful pipeline.
             </p>
           </div>
 
           <div className="min-w-0">
-            <div className="text-xs uppercase tracking-[0.25em] text-[#E30613]">Studio</div>
+            <div className="text-xs font-semibold uppercase tracking-[0.22em] text-[#E30613]">Explore</div>
             <ul className="mt-5 space-y-3 sm:mt-6">
               {studioLinks.map((item) => (
                 <li key={item}>
-                  <a href="#" className="text-sm text-white/80 transition-colors hover:text-white">
+                  <a href={`#${item.toLowerCase()}`} className="text-sm text-white/80 transition-colors hover:text-white">
                     {item}
                   </a>
                 </li>
@@ -2034,7 +2046,7 @@ function Footer() {
           </div>
 
           <div className="min-w-0">
-            <div className="text-xs uppercase tracking-[0.25em] text-[#E30613]">Contact</div>
+            <div className="text-xs font-semibold uppercase tracking-[0.22em] text-[#E30613]">Contact</div>
             <ul className="mt-5 space-y-4 sm:mt-6">
               {contactItems.map(({ label, value, href, icon: Icon }) => (
                 <li key={label}>
@@ -2055,7 +2067,7 @@ function Footer() {
           </div>
 
           <div className="min-w-0">
-            <div className="text-xs uppercase tracking-[0.25em] text-[#E30613]">Social</div>
+            <div className="text-xs font-semibold uppercase tracking-[0.22em] text-[#E30613]">Connect</div>
             <div className="mt-5 flex flex-wrap gap-3 sm:mt-6">
               {socialItems.map(({ label, href, icon: Icon }) => (
                 <a
@@ -2074,22 +2086,13 @@ function Footer() {
           </div>
         </div>
 
-        {/* Massive wordmark */}
-        <div className="mt-10 overflow-hidden md:mt-14">
-          <img
-            src={LOGO_ASSETS.wordmarkLight}
-            alt="MIVAAN"
-            loading="lazy"
-            decoding="async"
-            className="w-full max-w-none select-none opacity-[0.08]"
-          />
-        </div>
+        <div className="h-px bg-gradient-to-r from-transparent via-[#E30613]/50 to-transparent" />
 
-        <div className="mt-8 flex flex-col items-start justify-between gap-4 border-t border-white/10 pt-6 text-xs text-[#B3B3B3] sm:flex-row sm:flex-wrap sm:items-center md:mt-10">
+        <div className="mt-8 flex flex-col items-start justify-between gap-4 pt-6 text-xs text-[#B3B3B3] sm:flex-row sm:flex-wrap sm:items-center">
           <span>© {new Date().getFullYear()} MIVAAN Digital Solutions. All rights reserved.</span>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-            <a href="#" className="hover:text-white transition-colors">Privacy</a>
-            <a href="#" className="hover:text-white transition-colors">Terms</a>
+            <a href="#about" className="hover:text-white transition-colors">About MIVAAN</a>
+            <a href="#contact" className="hover:text-white transition-colors">Get in touch</a>
             <span className="flex items-center gap-2">
               <span className="h-1.5 w-1.5 rounded-full bg-[#E30613] animate-pulse-red" />
               Available for projects

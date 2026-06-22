@@ -196,6 +196,22 @@
 @keyframes service-spin {
   to { transform: rotate(360deg); }
 }
+@keyframes hero-stair-step {
+  0%, 12% { opacity: 0.22; transform: translateY(28px) scaleY(0.58); }
+  28%, 72% { opacity: 1; transform: translateY(0) scaleY(1); }
+  86%, 100% { opacity: 0.38; transform: translateY(12px) scaleY(0.78); }
+}
+@keyframes hero-stair-arrow {
+  0%, 14% { stroke-dashoffset: 1; opacity: 0; }
+  24% { opacity: 1; }
+  74%, 86% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 0.25; }
+}
+@keyframes hero-stair-core {
+  0%, 100% { filter: drop-shadow(0 0 6px rgba(227, 6, 19, 0.55)); opacity: 0.72; }
+  50% { filter: drop-shadow(0 0 22px rgba(227, 6, 19, 1)); opacity: 1; }
+}
+.hero-stair-step { transform-origin: bottom; animation: hero-stair-step 6s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
 
 .animate-fade-up { animation: fade-up 0.9s cubic-bezier(0.16, 1, 0.3, 1) both; }
 .animate-marquee { animation: marquee 40s linear infinite; }
