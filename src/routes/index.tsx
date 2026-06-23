@@ -280,6 +280,12 @@ function Hero() {
         <div className="absolute left-1/2 top-1/2 h-[520px] w-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#E30613]/10" />
       </div>
 
+      <div aria-hidden className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+        <img src="/hero.png" alt="" decoding="async" className="absolute inset-0 h-full w-full object-cover object-[68%_center] mix-blend-screen opacity-100" />
+        <div className="absolute inset-0 bg-[linear-gradient(90deg,#0A0A0A_0%,rgba(10,10,10,0.9)_32%,rgba(10,10,10,0.28)_58%,rgba(10,10,10,0.04)_100%)]" />
+        <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(10,10,10,0.55)_0%,transparent_28%,rgba(10,10,10,0.08)_100%)]" />
+      </div>
+
       <div className="page-shell relative z-10 flex min-h-screen flex-col justify-center pb-16 pt-28 sm:pb-20 sm:pt-32">
         <div className="grid items-center gap-10 lg:grid-cols-[1.08fr_0.92fr] xl:gap-16">
           <div>
@@ -318,9 +324,24 @@ function Hero() {
             </Reveal>
           </div>
 
-          <Reveal delay={260} className="relative min-h-[410px] sm:min-h-[540px] lg:min-h-[620px]">
+          <Reveal delay={260} className="hidden">
             <div className="absolute inset-0 rounded-full bg-[#E30613]/14 blur-[130px]" />
-            <div className="growth-spider relative mx-auto min-h-[410px] max-w-[760px] overflow-visible sm:min-h-[540px] lg:min-h-[620px]">
+            <div className="relative z-10 mx-auto flex min-h-[410px] max-w-[780px] items-center justify-center overflow-visible sm:min-h-[540px] lg:min-h-[620px]">
+              <div aria-hidden className="absolute inset-[10%] rounded-full bg-[#E30613]/20 blur-[70px]" />
+              <div aria-hidden className="absolute inset-[9%] rounded-full border border-[#E30613]/15" />
+              <div aria-hidden className="absolute inset-0 opacity-[0.18] [background-image:radial-gradient(circle_at_center,rgba(227,6,19,0.32)_1px,transparent_1px)] [background-size:18px_18px]" />
+              <img
+                src="/hero.png"
+                alt="MIVAAN growth and marketing visual"
+                decoding="async"
+                className="relative z-10 h-auto max-h-[720px] w-[132%] max-w-none object-contain mix-blend-screen drop-shadow-[0_0_70px_rgba(227,6,19,0.4)]"
+                style={{
+                  maskImage: "none",
+                  WebkitMaskImage: "none",
+                }}
+              />
+            </div>
+            <div className="hidden growth-spider relative mx-auto min-h-[410px] max-w-[760px] overflow-visible sm:min-h-[540px] lg:min-h-[620px]">
 
               <svg
                 aria-hidden="true"
@@ -1337,7 +1358,7 @@ function Packages() {
               >
                 <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#E30613] to-transparent opacity-70" />
                 {/* Glow intentionally omitted. */}
-                <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#E30613]">0{index + 1} / Marketing</span>
+                <span className="text-[17px] font-semibold uppercase tracking-[0.22em] text-[#E30613]">0{index + 1}</span>
                 <h4 className="font-display mt-4 text-2xl text-white sm:text-3xl">{pkg.title}</h4>
                 <p className="mt-3 min-h-[3rem] text-sm leading-relaxed text-[#B3B3B3]">{pkg.description}</p>
                 <div className="mt-6 border-t border-white/10 pt-5">
@@ -1373,7 +1394,7 @@ function Packages() {
                 className="group relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.025] p-6 transition-colors duration-500 hover:border-[#E30613]/55 sm:p-7"
               >
                 {/* Glow intentionally omitted. */}
-                <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#E30613]">0{index + 1} / Creative</span>
+                <span className="text-[17px] font-semibold uppercase tracking-[0.22em] text-[#E30613]">0{index + 1}</span>
                 <h4 className="font-display mt-4 text-xl text-white sm:text-2xl">{pkg.title}</h4>
                 <p className="mt-3 text-sm leading-relaxed text-[#B3B3B3]">{pkg.description}</p>
                 <div className="mt-6 border-t border-white/10 pt-5">
