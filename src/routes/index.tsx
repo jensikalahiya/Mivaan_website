@@ -54,11 +54,15 @@ function Reveal({
   delay = 0,
   className = "",
   as: As = "div",
+  onPointerEnter,
+  onPointerLeave,
 }: {
   children: ReactNode;
   delay?: number;
   className?: string;
   as?: React.ElementType;
+  onPointerEnter?: React.PointerEventHandler<HTMLElement>;
+  onPointerLeave?: React.PointerEventHandler<HTMLElement>;
 }) {
   const ref = useRef<HTMLElement | null>(null);
   const [shown, setShown] = useState(false);
@@ -82,6 +86,8 @@ function Reveal({
       ref={ref}
       style={{ animationDelay: `${delay}ms` }}
       className={`${shown ? "animate-fade-up" : "opacity-0"} ${className}`}
+      onPointerEnter={onPointerEnter}
+      onPointerLeave={onPointerLeave}
     >
       {children}
     </As>
@@ -126,7 +132,7 @@ function Nav() {
     ["Home", "#home"],
     ["Services", "#services"],
     ["Work", "#work"],
-    ["Process", "#process"],
+    ["Packages", "#packages"],
     ["About", "#about"],
     ["Contact", "#contact"],
   ];
@@ -156,7 +162,7 @@ function Nav() {
             href="#contact"
             className="hidden sm:inline-flex items-center gap-2 rounded-full bg-[#E30613] px-5 py-2.5 text-sm font-medium text-white shadow-[0_0_40px_-10px_#E30613] hover:shadow-[0_0_60px_-5px_#E30613] hover:scale-[1.03] transition-all duration-300"
           >
-            Start a Project
+            Get a Quote
             <span aria-hidden>→</span>
           </a>
           <button
@@ -199,7 +205,8 @@ function Nav() {
           <a
             href="#contact"
             onClick={() => setOpen(false)}
-            className="mt-2 inline-flex w-fit items-center gap-2 rounded-full bg-[#E30613] px-5 py-2.5 text-sm font-medium text-white"
+            aria-label="Get a Quote"
+            className="mt-2 inline-flex w-fit items-center gap-2 rounded-full bg-[#E30613] px-5 py-2.5 text-[0px] font-medium text-white after:text-sm after:content-[\'Get_a_Quote\']"
           >
             Start a Project →
           </a>
@@ -296,7 +303,7 @@ function Hero() {
                 href="#contact"
                 className="group inline-flex w-full items-center justify-center gap-3 rounded-full bg-[#E30613] px-6 py-3.5 text-sm font-medium text-white shadow-[0_0_60px_-15px_#E30613] transition-all duration-500 hover:scale-[1.03] hover:shadow-[0_0_80px_-5px_#E30613] sm:w-auto sm:px-7 sm:py-4"
               >
-                Start a Project
+                Get a Quote
                 <ArrowUpRight
                   className="h-4 w-4 transition-transform duration-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                   aria-hidden
@@ -441,7 +448,7 @@ function HeroLegacy() {
             href="#contact"
             className="group inline-flex items-center gap-3 rounded-full bg-[#E30613] px-7 py-4 text-sm font-medium text-white shadow-[0_0_60px_-15px_#E30613] hover:shadow-[0_0_80px_-5px_#E30613] hover:scale-[1.03] transition-all duration-500"
           >
-            Start a Project
+            Get a Quote
             <span className="inline-block transition-transform duration-500 group-hover:translate-x-1">
               →
             </span>
@@ -712,7 +719,7 @@ function Services() {
 
                   <span
                     aria-hidden
-                    className={`absolute right-6 top-6 text-[#E30613] transition-all duration-500 ${
+                    className={`hidden absolute right-6 top-6 text-[#E30613] transition-all duration-500 ${
                       isActive
                         ? "translate-x-0 opacity-100"
                         : "-translate-x-2 opacity-0 group-hover:opacity-100"
@@ -1226,6 +1233,187 @@ function Process() {
             ))}
           </ol>
         </div>
+      </div>
+    </section>
+  );
+}
+
+/* -------------------------------- Packages -------------------------------- */
+function Packages() {
+  const marketingPackages = [
+    { title: "Brand Visibility Package", description: "Build awareness and establish a strong digital presence.", includes: ["Social Media Management", "Content Planning", "Creative Post Design", "Community Engagement", "Monthly Reporting"] },
+    { title: "Lead Generation Package", description: "Focused on attracting qualified leads and business inquiries.", includes: ["Meta Advertising", "Google Advertising", "Landing Page Consultation", "Audience Targeting", "Campaign Optimization", "Performance Reporting"] },
+    { title: "Growth Acceleration Package", description: "A complete marketing solution for businesses ready to scale.", includes: ["Social Media Management", "Performance Marketing", "SEO Optimization", "Lead Generation", "Marketing Strategy", "Analytics & Reporting", "Dedicated Account Manager"] },
+  ];
+  const creativePackages = [
+    { title: "Brand Identity Package", description: "Create a professional and memorable brand presence.", includes: ["Logo Design", "Brand Guidelines", "Color Palette", "Typography Selection", "Brand Assets"] },
+    { title: "Creative Content Package", description: "Professional visual content for marketing and branding.", includes: ["Social Media Creatives", "Marketing Banners", "Ad Creatives", "Promotional Designs", "Content Graphics"] },
+    { title: "Business Website Package", description: "Modern websites designed for credibility and conversions.", includes: ["Custom Website Design", "Mobile Responsive Layout", "Contact Forms", "SEO-Friendly Structure", "Performance Optimization"] },
+    { title: "Premium Digital Experience Package", description: "Complete design and digital presence solution.", includes: ["Brand Identity", "Website Design & Development", "UI/UX Design", "Marketing Creatives", "Landing Pages", "Conversion Optimization"] },
+  ];
+  const enterpriseIndustries = ["Startups", "Enterprises", "E-Commerce Brands", "SaaS Companies", "Healthcare Businesses", "Real Estate Companies", "International Brands"];
+  const packageGsap = useRef<(typeof import("gsap"))["gsap"] | null>(null);
+
+  useEffect(() => {
+    let mounted = true;
+    void import("gsap").then(({ gsap }) => {
+      if (mounted) packageGsap.current = gsap;
+    });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const animatePackageCard = (
+    event: React.PointerEvent<HTMLElement>,
+    entering: boolean,
+  ) => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const gsap = packageGsap.current;
+    if (!gsap) return;
+
+    const card = event.currentTarget;
+    const glow = card.querySelector<HTMLElement>("[data-package-glow]");
+    const content = Array.from(
+      card.querySelectorAll<HTMLElement>("h4, p, ul"),
+    );
+    const targets = glow ? [card, glow, ...content] : [card, ...content];
+
+    gsap.killTweensOf(targets);
+    gsap.to(card, {
+      y: entering ? -10 : 0,
+      scale: entering ? 1.012 : 1,
+      boxShadow: "none",
+      duration: entering ? 0.42 : 0.32,
+      ease: entering ? "power3.out" : "power2.out",
+    });
+    if (glow) {
+      gsap.to(glow, {
+        opacity: entering ? 1 : 0,
+        scale: entering ? 1 : 0.72,
+        duration: entering ? 0.45 : 0.28,
+        ease: "power3.out",
+      });
+    }
+    gsap.to(content, {
+      y: entering ? -4 : 0,
+      duration: entering ? 0.4 : 0.28,
+      stagger: entering ? 0.035 : 0,
+      ease: "power3.out",
+    });
+  };
+
+
+  return (
+    <section id="packages" className="relative overflow-hidden bg-black py-16 md:py-28">
+      <div aria-hidden className="absolute -right-48 top-24 h-[34rem] w-[34rem] rounded-full bg-[#E30613]/10 blur-[150px]" />
+      <div aria-hidden className="absolute -left-40 bottom-0 h-[26rem] w-[26rem] rounded-full bg-[#E30613]/10 blur-[130px]" />
+      <div className="page-shell relative">
+        <Reveal>
+          <span className="text-xs font-bold uppercase tracking-[0.26em] text-[#F9232F]">Packages</span>
+          <h2 className="font-display mt-4 max-w-6xl text-[clamp(1.5rem,4.0vw,4.0rem)] text-white text-balance">
+            Packages made to build <span className="text-[#E30613]">real momentum</span>.
+          </h2>
+          <p className="mt-5 max-w-2xl text-sm leading-relaxed text-[#B3B3B3] sm:text-base">
+            Choose a focused system for visibility, leads or scale - or combine the right pieces around your business goals.
+          </p>
+        </Reveal>
+
+        <div className="mt-10 md:mt-14">
+          <Reveal>
+            <div className="flex items-center gap-3">
+              <span className="h-px w-9 bg-[#E30613]" />
+              <h3 className="text-xs font-bold uppercase tracking-[0.24em] text-white/75">Digital Marketing Packages</h3>
+            </div>
+          </Reveal>
+          <div className="mt-5 grid gap-4 lg:grid-cols-3">
+            {marketingPackages.map((pkg, index) => (
+              <Reveal
+                key={pkg.title}
+                delay={index * 80}
+                onPointerEnter={(event) => animatePackageCard(event, true)}
+                onPointerLeave={(event) => animatePackageCard(event, false)}
+                className="group relative overflow-hidden rounded-2xl border border-white/10 bg-[#0A0A0A] p-6 transition-colors duration-500 hover:border-[#E30613]/55 sm:p-7"
+              >
+                <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#E30613] to-transparent opacity-70" />
+                {/* Glow intentionally omitted. */}
+                <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#E30613]">0{index + 1} / Marketing</span>
+                <h4 className="font-display mt-4 text-2xl text-white sm:text-3xl">{pkg.title}</h4>
+                <p className="mt-3 min-h-[3rem] text-sm leading-relaxed text-[#B3B3B3]">{pkg.description}</p>
+                <div className="mt-6 border-t border-white/10 pt-5">
+                  <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/65">Includes</span>
+                  <ul className="mt-4 space-y-3">
+                    {pkg.includes.map((item) => (
+                      <li key={item} className="flex items-start gap-2.5 text-sm text-white/85">
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#E30613]" aria-hidden />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-12 md:mt-16">
+          <Reveal>
+            <div className="flex items-center gap-3">
+              <span className="h-px w-9 bg-[#E30613]" />
+              <h3 className="text-xs font-bold uppercase tracking-[0.24em] text-white/75">Design &amp; Creative Solutions</h3>
+            </div>
+          </Reveal>
+          <div className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+            {creativePackages.map((pkg, index) => (
+              <Reveal
+                key={pkg.title}
+                delay={index * 70}
+                onPointerEnter={(event) => animatePackageCard(event, true)}
+                onPointerLeave={(event) => animatePackageCard(event, false)}
+                className="group relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.025] p-6 transition-colors duration-500 hover:border-[#E30613]/55 sm:p-7"
+              >
+                {/* Glow intentionally omitted. */}
+                <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#E30613]">0{index + 1} / Creative</span>
+                <h4 className="font-display mt-4 text-xl text-white sm:text-2xl">{pkg.title}</h4>
+                <p className="mt-3 text-sm leading-relaxed text-[#B3B3B3]">{pkg.description}</p>
+                <div className="mt-6 border-t border-white/10 pt-5">
+                  <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/65">Includes</span>
+                  <ul className="mt-4 space-y-3">
+                    {pkg.includes.map((item) => (
+                      <li key={item} className="flex items-start gap-2 text-sm text-white/85">
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#E30613]" aria-hidden />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+
+        <Reveal delay={120} className="relative mt-12 overflow-hidden rounded-2xl border border-[#E30613]/45 bg-[#0D0607] p-6 shadow-[0_0_80px_-45px_#E30613] sm:p-8 md:mt-16 md:p-10">
+          <div aria-hidden className="absolute -right-24 -top-24 h-64 w-64 rounded-full bg-[#E30613]/20 blur-[80px]" />
+          <div className="relative grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-end">
+            <div>
+              <span className="text-xs font-bold uppercase tracking-[0.24em] text-[#F9232F]">Custom Enterprise Solutions</span>
+              <h3 className="font-display mt-4 text-3xl text-white sm:text-4xl">Built around your business, not a fixed template.</h3>
+              <p className="mt-4 max-w-xl text-sm leading-relaxed text-[#D8D8D8] sm:text-base">For businesses requiring tailored marketing, branding, design, development or growth strategies.</p>
+              <a href="#contact" className="group mt-7 inline-flex items-center gap-3 rounded-full bg-[#E30613] px-6 py-3.5 text-sm font-medium text-white shadow-[0_0_45px_-15px_#E30613] transition-transform hover:scale-[1.02]">
+                Let's Build a Solution Around Your Business Goals
+                <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden />
+              </a>
+            </div>
+            <div>
+              <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-white/65">Perfect For</span>
+              <div className="mt-4 flex flex-wrap gap-2.5">
+                {enterpriseIndustries.map((industry) => (
+                  <span key={industry} className="rounded-full border border-white/15 bg-black/30 px-4 py-2 text-xs text-white/85">{industry}</span>
+                ))}
+              </div>
+            </div>
+          </div>
+        </Reveal>
       </div>
     </section>
   );
@@ -1970,7 +2158,7 @@ function Contact() {
 
 /* --------------------------------- Footer -------------------------------- */
 function Footer() {
-  const studioLinks = ["Services", "Work", "Process", "About"];
+  const studioLinks = ["Services", "Work", "Packages", "About"];
   const contactItems: Array<{
     label: string;
     value: string;
@@ -2118,7 +2306,7 @@ function Index() {
       <Marquee />
       <Services />
       <Work />
-      <Process />
+      <Packages />
       <Why />
       <Industries />
       <WhyChooseUs />
