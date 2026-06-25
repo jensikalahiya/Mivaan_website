@@ -281,7 +281,7 @@ function Hero() {
       </div>
 
       <div aria-hidden className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
-        <img src="/hero.png" alt="" decoding="async" className="absolute inset-0 h-full w-full object-cover object-[68%_center] mix-blend-screen opacity-100" />
+        <img src="/hero.png" alt="" decoding="async" className="absolute inset-0 h-full w-full origin-right object-cover object-[68%_center] mix-blend-screen opacity-100 lg:object-contain lg:object-right lg:scale-[0.9]" />
         <div className="absolute inset-0 bg-[linear-gradient(90deg,#0A0A0A_0%,rgba(10,10,10,0.9)_32%,rgba(10,10,10,0.28)_58%,rgba(10,10,10,0.04)_100%)]" />
         <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(10,10,10,0.55)_0%,transparent_28%,rgba(10,10,10,0.08)_100%)]" />
       </div>
@@ -641,7 +641,7 @@ function Services() {
               <Reveal
                 key={s.n}
                 delay={i * 80}
-                className={`min-h-[260px] min-w-0 transition-[flex] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] sm:min-h-[320px] lg:min-h-0 ${
+                className={`min-w-0 transition-[flex] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] lg:min-h-0 ${
                   isActive ? "lg:flex-[2.45]" : "lg:flex-[0.62]"
                 }`}
               >
@@ -652,10 +652,10 @@ function Services() {
                   onFocus={() => setActiveService(i)}
                   onMouseEnter={() => setActiveService(i)}
                   onPointerEnter={() => setActiveService(i)}
-                  className={`group relative flex h-full w-full min-w-0 overflow-hidden rounded-lg border text-left transition-all duration-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F9232F] ${
+                  className={`group relative flex w-full min-w-0 overflow-hidden rounded-lg border text-left transition-all duration-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F9232F] lg:h-full ${
                     isActive
-                      ? "border-[#E30613]/70 bg-[#101010] shadow-[0_24px_80px_-50px_#E30613]"
-                      : "border-white/10 bg-[#080808] hover:border-[#E30613]/40"
+                      ? "min-h-[320px] border-[#E30613]/70 bg-[#101010] shadow-[0_24px_80px_-50px_#E30613] sm:min-h-[360px] lg:min-h-0"
+                      : "min-h-[140px] border-white/10 bg-[#080808] hover:border-[#E30613]/40 sm:min-h-[190px] lg:min-h-0"
                   }`}
                 >
                   <img
@@ -956,6 +956,11 @@ function Work() {
   };
 
   const handleProjectPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (event.pointerType === "touch") {
+      dragRef.current.suppressClick = false;
+      return;
+    }
+
     const rail = railRef.current;
     if (!rail) return;
 
@@ -972,6 +977,10 @@ function Work() {
   };
 
   const handleProjectPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (event.pointerType === "touch") {
+      return;
+    }
+
     const rail = railRef.current;
     const drag = dragRef.current;
     if (!rail || !drag.active) return;
@@ -984,6 +993,10 @@ function Work() {
   };
 
   const endProjectDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (event.pointerType === "touch") {
+      return;
+    }
+
     const drag = dragRef.current;
     if (event.currentTarget.hasPointerCapture(drag.pointerId)) {
       event.currentTarget.releasePointerCapture(drag.pointerId);
@@ -1113,7 +1126,7 @@ function Work() {
             onPointerMove={handleProjectPointerMove}
             onPointerUp={endProjectDrag}
             onPointerCancel={endProjectDrag}
-            className={`flex snap-x snap-mandatory gap-4 overflow-x-auto pb-7 pr-[10vw] select-none touch-pan-y [scrollbar-width:none] sm:gap-5 sm:pr-[12vw] [&::-webkit-scrollbar]:hidden ${
+            className={`flex snap-x snap-mandatory gap-4 overflow-x-auto pb-7 pr-[10vw] select-none touch-pan-x [scrollbar-width:none] sm:gap-5 sm:pr-[12vw] [&::-webkit-scrollbar]:hidden ${
               dragging ? "cursor-grabbing scroll-auto" : "cursor-grab scroll-smooth"
             }`}
           >
@@ -2062,7 +2075,7 @@ function FlowerBloomFeature() {
             </p>
             <a
               href="#contact"
-              className="group inline-flex w-full items-center justify-center gap-3 rounded-full bg-white px-7 py-4 text-sm font-medium text-black transition-all duration-300 hover:bg-[#E30613] hover:text-white sm:w-auto"
+              className="group relative z-20 inline-flex w-full items-center justify-center gap-3 rounded-full bg-white px-7 py-4 text-sm font-medium text-black transition-all duration-300 hover:bg-[#E30613] hover:text-white sm:w-auto sm:-translate-x-12 sm:-translate-y-1"
             >
               Start growing
               <ArrowUpRight
