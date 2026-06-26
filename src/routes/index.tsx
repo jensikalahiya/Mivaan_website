@@ -1113,7 +1113,7 @@ function Work() {
           </Reveal>
           <Reveal delay={120}>
             <a href="#contact" className="text-sm text-[#B3B3B3] hover:text-white transition-colors">
-              Discuss your project
+              Let's discuss your Problems!
               <ArrowUpRight className="ml-2 inline h-4 w-4" aria-hidden />
             </a>
           </Reveal>
@@ -2102,9 +2102,9 @@ function Contact() {
             <Reveal>
               <span className="text-xs font-bold uppercase tracking-[0.26em] text-[#F9232F]">◆ Let's build</span>
               <h2 className="font-display mt-4 text-[clamp(1.5rem,4.0vw,4.0rem)] text-white text-balance">
-                Start a
+                Let's discuss
                 <br />
-                <span className="text-[#E30613]">project.</span>
+                <span className="text-[#E30613]">your Problems!</span>
               </h2>
               <p className="mt-6 text-[#B3B3B3] leading-relaxed max-w-md">
                 Tell us about your team, your ambitions and your timeline. We
