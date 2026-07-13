@@ -35,13 +35,13 @@ import {
 } from "react";
 
 const LOGO_ASSETS = {
-  mark: "/PNG/Mivaan%20Only%20Logo.png",
-  lockupLight: "/PNG/Mivaan%20Light%20Side%20Logo.png",
-  lockupDark: "/PNG/Mivaan%20Black%20Side%20Logo.png",
-  stackedLight: "/PNG/Mivaan%20Light%20Logo.png",
-  stackedDark: "/PNG/Mivaan%20Black%20Logo.png",
-  wordmarkLight: "/PNG/Mivaan%20Name%20Light%20Logo.png",
-  wordmarkDark: "/PNG/Mivaan%20Name%20Black%20Logo.png",
+  mark: "/PNG/only-logo.png",
+  lockupLight: "/PNG/light-side-logo.png",
+  lockupDark: "/PNG/black-side-logo.png",
+  stackedLight: "/PNG/light-logo.png",
+  stackedDark: "/PNG/black-logo.png",
+  wordmarkLight: "/PNG/name-light-logo.png",
+  wordmarkDark: "/PNG/name-black-logo.png",
 } as const;
 
 export const Route = createFileRoute("/")({
