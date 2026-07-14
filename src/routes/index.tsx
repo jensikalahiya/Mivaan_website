@@ -2115,7 +2115,7 @@ function Contact() {
             <Reveal delay={120} className="mt-10 space-y-5 md:mt-12">
               {[
                 ["Email", "mivaanmarketing@gmail.com", "mailto:mivaanmarketing@gmail.com"],
-                ["Mobile", "7041438646 / 9067853260", "tel:+917041438646"],
+                ["Mobile", "9712962862 / 9067853260", "tel:+919712962862"],
                 ["Studio", "207-208, Nishal Arcade, Nishal Circle, Pal, Adajan, Surat - 394510", "https://www.google.com/maps/search/?api=1&query=207-208%2C%20Nishal%20Arcade%2C%20Nishal%20Circle%2C%20Pal%2C%20Adajan%2C%20Surat%20-%20394510"],
                 ["Hours", "Mon - Fri · 9am to 6pm IST"],
               ].map(([k, v, href]) => (
@@ -2207,8 +2207,8 @@ function Footer() {
     },
     {
       label: "Mobile",
-      value: "7041438646 / 9067853260",
-      href: "tel:+917041438646",
+      value: "9712962862 / 9067853260",
+      href: "tel:+919712962862",
       icon: Phone,
     },
     {
