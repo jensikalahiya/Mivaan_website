@@ -2116,7 +2116,7 @@ function Contact() {
               {[
                 ["Email", "mivaanmarketing@gmail.com", "mailto:mivaanmarketing@gmail.com"],
                 ["Mobile", "9712962862 / 9067853260", "tel:+919712962862"],
-                ["Studio", "207-208, Nishal Arcade, Nishal Circle, Pal, Adajan, Surat - 394510", "https://www.google.com/maps/search/?api=1&query=207-208%2C%20Nishal%20Arcade%2C%20Nishal%20Circle%2C%20Pal%2C%20Adajan%2C%20Surat%20-%20394510"],
+                ["Studio", "304, Oberon Business Hub, Near Monarch Circle, Pal Gam, Adajan, Surat, Gujarat 394510", "https://www.google.com/maps/search/?api=1&query=304%2C%20Oberon%20Business%20Hub%2C%20Near%20Monarch%20Circle%2C%20Pal%20Gam%2C%20Adajan%2C%20Surat%2C%20Gujarat%20394510"],
                 ["Hours", "Mon - Fri · 9am to 6pm IST"],
               ].map(([k, v, href]) => (
                 <div key={k} className="flex flex-col gap-2 border-t border-white/10 pt-5 sm:flex-row sm:items-start sm:gap-6">
@@ -2213,8 +2213,8 @@ function Footer() {
     },
     {
       label: "Address",
-      value: "207-208, Nishal Arcade, Nishal Circle, Pal, Adajan, Surat - 394510",
-      href: "https://www.google.com/maps/search/?api=1&query=207-208%2C%20Nishal%20Arcade%2C%20Nishal%20Circle%2C%20Pal%2C%20Adajan%2C%20Surat%20-%20394510",
+      value: "304, Oberon Business Hub, Near Monarch Circle, Pal Gam, Adajan, Surat, Gujarat 394510",
+      href: "https://www.google.com/maps/search/?api=1&query=304%2C%20Oberon%20Business%20Hub%2C%20Near%20Monarch%20Circle%2C%20Pal%20Gam%2C%20Adajan%2C%20Surat%2C%20Gujarat%20394510",
       icon: MapPin,
     },
   ];
