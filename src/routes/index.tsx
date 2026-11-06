@@ -1,4 +1,6 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useLocation } from "@tanstack/react-router";
+import { Contact, Footer, LOGO_ASSETS, Nav, Reveal } from "@/components/site/chrome";
+import { Pricing } from "@/components/site/pricing";
 import {
   ArrowLeft,
   ArrowRight,
@@ -7,19 +9,14 @@ import {
   Cpu,
   CheckCircle2,
   Code2,
-  Facebook,
   GraduationCap,
   HeartPulse,
   Hotel,
-  Instagram,
   Landmark,
-  Mail,
-  MapPin,
   Megaphone,
   MessageCircle,
   MousePointerClick,
   Palette,
-  Phone,
   Rocket,
   Share2,
   ShoppingCart,
@@ -31,190 +28,11 @@ import {
   useRef,
   useState,
   type PointerEvent as ReactPointerEvent,
-  type ReactNode,
 } from "react";
-
-const LOGO_ASSETS = {
-  mark: "/PNG/only-logo.png",
-  lockupLight: "/PNG/light-side-logo.png",
-  lockupDark: "/PNG/black-side-logo.png",
-  stackedLight: "/PNG/light-logo.png",
-  stackedDark: "/PNG/black-logo.png",
-  wordmarkLight: "/PNG/name-light-logo.png",
-  wordmarkDark: "/PNG/name-black-logo.png",
-} as const;
 
 export const Route = createFileRoute("/")({
   component: Index,
 });
-
-/* ------------------------------ Reveal helper ------------------------------ */
-function Reveal({
-  children,
-  delay = 0,
-  className = "",
-  as: As = "div",
-  onPointerEnter,
-  onPointerLeave,
-}: {
-  children: ReactNode;
-  delay?: number;
-  className?: string;
-  as?: React.ElementType;
-  onPointerEnter?: React.PointerEventHandler<HTMLElement>;
-  onPointerLeave?: React.PointerEventHandler<HTMLElement>;
-}) {
-  const ref = useRef<HTMLElement | null>(null);
-  const [shown, setShown] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      ([e]) => {
-        if (e.isIntersecting) {
-          setShown(true);
-          io.disconnect();
-        }
-      },
-      { threshold: 0.15 },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-  return (
-    <As
-      ref={ref}
-      style={{ animationDelay: `${delay}ms` }}
-      className={`${shown ? "animate-fade-up" : "opacity-0"} ${className}`}
-      onPointerEnter={onPointerEnter}
-      onPointerLeave={onPointerLeave}
-    >
-      {children}
-    </As>
-  );
-}
-
-/* --------------------------------- Logo ---------------------------------- */
-function Logo({
-  className = "",
-  imageClassName = "h-10 sm:h-11",
-}: {
-  className?: string;
-  imageClassName?: string;
-}) {
-  return (
-    <a
-      href="#home"
-      aria-label="MIVAAN home"
-      className={`inline-flex items-center group ${className}`}
-    >
-      <img
-        src={LOGO_ASSETS.lockupLight}
-        alt="MIVAAN Digital Solutions"
-        decoding="async"
-        className={`${imageClassName} w-auto max-w-[185px] object-contain drop-shadow-[0_0_22px_rgba(227,6,19,0.22)] transition duration-500 group-hover:scale-[1.03]`}
-      />
-    </a>
-  );
-}
-
-/* --------------------------------- Nav ---------------------------------- */
-function Nav() {
-  const [scrolled, setScrolled] = useState(false);
-  const [open, setOpen] = useState(false);
-  useEffect(() => {
-    const on = () => setScrolled(window.scrollY > 24);
-    on();
-    window.addEventListener("scroll", on, { passive: true });
-    return () => window.removeEventListener("scroll", on);
-  }, []);
-  const links = [
-    ["Home", "#home"],
-    ["Services", "#services"],
-    ["Work", "#work"],
-    ["Packages", "#packages"],
-    ["About", "#about"],
-    ["Contact", "#contact"],
-  ];
-  return (
-    <header
-      className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
-        scrolled
-          ? "bg-black/80 backdrop-blur-xl border-b border-[#E30613]/40"
-          : "bg-transparent border-b border-transparent"
-      }`}
-    >
-      <div className="page-shell flex items-center justify-between py-4">
-        <Logo />
-        <nav className="hidden lg:flex items-center gap-9">
-          {links.map(([l, h]) => (
-            <a
-              key={h}
-              href={h}
-              className="relative text-sm text-[#B3B3B3] hover:text-white transition-colors duration-300 after:absolute after:left-0 after:-bottom-1.5 after:h-px after:w-0 after:bg-[#E30613] after:transition-all after:duration-500 hover:after:w-full"
-            >
-              {l}
-            </a>
-          ))}
-        </nav>
-        <div className="flex items-center gap-3">
-          <a
-            href="#contact"
-            className="hidden sm:inline-flex items-center gap-2 rounded-full bg-[#E30613] px-5 py-2.5 text-sm font-medium text-white shadow-[0_0_40px_-10px_#E30613] hover:shadow-[0_0_60px_-5px_#E30613] hover:scale-[1.03] transition-all duration-300"
-          >
-            Get a Quote
-            <span aria-hidden>→</span>
-          </a>
-          <button
-            aria-label="Menu"
-            onClick={() => setOpen((v) => !v)}
-            className="lg:hidden grid h-10 w-10 place-items-center rounded-md border border-white/15"
-          >
-            <span className="relative block h-3 w-5">
-              <span
-                className={`absolute left-0 top-0 h-px w-full bg-white transition-all ${
-                  open ? "translate-y-1.5 rotate-45" : ""
-                }`}
-              />
-              <span
-                className={`absolute left-0 bottom-0 h-px w-full bg-white transition-all ${
-                  open ? "-translate-y-1 -rotate-45" : ""
-                }`}
-              />
-            </span>
-          </button>
-        </div>
-      </div>
-      {/* Mobile drawer */}
-      <div
-        className={`lg:hidden overflow-hidden transition-[max-height,opacity] duration-500 ${
-          open ? "max-h-96 opacity-100" : "max-h-0 opacity-0"
-        } bg-black/95 border-t border-white/10`}
-      >
-        <div className="px-6 py-6 flex flex-col gap-4">
-          {links.map(([l, h]) => (
-            <a
-              key={h}
-              href={h}
-              onClick={() => setOpen(false)}
-              className="text-lg font-display text-white"
-            >
-              {l}
-            </a>
-          ))}
-          <a
-            href="#contact"
-            onClick={() => setOpen(false)}
-            aria-label="Get a Quote"
-            className="mt-2 inline-flex w-fit items-center gap-2 rounded-full bg-[#E30613] px-5 py-2.5 text-[0px] font-medium text-white after:text-sm after:content-[\'Get_a_Quote\']"
-          >
-            Start a Project →
-          </a>
-        </div>
-      </div>
-    </header>
-  );
-}
 
 /* --------------------------------- Hero ---------------------------------- */
 function Hero() {
@@ -1272,187 +1090,6 @@ function Process() {
   );
 }
 
-/* -------------------------------- Packages -------------------------------- */
-function Packages() {
-  const marketingPackages = [
-    { title: "Brand Visibility Package", description: "Build awareness and establish a strong digital presence.", includes: ["Social Media Management", "Content Planning", "Creative Post Design", "Community Engagement", "Monthly Reporting"] },
-    { title: "Lead Generation Package", description: "Focused on attracting qualified leads and business inquiries.", includes: ["Meta Advertising", "Google Advertising", "Landing Page Consultation", "Audience Targeting", "Campaign Optimization", "Performance Reporting"] },
-    { title: "Growth Acceleration Package", description: "A complete marketing solution for businesses ready to scale.", includes: ["Social Media Management", "Performance Marketing", "SEO Optimization", "Lead Generation", "Marketing Strategy", "Analytics & Reporting", "Dedicated Account Manager"] },
-  ];
-  const creativePackages = [
-    { title: "Brand Identity Package", description: "Create a professional and memorable brand presence.", includes: ["Logo Design", "Brand Guidelines", "Color Palette", "Typography Selection", "Brand Assets"] },
-    { title: "Creative Content Package", description: "Professional visual content for marketing and branding.", includes: ["Social Media Creatives", "Marketing Banners", "Ad Creatives", "Promotional Designs", "Content Graphics"] },
-    { title: "Business Website Package", description: "Modern websites designed for credibility and conversions.", includes: ["Custom Website Design", "Mobile Responsive Layout", "Contact Forms", "SEO-Friendly Structure", "Performance Optimization"] },
-    { title: "Premium Digital Experience Package", description: "Complete design and digital presence solution.", includes: ["Brand Identity", "Website Design & Development", "UI/UX Design", "Marketing Creatives", "Landing Pages", "Conversion Optimization"] },
-  ];
-  const enterpriseIndustries = ["Startups", "Enterprises", "E-Commerce Brands", "SaaS Companies", "Healthcare Businesses", "Real Estate Companies", "International Brands"];
-  const packageGsap = useRef<(typeof import("gsap"))["gsap"] | null>(null);
-
-  useEffect(() => {
-    let mounted = true;
-    void import("gsap").then(({ gsap }) => {
-      if (mounted) packageGsap.current = gsap;
-    });
-    return () => {
-      mounted = false;
-    };
-  }, []);
-
-  const animatePackageCard = (
-    event: React.PointerEvent<HTMLElement>,
-    entering: boolean,
-  ) => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const gsap = packageGsap.current;
-    if (!gsap) return;
-
-    const card = event.currentTarget;
-    const glow = card.querySelector<HTMLElement>("[data-package-glow]");
-    const content = Array.from(
-      card.querySelectorAll<HTMLElement>("h4, p, ul"),
-    );
-    const targets = glow ? [card, glow, ...content] : [card, ...content];
-
-    gsap.killTweensOf(targets);
-    gsap.to(card, {
-      y: entering ? -10 : 0,
-      scale: entering ? 1.012 : 1,
-      boxShadow: "none",
-      duration: entering ? 0.42 : 0.32,
-      ease: entering ? "power3.out" : "power2.out",
-    });
-    if (glow) {
-      gsap.to(glow, {
-        opacity: entering ? 1 : 0,
-        scale: entering ? 1 : 0.72,
-        duration: entering ? 0.45 : 0.28,
-        ease: "power3.out",
-      });
-    }
-    gsap.to(content, {
-      y: entering ? -4 : 0,
-      duration: entering ? 0.4 : 0.28,
-      stagger: entering ? 0.035 : 0,
-      ease: "power3.out",
-    });
-  };
-
-
-  return (
-    <section id="packages" className="relative overflow-hidden bg-black py-16 md:py-28">
-      <div aria-hidden className="absolute -right-48 top-24 h-[34rem] w-[34rem] rounded-full bg-[#E30613]/10 blur-[150px]" />
-      <div aria-hidden className="absolute -left-40 bottom-0 h-[26rem] w-[26rem] rounded-full bg-[#E30613]/10 blur-[130px]" />
-      <div className="page-shell relative">
-        <Reveal>
-          <span className="text-xs font-bold uppercase tracking-[0.26em] text-[#F9232F]">Packages</span>
-          <h2 className="font-display mt-4 max-w-6xl text-[clamp(1.5rem,4.0vw,4.0rem)] text-white text-balance">
-            Packages made to build <span className="text-[#E30613]">real momentum</span>.
-          </h2>
-          <p className="mt-5 max-w-2xl text-sm leading-relaxed text-[#B3B3B3] sm:text-base">
-            Choose a focused system for visibility, leads or scale - or combine the right pieces around your business goals.
-          </p>
-        </Reveal>
-
-        <div className="mt-10 md:mt-14">
-          <Reveal>
-            <div className="flex items-center gap-3">
-              <span className="h-px w-9 bg-[#E30613]" />
-              <h3 className="text-xs font-bold uppercase tracking-[0.24em] text-white/75">Digital Marketing Packages</h3>
-            </div>
-          </Reveal>
-          <div className="mt-5 grid gap-4 lg:grid-cols-3">
-            {marketingPackages.map((pkg, index) => (
-              <Reveal
-                key={pkg.title}
-                delay={index * 80}
-                onPointerEnter={(event) => animatePackageCard(event, true)}
-                onPointerLeave={(event) => animatePackageCard(event, false)}
-                className="group relative overflow-hidden rounded-2xl border border-white/10 bg-[#0A0A0A] p-6 transition-colors duration-500 hover:border-[#E30613]/55 sm:p-7"
-              >
-                <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#E30613] to-transparent opacity-70" />
-                {/* Glow intentionally omitted. */}
-                <span className="text-[17px] font-semibold uppercase tracking-[0.22em] text-[#E30613]">0{index + 1}</span>
-                <h4 className="font-display mt-4 text-2xl text-white sm:text-3xl">{pkg.title}</h4>
-                <p className="mt-3 min-h-[3rem] text-sm leading-relaxed text-[#B3B3B3]">{pkg.description}</p>
-                <div className="mt-6 border-t border-white/10 pt-5">
-                  <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/65">Includes</span>
-                  <ul className="mt-4 space-y-3">
-                    {pkg.includes.map((item) => (
-                      <li key={item} className="flex items-start gap-2.5 text-sm text-white/85">
-                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#E30613]" aria-hidden />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-
-        <div className="mt-12 md:mt-16">
-          <Reveal>
-            <div className="flex items-center gap-3">
-              <span className="h-px w-9 bg-[#E30613]" />
-              <h3 className="text-xs font-bold uppercase tracking-[0.24em] text-white/75">Design &amp; Creative Solutions</h3>
-            </div>
-          </Reveal>
-          <div className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-            {creativePackages.map((pkg, index) => (
-              <Reveal
-                key={pkg.title}
-                delay={index * 70}
-                onPointerEnter={(event) => animatePackageCard(event, true)}
-                onPointerLeave={(event) => animatePackageCard(event, false)}
-                className="group relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.025] p-6 transition-colors duration-500 hover:border-[#E30613]/55 sm:p-7"
-              >
-                {/* Glow intentionally omitted. */}
-                <span className="text-[17px] font-semibold uppercase tracking-[0.22em] text-[#E30613]">0{index + 1}</span>
-                <h4 className="font-display mt-4 text-xl text-white sm:text-2xl">{pkg.title}</h4>
-                <p className="mt-3 text-sm leading-relaxed text-[#B3B3B3]">{pkg.description}</p>
-                <div className="mt-6 border-t border-white/10 pt-5">
-                  <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/65">Includes</span>
-                  <ul className="mt-4 space-y-3">
-                    {pkg.includes.map((item) => (
-                      <li key={item} className="flex items-start gap-2 text-sm text-white/85">
-                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#E30613]" aria-hidden />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-
-        <Reveal delay={120} className="relative mt-12 overflow-hidden rounded-2xl border border-[#E30613]/45 bg-[#0D0607] p-6 shadow-[0_0_80px_-45px_#E30613] sm:p-8 md:mt-16 md:p-10">
-          <div aria-hidden className="absolute -right-24 -top-24 h-64 w-64 rounded-full bg-[#E30613]/20 blur-[80px]" />
-          <div className="relative grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-end">
-            <div>
-              <span className="text-xs font-bold uppercase tracking-[0.24em] text-[#F9232F]">Custom Enterprise Solutions</span>
-              <h3 className="font-display mt-4 text-3xl text-white sm:text-4xl">Built around your business, not a fixed template.</h3>
-              <p className="mt-4 max-w-xl text-sm leading-relaxed text-[#D8D8D8] sm:text-base">For businesses requiring tailored marketing, branding, design, development or growth strategies.</p>
-              <a href="#contact" className="group mt-7 inline-flex items-center gap-3 rounded-full bg-[#E30613] px-6 py-3.5 text-sm font-medium text-white shadow-[0_0_45px_-15px_#E30613] transition-transform hover:scale-[1.02]">
-                Let's Build a Solution Around Your Business Goals
-                <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden />
-              </a>
-            </div>
-            <div>
-              <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-white/65">Perfect For</span>
-              <div className="mt-4 flex flex-wrap gap-2.5">
-                {enterpriseIndustries.map((industry) => (
-                  <span key={industry} className="rounded-full border border-white/15 bg-black/30 px-4 py-2 text-xs text-white/85">{industry}</span>
-                ))}
-              </div>
-            </div>
-          </div>
-        </Reveal>
-      </div>
-    </section>
-  );
-}
-
 /* -------------------------- Why MIVAAN / Counters ------------------------- */
 function Counter({ to, suffix = "" }: { to: number; suffix?: string }) {
   const ref = useRef<HTMLSpanElement | null>(null);
@@ -2090,249 +1727,40 @@ function FlowerBloomFeature() {
   );
 }
 
-/* -------------------------------- Contact -------------------------------- */
-function Contact() {
-  const [sent, setSent] = useState(false);
-  return (
-    <section id="contact" className="relative overflow-hidden bg-[#0A0A0A] py-16 md:py-28">
-      <div className="absolute -top-40 left-1/2 h-[420px] w-[120vw] max-w-[800px] -translate-x-1/2 rounded-full bg-[#E30613]/15 blur-[160px]" />
-      <div className="page-shell relative">
-        <div className="grid gap-10 lg:grid-cols-2 lg:gap-20">
-          <div>
-            <Reveal>
-              <span className="text-xs font-bold uppercase tracking-[0.26em] text-[#F9232F]">◆ Let's build</span>
-              <h2 className="font-display mt-4 text-[clamp(1.5rem,4.0vw,4.0rem)] text-white text-balance">
-                Let's discuss
-                <br />
-                <span className="text-[#E30613]">your Problems!</span>
-              </h2>
-              <p className="mt-6 text-[#B3B3B3] leading-relaxed max-w-md">
-                Tell us about your team, your ambitions and your timeline. We
-                reply within one business day.
-              </p>
-            </Reveal>
-
-            <Reveal delay={120} className="mt-10 space-y-5 md:mt-12">
-              {[
-                ["Email", "mivaanmarketing@gmail.com", "mailto:mivaanmarketing@gmail.com"],
-                ["Mobile", "9712962862 / 9067853260", "tel:+919712962862"],
-                ["Studio", "304, Oberon Business Hub, Near Monarch Circle, Pal Gam, Adajan, Surat, Gujarat 394510", "https://www.google.com/maps/search/?api=1&query=304%2C%20Oberon%20Business%20Hub%2C%20Near%20Monarch%20Circle%2C%20Pal%20Gam%2C%20Adajan%2C%20Surat%2C%20Gujarat%20394510"],
-                ["Hours", "Mon - Fri · 9am to 6pm IST"],
-              ].map(([k, v, href]) => (
-                <div key={k} className="flex flex-col gap-2 border-t border-white/10 pt-5 sm:flex-row sm:items-start sm:gap-6">
-                  <span className="w-20 shrink-0 text-xs uppercase tracking-[0.25em] text-[#B3B3B3]">{k}</span>
-                  {href ? <a href={href} target={k === "Studio" ? "_blank" : undefined} rel={k === "Studio" ? "noreferrer" : undefined} className="break-words text-white underline-offset-4 transition-colors hover:text-[#E30613] hover:underline">{v}</a> : <span className="break-words text-white">{v}</span>}
-                </div>
-              ))}
-            </Reveal>
-          </div>
-
-          <Reveal delay={200}>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                setSent(true);
-              }}
-              className="space-y-6 rounded-2xl border border-white/10 bg-black/60 p-5 backdrop-blur sm:p-8 md:p-10"
-            >
-              {[
-                ["Name", "name", "text", "Your full name"],
-                ["Email", "email", "email", "you@company.com"],
-                ["Company", "company", "text", "Optional"],
-              ].map(([l, n, t, p]) => (
-                <div key={n}>
-                  <label className="text-xs uppercase tracking-[0.22em] text-[#B3B3B3] sm:tracking-[0.25em]">{l}</label>
-                  <input
-                    type={t}
-                    name={n}
-                    placeholder={p}
-                    required={n !== "company"}
-                    className="mt-2 w-full bg-transparent border-b border-white/15 py-3 text-white placeholder:text-white/30 focus:outline-none focus:border-[#E30613] transition-colors"
-                  />
-                </div>
-              ))}
-              <div>
-                <label className="text-xs uppercase tracking-[0.22em] text-[#B3B3B3] sm:tracking-[0.25em]">Budget</label>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {["< 10k", "10–30k", "30–80k", "80k+"].map((b) => (
-                    <label key={b} className="cursor-pointer">
-                      <input type="radio" name="budget" className="peer sr-only" />
-                      <span className="inline-block rounded-full border border-white/20 px-3 py-1.5 text-sm text-[#B3B3B3] transition peer-checked:border-[#E30613] peer-checked:bg-[#E30613] peer-checked:text-white sm:px-4">
-                        {b}
-                      </span>
-                    </label>
-                  ))}
-                </div>
-              </div>
-              <div>
-                <label className="text-xs uppercase tracking-[0.22em] text-[#B3B3B3] sm:tracking-[0.25em]">Project</label>
-                <textarea
-                  name="project"
-                  rows={4}
-                  placeholder="A few lines about what you want to build…"
-                  className="mt-2 w-full bg-transparent border-b border-white/15 py-3 text-white placeholder:text-white/30 focus:outline-none focus:border-[#E30613] transition-colors resize-none"
-                />
-              </div>
-              <button
-                type="submit"
-                className="group inline-flex w-full items-center justify-center gap-3 rounded-full bg-[#E30613] px-7 py-4 text-sm font-medium text-white shadow-[0_0_60px_-15px_#E30613] hover:shadow-[0_0_80px_-5px_#E30613] transition-all"
-              >
-                {sent ? "Message sent ✓" : "Send Inquiry"}
-                {!sent && (
-                  <span className="inline-block transition-transform duration-500 group-hover:translate-x-1">→</span>
-                )}
-              </button>
-            </form>
-          </Reveal>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* --------------------------------- Footer -------------------------------- */
-function Footer() {
-  const studioLinks = ["Services", "Work", "Packages", "About"];
-  const contactItems: Array<{
-    label: string;
-    value: string;
-    href: string;
-    icon: LucideIcon;
-  }> = [
-    {
-      label: "Email",
-      value: "mivaanmarketing@gmail.com",
-      href: "mailto:mivaanmarketing@gmail.com",
-      icon: Mail,
-    },
-    {
-      label: "Mobile",
-      value: "9712962862 / 9067853260",
-      href: "tel:+919712962862",
-      icon: Phone,
-    },
-    {
-      label: "Address",
-      value: "304, Oberon Business Hub, Near Monarch Circle, Pal Gam, Adajan, Surat, Gujarat 394510",
-      href: "https://www.google.com/maps/search/?api=1&query=304%2C%20Oberon%20Business%20Hub%2C%20Near%20Monarch%20Circle%2C%20Pal%20Gam%2C%20Adajan%2C%20Surat%2C%20Gujarat%20394510",
-      icon: MapPin,
-    },
-  ];
-  const socialItems: Array<{
-    label: string;
-    href: string;
-    icon: LucideIcon;
-  }> = [
-    {
-      label: "Facebook",
-      href: "https://www.facebook.com/profile.php?id=61590979620794",
-      icon: Facebook,
-    },
-    {
-      label: "Instagram",
-      href: "https://www.instagram.com/mivaandigitalsolution?igsh=aXF1dTNkNnJ4ZXJi",
-      icon: Instagram,
-    },
-  ];
-
-  return (
-    <footer className="relative border-t border-white/10 bg-[#060606] pb-8 pt-14 md:pt-20">
-      <div className="page-shell">
-        <div className="mb-10 flex flex-col gap-6 border-b border-white/10 pb-8 sm:mb-12 sm:flex-row sm:items-end sm:justify-between sm:pb-10">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#E30613]">MIVAAN Digital Solutions</p>
-            <p className="mt-3 max-w-lg text-sm leading-relaxed text-[#B3B3B3]">
-              Strategy, design and campaigns that give ambitious brands a clearer route to growth.
-            </p>
-          </div>
-          <a href="#contact" className="group inline-flex w-fit items-center gap-2 rounded-full border border-white/20 px-5 py-3 text-sm font-medium text-white transition hover:border-[#E30613] hover:bg-[#E30613]">
-            Start a conversation
-            <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden />
-          </a>
-        </div>
-        <div className="grid gap-12 border-b border-white/10 pb-12 sm:grid-cols-2 lg:grid-cols-[1.45fr_0.8fr_1.45fr_0.7fr] lg:gap-12">
-          <div>
-            <Logo imageClassName="h-10 sm:h-11" />
-            <p className="mt-5 max-w-sm text-sm leading-relaxed text-[#B3B3B3] sm:mt-6">
-              MIVAAN is a growth-focused digital partner for brands ready to
-              turn attention into a meaningful pipeline.
-            </p>
-          </div>
-
-          <div className="min-w-0">
-            <div className="text-xs font-semibold uppercase tracking-[0.22em] text-[#E30613]">Explore</div>
-            <ul className="mt-5 space-y-3 sm:mt-6">
-              {studioLinks.map((item) => (
-                <li key={item}>
-                  <a href={`#${item.toLowerCase()}`} className="text-sm text-white/80 transition-colors hover:text-white">
-                    {item}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="min-w-0">
-            <div className="text-xs font-semibold uppercase tracking-[0.22em] text-[#E30613]">Contact</div>
-            <ul className="mt-5 space-y-4 sm:mt-6">
-              {contactItems.map(({ label, value, href, icon: Icon }) => (
-                <li key={label}>
-                  <a
-                    href={href}
-                    className="group flex min-w-0 items-start gap-3 text-sm text-white/80 transition-colors hover:text-white"
-                    target={label === "Address" ? "_blank" : undefined}
-                    rel={label === "Address" ? "noreferrer" : undefined}
-                  >
-                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-white/10 bg-white/[0.03] text-[#E30613] transition-colors group-hover:border-[#E30613]/60 group-hover:bg-[#E30613] group-hover:text-white">
-                      <Icon className="h-4 w-4" aria-hidden />
-                    </span>
-                    <span className="min-w-0 break-words pt-1.5">{value}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="min-w-0">
-            <div className="text-xs font-semibold uppercase tracking-[0.22em] text-[#E30613]">Connect</div>
-            <div className="mt-5 flex flex-wrap gap-3 sm:mt-6">
-              {socialItems.map(({ label, href, icon: Icon }) => (
-                <a
-                  key={label}
-                  href={href}
-                  aria-label={label}
-                  title={label}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="grid h-11 w-11 place-items-center rounded-full border border-white/10 bg-white/[0.03] text-white/80 transition-colors hover:border-[#E30613]/60 hover:bg-[#E30613] hover:text-white"
-                >
-                  <Icon className="h-5 w-5" aria-hidden />
-                </a>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        <div className="h-px bg-gradient-to-r from-transparent via-[#E30613]/50 to-transparent" />
-
-        <div className="mt-8 flex flex-col items-start justify-between gap-4 pt-6 text-xs text-[#B3B3B3] sm:flex-row sm:flex-wrap sm:items-center">
-          <span>© {new Date().getFullYear()} MIVAAN Digital Solutions. All rights reserved.</span>
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-            <a href="#about" className="hover:text-white transition-colors">About MIVAAN</a>
-            <a href="#contact" className="hover:text-white transition-colors">Get in touch</a>
-            <span className="flex items-center gap-2">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#E30613] animate-pulse-red" />
-              Available for projects
-            </span>
-          </div>
-        </div>
-      </div>
-    </footer>
-  );
-}
-
 /* ---------------------------------- Page --------------------------------- */
 function Index() {
+  // When arriving from another page (e.g. /pricing → /#services), scroll to the section once it has
+  // rendered. GSAP ScrollTrigger resets scroll while it measures the page on load, so re-apply the
+  // scroll after its refresh until the visitor scrolls on their own.
+  const hash = useLocation({ select: (location) => location.hash });
+  useEffect(() => {
+    if (!hash) return;
+    let active = true;
+    let detachRefresh = () => {};
+    const scrollToSection = () => {
+      if (active) document.getElementById(hash)?.scrollIntoView({ block: "start" });
+    };
+    const stop = () => {
+      active = false;
+      detachRefresh();
+    };
+    const timer = window.setTimeout(scrollToSection, 80);
+    const stopTimer = window.setTimeout(stop, 3000);
+    void import("gsap/ScrollTrigger").then(({ ScrollTrigger }) => {
+      if (!active) return;
+      ScrollTrigger.addEventListener("refresh", scrollToSection);
+      detachRefresh = () => ScrollTrigger.removeEventListener("refresh", scrollToSection);
+    });
+    const userEvents = ["wheel", "touchstart", "keydown"] as const;
+    userEvents.forEach((type) => window.addEventListener(type, stop, { passive: true, once: true }));
+    return () => {
+      stop();
+      window.clearTimeout(timer);
+      window.clearTimeout(stopTimer);
+      userEvents.forEach((type) => window.removeEventListener(type, stop));
+    };
+  }, [hash]);
+
   return (
     <main className="bg-black text-white antialiased">
       <Nav />
@@ -2340,7 +1768,7 @@ function Index() {
       <Marquee />
       <Services />
       <Work />
-      <Packages />
+      <Pricing />
       <Why />
       <Industries />
       <WhyChooseUs />
