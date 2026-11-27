@@ -137,7 +137,7 @@ export function Nav() {
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
         scrolled
-          ? "bg-black/80 backdrop-blur-xl border-b border-[#E30613]/40"
+          ? "bg-black/88 backdrop-blur-md border-b border-[#E30613]/40"
           : "bg-transparent border-b border-transparent"
       }`}
     >
@@ -218,7 +218,10 @@ export function Contact() {
   const [sent, setSent] = useState(false);
   return (
     <section id="contact" className="relative overflow-hidden bg-[#0A0A0A] py-16 md:py-28">
-      <div className="absolute -top-40 left-1/2 h-[420px] w-[120vw] max-w-[800px] -translate-x-1/2 rounded-full bg-[#E30613]/15 blur-[160px]" />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -top-40 left-1/2 h-[420px] w-[120vw] max-w-[800px] -translate-x-1/2 bg-[radial-gradient(ellipse_at_center,rgba(227,6,19,0.16),transparent_70%)]"
+      />
       <div className="page-shell relative">
         <div className="grid gap-10 lg:grid-cols-2 lg:gap-20">
           <div>
@@ -278,7 +281,7 @@ export function Contact() {
                 e.preventDefault();
                 setSent(true);
               }}
-              className="space-y-6 rounded-2xl border border-white/10 bg-black/60 p-5 backdrop-blur sm:p-8 md:p-10"
+              className="space-y-6 rounded-2xl border border-white/10 bg-[#060606]/90 p-5 sm:p-8 md:p-10"
             >
               {[
                 ["Name", "name", "text", "Your full name"],

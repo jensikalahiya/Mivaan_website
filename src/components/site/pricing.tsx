@@ -219,11 +219,11 @@ export function Pricing({ headingLevel = "h2" }: { headingLevel?: "h1" | "h2" })
     <section id="pricing" className="relative overflow-hidden bg-black py-16 md:py-28">
       <div
         aria-hidden
-        className="absolute -right-48 top-24 h-[34rem] w-[34rem] rounded-full bg-[#E30613]/10 blur-[150px]"
+        className="pointer-events-none absolute -right-48 top-24 h-[34rem] w-[34rem] bg-[radial-gradient(circle,rgba(227,6,19,0.12),transparent_68%)]"
       />
       <div
         aria-hidden
-        className="absolute -left-40 bottom-0 h-[26rem] w-[26rem] rounded-full bg-[#E30613]/10 blur-[130px]"
+        className="pointer-events-none absolute -left-40 bottom-0 h-[26rem] w-[26rem] bg-[radial-gradient(circle,rgba(227,6,19,0.12),transparent_68%)]"
       />
       <div className="page-shell relative">
         <Reveal className="text-center">

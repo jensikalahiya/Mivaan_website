@@ -105,7 +105,6 @@
 @layer base {
   * { border-color: var(--color-border); }
   html {
-    scroll-behavior: smooth;
     overflow-x: clip;
   }
   body {
@@ -142,9 +141,9 @@
     position: absolute;
     inset: 0;
     pointer-events: none;
-    opacity: 0.04;
-    mix-blend-mode: overlay;
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.7'/></svg>");
+    opacity: 0.035;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.45) 0.5px, transparent 0.5px);
+    background-size: 3px 3px;
   }
 }
 
@@ -214,7 +213,7 @@
 .hero-stair-step { transform-origin: bottom; animation: hero-stair-step 6s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
 
 .animate-fade-up { animation: fade-up 0.9s cubic-bezier(0.16, 1, 0.3, 1) both; }
-.animate-marquee { animation: marquee 40s linear infinite; }
+.animate-marquee { animation: marquee 40s linear infinite; will-change: transform; }
 .animate-scroll-dot { animation: scroll-dot 1.8s ease-in-out infinite; }
 .animate-pulse-red { animation: pulse-red 2s ease-in-out infinite; }
 .animate-lead-flow { animation: lead-flow 3.4s ease-in-out infinite; }

@@ -1,9 +1,8 @@
 import { createFileRoute, useLocation } from "@tanstack/react-router";
 import { Contact, Footer, LOGO_ASSETS, Nav, Reveal } from "@/components/site/chrome";
 import { Pricing } from "@/components/site/pricing";
+import { ProjectsShowcase } from "@/components/site/projects";
 import {
-  ArrowLeft,
-  ArrowRight,
   ArrowUpRight,
   Building2,
   Cpu,
@@ -23,12 +22,7 @@ import {
   Store,
   type LucideIcon,
 } from "lucide-react";
-import {
-  useEffect,
-  useRef,
-  useState,
-  type PointerEvent as ReactPointerEvent,
-} from "react";
+import { useEffect, useRef, useState } from "react";
 
 export const Route = createFileRoute("/")({
   component: Index,
@@ -93,8 +87,8 @@ function Hero() {
               "radial-gradient(ellipse at 50% 40%, #000 30%, transparent 75%)",
           }}
         />
-        <div className="absolute -top-40 -right-40 h-[600px] w-[600px] rounded-full bg-[#E30613]/25 blur-[160px]" />
-        <div className="absolute -bottom-32 -left-32 h-[500px] w-[500px] rounded-full bg-[#E30613]/10 blur-[140px]" />
+        <div className="pointer-events-none absolute -top-40 -right-40 h-[620px] w-[620px] bg-[radial-gradient(circle,rgba(227,6,19,0.24)_0%,rgba(227,6,19,0.08)_40%,transparent_70%)]" />
+        <div className="pointer-events-none absolute -bottom-32 -left-32 h-[520px] w-[520px] bg-[radial-gradient(circle,rgba(227,6,19,0.12)_0%,transparent_70%)]" />
         <div className="absolute left-1/2 top-1/2 h-[520px] w-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#E30613]/10" />
       </div>
 
@@ -247,8 +241,8 @@ function HeroLegacy() {
               "radial-gradient(ellipse at 50% 40%, #000 30%, transparent 75%)",
           }}
         />
-        <div className="absolute -top-40 -right-40 h-[600px] w-[600px] rounded-full bg-[#E30613]/25 blur-[160px]" />
-        <div className="absolute -bottom-32 -left-32 h-[500px] w-[500px] rounded-full bg-[#E30613]/10 blur-[140px]" />
+        <div className="pointer-events-none absolute -top-40 -right-40 h-[620px] w-[620px] bg-[radial-gradient(circle,rgba(227,6,19,0.24)_0%,rgba(227,6,19,0.08)_40%,transparent_70%)]" />
+        <div className="pointer-events-none absolute -bottom-32 -left-32 h-[520px] w-[520px] bg-[radial-gradient(circle,rgba(227,6,19,0.12)_0%,transparent_70%)]" />
       </div>
       <img
         src={LOGO_ASSETS.mark}
@@ -427,7 +421,7 @@ function Services() {
           decoding="async"
           className="absolute -left-32 top-16 hidden w-[420px] opacity-[0.035] mix-blend-screen lg:block"
         />
-        <div className="absolute right-[-18rem] top-1/3 h-[520px] w-[520px] rounded-full bg-[#E30613]/10 blur-[150px]" />
+        <div className="absolute right-[-18rem] top-1/3 h-[560px] w-[560px] bg-[radial-gradient(circle,rgba(227,6,19,0.14)_0%,transparent_68%)]" />
       </div>
 
       <div className="page-shell relative">
@@ -683,368 +677,7 @@ function ServicesLegacy() {
 }
 
 /* ---------------------------------- Work --------------------------------- */
-function Work() {
-  const projects = [
-    {
-      t: "Healthcare Website System",
-      c: "Website + SEO",
-      tag: "Healthcare",
-      result: "Built for patient enquiries with clear service paths and trust signals.",
-      metric: "Patient enquiry flow",
-      visual: "website",
-      span: "md:col-span-2 md:row-span-2",
-      h: "h-[520px]",
-      artPosition: "0% 0%",
-    },
-    {
-      t: "Real Estate Lead Page",
-      c: "Landing Page",
-      tag: "Real Estate",
-      result: "Designed for property leads with offer-first copy and fast contact actions.",
-      metric: "Property lead capture",
-      visual: "landing",
-      span: "",
-      h: "h-[250px]",
-      artPosition: "50% 0%",
-    },
-    {
-      t: "Social Brand Kit",
-      c: "Social Kit",
-      tag: "Branding",
-      result: "Reusable campaign creatives, post templates and promotional assets.",
-      metric: "Campaign-ready assets",
-      visual: "social",
-      span: "",
-      h: "h-[250px]",
-      artPosition: "100% 0%",
-    },
-    {
-      t: "Meta Ads Campaign",
-      c: "Meta Ads",
-      tag: "Performance",
-      result: "Audience testing, campaign visuals and lead-generation funnel.",
-      metric: "Audience testing system",
-      visual: "ads",
-      span: "",
-      h: "h-[250px]",
-      artPosition: "0% 100%",
-    },
-    {
-      t: "E-commerce Growth Build",
-      c: "Website + campaign",
-      tag: "E-commerce",
-      result: "Storefront improvements paired with paid traffic and retargeting.",
-      metric: "Storefront growth loop",
-      visual: "commerce",
-      span: "",
-      h: "h-[250px]",
-      artPosition: "50% 100%",
-    },
-    {
-      t: "Local Business Growth Story",
-      c: "Client success story",
-      tag: "Local Business",
-      result: "A stronger website, clearer offer and repeatable enquiry system.",
-      metric: "Repeat enquiry engine",
-      visual: "growth",
-      span: "md:col-span-2",
-      h: "h-[300px]",
-      artPosition: "100% 100%",
-    },
-  ];
-  const railRef = useRef<HTMLDivElement | null>(null);
-  const dragRef = useRef({
-    active: false,
-    moved: false,
-    pointerId: -1,
-    scrollLeft: 0,
-    startX: 0,
-    suppressClick: false,
-  });
-  const [dragging, setDragging] = useState(false);
-
-  const scrollProjects = (direction: -1 | 1) => {
-    const rail = railRef.current;
-    if (!rail) return;
-
-    rail.scrollBy({
-      left: direction * Math.min(rail.clientWidth * 0.86, 820),
-      behavior: "smooth",
-    });
-  };
-
-  const handleProjectPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (event.pointerType === "touch") {
-      dragRef.current.suppressClick = false;
-      return;
-    }
-
-    const rail = railRef.current;
-    if (!rail) return;
-
-    dragRef.current = {
-      active: true,
-      moved: false,
-      pointerId: event.pointerId,
-      scrollLeft: rail.scrollLeft,
-      startX: event.clientX,
-      suppressClick: false,
-    };
-    setDragging(true);
-    event.currentTarget.setPointerCapture(event.pointerId);
-  };
-
-  const handleProjectPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (event.pointerType === "touch") {
-      return;
-    }
-
-    const rail = railRef.current;
-    const drag = dragRef.current;
-    if (!rail || !drag.active) return;
-
-    const delta = event.clientX - drag.startX;
-    if (Math.abs(delta) > 6) {
-      drag.moved = true;
-    }
-    rail.scrollLeft = drag.scrollLeft - delta;
-  };
-
-  const endProjectDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (event.pointerType === "touch") {
-      return;
-    }
-
-    const drag = dragRef.current;
-    if (event.currentTarget.hasPointerCapture(drag.pointerId)) {
-      event.currentTarget.releasePointerCapture(drag.pointerId);
-    }
-
-    drag.active = false;
-    drag.suppressClick = drag.moved;
-    setDragging(false);
-    window.setTimeout(() => {
-      dragRef.current.suppressClick = false;
-    }, 0);
-  };
-
-  /* Legacy corner graphics are disabled in favour of the 3D portfolio artwork.
-    switch (visual) {
-      case "website":
-        return (
-          <div className="absolute right-4 top-5 z-10 w-[62%] max-w-[210px] origin-top-right rotate-[-5deg] rounded-xl border border-white/15 bg-black/70 p-2 shadow-[0_35px_90px_-50px_#E30613] sm:right-8 sm:top-8 sm:w-[46%] sm:max-w-none sm:min-w-[260px] sm:p-3">
-            <div className="mb-2 flex gap-1.5 sm:mb-3">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#E30613] sm:h-2 sm:w-2" />
-              <span className="h-1.5 w-1.5 rounded-full bg-white/25 sm:h-2 sm:w-2" />
-              <span className="h-1.5 w-1.5 rounded-full bg-white/25 sm:h-2 sm:w-2" />
-            </div>
-            <div className="space-y-2 sm:space-y-3">
-              <div className="h-14 rounded-lg bg-gradient-to-br from-[#E30613]/80 to-white/10 sm:h-20" />
-              <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
-                <span className="h-8 rounded bg-white/10 sm:h-12" />
-                <span className="h-8 rounded bg-white/10 sm:h-12" />
-                <span className="h-8 rounded bg-white/10 sm:h-12" />
-              </div>
-              <div className="h-2 w-2/3 rounded-full bg-white/20 sm:h-3" />
-              <div className="h-2 w-1/2 rounded-full bg-[#E30613]/50 sm:h-3" />
-            </div>
-          </div>
-        );
-      case "landing":
-        return (
-          <div className="absolute right-4 top-5 z-10 w-28 rounded-xl border border-white/15 bg-black/60 p-2.5 shadow-[0_28px_80px_-48px_#E30613] sm:right-6 sm:top-6 sm:w-36 sm:p-3">
-            <div className="h-8 rounded-md bg-[#E30613]/70 sm:h-10" />
-            <div className="mt-2 space-y-1.5 sm:mt-3 sm:space-y-2">
-              <span className="block h-2 rounded-full bg-white/25" />
-              <span className="block h-2 w-2/3 rounded-full bg-white/15" />
-              <span className="block h-6 rounded-md border border-[#E30613]/40 bg-[#E30613]/15 sm:h-8" />
-            </div>
-          </div>
-        );
-      case "social":
-        return (
-          <div className="absolute right-4 top-5 z-10 grid w-28 grid-cols-2 gap-1.5 sm:right-6 sm:top-6 sm:w-36 sm:gap-2">
-            {[0, 1, 2, 3].map((n) => (
-              <span
-                key={n}
-                className={`h-12 rounded-lg border border-white/10 sm:h-16 ${n === 0 ? "bg-[#E30613]/80" : "bg-white/10"}`}
-              />
-            ))}
-          </div>
-        );
-      case "ads":
-        return (
-          <div className="absolute right-4 top-5 z-10 flex w-32 gap-2 sm:right-6 sm:top-6 sm:w-40">
-            {[0, 1].map((n) => (
-              <div key={n} className="w-16 rounded-xl border border-white/10 bg-black/55 p-1.5 sm:w-20 sm:p-2">
-                <span className="block h-10 rounded-md bg-[#E30613]/60 sm:h-12" />
-                <span className="mt-2 block h-2 rounded-full bg-white/20" />
-                <span className="mt-1 block h-2 w-2/3 rounded-full bg-white/10" />
-              </div>
-            ))}
-          </div>
-        );
-      case "commerce":
-        return (
-          <div className="absolute right-4 top-6 z-10 flex items-end gap-1.5 sm:right-6 sm:top-7 sm:gap-2">
-            {[52, 76, 48].map((height, n) => (
-              <span
-                key={height}
-                className={`w-10 rounded-lg border border-white/10 sm:w-16 ${n === 1 ? "bg-[#E30613]/70" : "bg-white/10"}`}
-                style={{ height: `clamp(2rem, ${height}px, 4.75rem)` }}
-              />
-            ))}
-          </div>
-        );
-      default:
-        return (
-          <div className="absolute right-4 top-5 z-10 h-20 w-44 rounded-xl border border-white/10 bg-black/55 p-3 sm:right-8 sm:top-8 sm:h-28 sm:w-64 sm:p-4">
-            <div className="flex h-full items-end gap-2 sm:gap-3">
-              {[35, 52, 44, 72, 96].map((height, n) => (
-                <span
-                  key={height}
-                  className={`flex-1 rounded-t ${n === 4 ? "bg-[#E30613]" : "bg-white/15"}`}
-                  style={{ height }}
-                />
-              ))}
-            </div>
-          </div>
-        );
-    }
-  */
-
-  return (
-    <section id="work" className="relative bg-[#0A0A0A] py-16 md:py-28 grain">
-      <div className="page-shell">
-        <div className="flex flex-wrap items-end justify-between gap-6">
-          <Reveal>
-            <span className="text-xs font-bold uppercase tracking-[0.26em] text-[#F9232F]">Portfolio / Previous Work</span>
-            <h2 className="font-display mt-4 max-w-7xl text-[clamp(1.5rem,4.0vw,4.0rem)] text-white text-balance">
-              Proof across websites, campaigns and
-              <span className="text-[#E30613]"> creative systems.</span>
-            </h2>
-            <p className="mt-6 max-w-2xl text-[#B3B3B3] leading-relaxed">
-              Explore the kind of work we create for growing brands: website
-              design, landing pages, campaign assets, graphic design systems and
-              success-story focused growth projects.
-            </p>
-          </Reveal>
-          <Reveal delay={120}>
-            <a href="#contact" className="text-sm text-[#B3B3B3] hover:text-white transition-colors">
-              Let's discuss your Problems!
-              <ArrowUpRight className="ml-2 inline h-4 w-4" aria-hidden />
-            </a>
-          </Reveal>
-        </div>
-
-        <div className="relative mt-10 md:mt-12">
-          <div
-            ref={railRef}
-            onPointerDown={handleProjectPointerDown}
-            onPointerMove={handleProjectPointerMove}
-            onPointerUp={endProjectDrag}
-            onPointerCancel={endProjectDrag}
-            className={`flex snap-x snap-mandatory gap-4 overflow-x-auto pb-7 pr-[10vw] select-none touch-pan-x [scrollbar-width:none] sm:gap-5 sm:pr-[12vw] [&::-webkit-scrollbar]:hidden ${
-              dragging ? "cursor-grabbing scroll-auto" : "cursor-grab scroll-smooth"
-            }`}
-          >
-            {projects.map((p, i) => (
-              <Reveal
-                key={p.t}
-                delay={i * 60}
-                className="group relative h-[390px] w-[80vw] max-w-[calc(100vw-4.5rem)] shrink-0 snap-start overflow-hidden rounded-2xl border border-white/10 bg-[#101010] sm:h-[440px] sm:w-[78vw] sm:max-w-[620px] md:h-[540px] md:w-[58vw] md:max-w-[780px] lg:w-[720px]"
-              >
-                {/* 3D portfolio art is rendered in the background layer below. */}
-                <div aria-hidden className="absolute inset-0 bg-[#050505]">
-                  <div className="absolute inset-y-0 left-1/2 aspect-square -translate-x-1/2 overflow-hidden">
-                    <div
-                      className="absolute -inset-[5%]"
-                      style={{
-                        backgroundImage: "url('/portfolio-3d-sprite.png')",
-                        backgroundSize: "300% 200%",
-                        backgroundPosition: p.artPosition,
-                      }}
-                    />
-                  </div>
-                  <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.04),rgba(0,0,0,0.32))]" />
-                </div>
-                <a
-                  href="#contact"
-                  aria-label={`Open preview for ${p.t}`}
-                  className="absolute inset-0 z-20"
-                  draggable={false}
-                  onClick={(event) => {
-                    if (dragRef.current.suppressClick) {
-                      event.preventDefault();
-                    }
-                  }}
-                />
-                <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0.06),transparent_34%),linear-gradient(0deg,#000_0%,rgba(0,0,0,0.72)_32%,transparent_72%)]" />
-                <div
-                  aria-hidden
-                  className="absolute inset-0 opacity-[0.12]"
-                  style={{
-                    backgroundImage:
-                      "linear-gradient(rgba(255,255,255,0.22) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.22) 1px, transparent 1px)",
-                    backgroundSize: "72px 72px",
-                  }}
-                />
-                <span className="absolute top-5 right-6 font-display text-sm text-white/40">
-                  0{i + 1}
-                </span>
-                <div className="absolute right-6 top-1/2 z-30 hidden -translate-y-1/2 items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-5 py-3 text-sm text-white shadow-[0_0_42px_-22px_#E30613] backdrop-blur-xl transition-opacity duration-300 group-hover:opacity-0 md:flex">
-                  <MousePointerClick className="h-4 w-4 text-[#E30613]" aria-hidden />
-                  Drag
-                </div>
-                <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6 md:p-10">
-                  <div className="flex items-center gap-3">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#E30613]" />
-                    <span className="text-[9px] uppercase tracking-[0.22em] text-[#B3B3B3] sm:text-[10px] sm:tracking-[0.25em]">{p.tag}</span>
-                  </div>
-                  <h3 className="font-display mt-3 max-w-[13rem] text-[1.7rem] text-white sm:max-w-sm sm:text-3xl md:mt-4 md:max-w-xl md:text-5xl">{p.t}</h3>
-                  <p className="mt-2 text-sm text-[#B3B3B3]">{p.c}</p>
-                  <div className="mt-4 inline-flex max-w-full rounded-full border border-[#E30613]/30 bg-[#E30613]/10 px-3 py-1 text-[9px] uppercase tracking-[0.14em] text-white/80 sm:mt-5 sm:text-[10px] sm:tracking-[0.16em]">
-                    {p.metric}
-                  </div>
-                  <p className="mt-4 max-w-[17rem] text-xs leading-relaxed text-white/75 sm:max-w-sm sm:text-sm md:mt-5 md:max-w-lg md:text-base">
-                    {p.result}
-                  </p>
-                </div>
-                <span className="absolute left-5 top-5 z-30 grid h-9 w-9 place-items-center rounded-full bg-[#E30613] opacity-90 transition-opacity duration-500 group-hover:opacity-100 sm:left-6 sm:top-6 sm:h-11 sm:w-11 sm:opacity-0">
-                  <ArrowUpRight className="h-4 w-4 text-white sm:h-5 sm:w-5" aria-hidden />
-                </span>
-              </Reveal>
-            ))}
-          </div>
-
-          <div className="mt-6 flex items-center justify-between border-t border-white/10 pt-5 md:mt-8 md:pt-6">
-            <span className="text-[10px] uppercase tracking-[0.22em] text-[#B3B3B3] sm:text-xs sm:tracking-[0.25em]">
-              Portfolio 01-06
-            </span>
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                aria-label="Previous portfolio project"
-                onClick={() => scrollProjects(-1)}
-                className="grid h-10 w-10 place-items-center rounded-full border border-white/10 bg-white/[0.03] text-white transition-colors hover:border-[#E30613]/60 hover:bg-[#E30613] sm:h-12 sm:w-12"
-              >
-                <ArrowLeft className="h-4 w-4" aria-hidden />
-              </button>
-              <button
-                type="button"
-                aria-label="Next portfolio project"
-                onClick={() => scrollProjects(1)}
-                className="grid h-10 w-10 place-items-center rounded-full border border-white/10 bg-white/[0.03] text-white transition-colors hover:border-[#E30613]/60 hover:bg-[#E30613] sm:h-12 sm:w-12"
-              >
-                <ArrowRight className="h-4 w-4" aria-hidden />
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
+/* Replaced by <ProjectsShowcase /> from @/components/site/projects */
 /* -------------------------------- Process -------------------------------- */
 function Process() {
   const steps = [
@@ -1266,7 +899,7 @@ function Industries() {
 
   return (
     <section className="relative overflow-hidden bg-black py-16 md:py-28">
-      <div className="absolute right-[-12rem] top-10 h-[28rem] w-[28rem] rounded-full bg-[#E30613]/10 blur-[130px]" />
+      <div className="pointer-events-none absolute right-[-12rem] top-10 h-[30rem] w-[30rem] bg-[radial-gradient(circle,rgba(227,6,19,0.14)_0%,transparent_68%)]" />
       <div className="page-shell relative">
         <div className="flex flex-wrap items-end justify-between gap-6 md:gap-8">
           <Reveal>
@@ -1294,7 +927,7 @@ function Industries() {
                 {leftIndustries.map(industryCard)}
               </div>
 
-              <div className="order-1 rounded-xl border border-white/10 bg-black/75 px-5 py-8 text-center shadow-[0_0_90px_-55px_#E30613] backdrop-blur lg:order-2 lg:grid lg:min-h-full lg:place-items-center lg:px-6">
+              <div className="order-1 rounded-xl border border-white/10 bg-black/85 px-5 py-8 text-center shadow-[0_0_90px_-55px_#E30613] lg:order-2 lg:grid lg:min-h-full lg:place-items-center lg:px-6">
                 <div>
                   <span className="text-xs uppercase tracking-[0.28em] text-[#E30613]">
                     Industries We Serve
@@ -1414,10 +1047,10 @@ function WhyChooseUs() {
 /* --------------------------- Flower Bloom Feature ------------------------- */
 const FLOWER_REDUCED_MOTION_PROGRESS = 0.86;
 const FLOWER_SEEK_THRESHOLD = 0.008;
-const FLOWER_DESKTOP_SCROLL_DISTANCE = 2.15;
-const FLOWER_MOBILE_SCROLL_DISTANCE = 1.45;
-const FLOWER_DESKTOP_SCRUB = 0.55;
-const FLOWER_MOBILE_SCRUB = 0.35;
+const FLOWER_DESKTOP_SCROLL_DISTANCE = 1.65;
+const FLOWER_MOBILE_SCROLL_DISTANCE = 1.3;
+const FLOWER_DESKTOP_SCRUB = 0.32;
+const FLOWER_MOBILE_SCRUB = 0.25;
 
 function FlowerBloomFeature() {
   const sectionRef = useRef<HTMLElement | null>(null);
@@ -1546,45 +1179,9 @@ function FlowerBloomFeature() {
           pin,
           pinSpacing: true,
           scrub: mobileQuery.matches ? FLOWER_MOBILE_SCRUB : FLOWER_DESKTOP_SCRUB,
-          anticipatePin: 1.5,
+          fastScrollEnd: true,
+          anticipatePin: 1,
           invalidateOnRefresh: true,
-          onEnter: () => {
-            gsapApi?.to(pin, {
-              autoAlpha: 1,
-              scale: 1,
-              duration: 0.35,
-              ease: "power2.out",
-              overwrite: "auto",
-            });
-          },
-          onEnterBack: () => {
-            gsapApi?.to(pin, {
-              autoAlpha: 1,
-              scale: 1,
-              duration: 0.35,
-              ease: "power2.out",
-              overwrite: "auto",
-            });
-          },
-          onLeave: () => {
-            gsapApi?.to(pin, {
-              autoAlpha: 0.98,
-              scale: 0.995,
-              duration: 0.22,
-              ease: "power2.out",
-              overwrite: "auto",
-            });
-          },
-          onLeaveBack: () => {
-            gsapApi?.to(pin, {
-              autoAlpha: 0.98,
-              scale: 0.995,
-              duration: 0.22,
-              ease: "power2.out",
-              overwrite: "auto",
-            });
-          },
-          onUpdate: () => seekTo(playhead.time),
         },
       });
 
@@ -1647,6 +1244,7 @@ function FlowerBloomFeature() {
         gsapApi = gsapModule.gsap;
         ScrollTriggerApi = scrollTriggerModule.ScrollTrigger;
         gsapApi.registerPlugin(ScrollTriggerApi);
+        ScrollTriggerApi.config({ ignoreMobileResize: true });
         buildScrollScrub();
       },
     );
@@ -1734,6 +1332,22 @@ function Index() {
   // scroll after its refresh until the visitor scrolls on their own.
   const hash = useLocation({ select: (location) => location.hash });
   useEffect(() => {
+    const onAnchorClick = (event: MouseEvent) => {
+      const target = (event.target as Element | null)?.closest('a[href^="#"]');
+      if (!(target instanceof HTMLAnchorElement)) return;
+      const id = target.getAttribute("href")?.slice(1);
+      if (!id) return;
+      const el = document.getElementById(id);
+      if (!el) return;
+      event.preventDefault();
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+      window.history.replaceState(null, "", `#${id}`);
+    };
+    document.addEventListener("click", onAnchorClick);
+    return () => document.removeEventListener("click", onAnchorClick);
+  }, []);
+
+  useEffect(() => {
     if (!hash) return;
     let active = true;
     let detachRefresh = () => {};
@@ -1767,7 +1381,7 @@ function Index() {
       <Hero />
       <Marquee />
       <Services />
-      <Work />
+      <ProjectsShowcase />
       <Pricing />
       <Why />
       <Industries />
