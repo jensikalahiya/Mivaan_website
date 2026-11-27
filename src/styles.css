@@ -156,8 +156,12 @@
   to { transform: scaleX(1); }
 }
 @keyframes marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+@keyframes marquee-reverse {
+  from { transform: translate3d(-50%, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
 }
 @keyframes pulse-red {
   0%, 100% { opacity: 1; }
@@ -214,6 +218,15 @@
 
 .animate-fade-up { animation: fade-up 0.9s cubic-bezier(0.16, 1, 0.3, 1) both; }
 .animate-marquee { animation: marquee 40s linear infinite; will-change: transform; }
+.animate-marquee-clients { animation: marquee 46s linear infinite; will-change: transform; }
+.animate-marquee-reverse { animation: marquee-reverse 50s linear infinite; will-change: transform; }
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee,
+  .animate-marquee-clients,
+  .animate-marquee-reverse {
+    animation: none;
+  }
+}
 .animate-scroll-dot { animation: scroll-dot 1.8s ease-in-out infinite; }
 .animate-pulse-red { animation: pulse-red 2s ease-in-out infinite; }
 .animate-lead-flow { animation: lead-flow 3.4s ease-in-out infinite; }

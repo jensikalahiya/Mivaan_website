@@ -1,5 +1,6 @@
 import { createFileRoute, useLocation } from "@tanstack/react-router";
 import { Contact, Footer, LOGO_ASSETS, Nav, Reveal } from "@/components/site/chrome";
+import { TrustedClients } from "@/components/site/clients";
 import { MethodologyShowcase } from "@/components/site/methodology";
 import { Pricing } from "@/components/site/pricing";
 import { ProjectsShowcase } from "@/components/site/projects";
@@ -1383,6 +1384,7 @@ function Index() {
       <Marquee />
       <Services />
       <MethodologyShowcase />
+      <TrustedClients />
       <ProjectsShowcase />
       <Pricing />
       <Why />
