@@ -1,3 +1,4 @@
+import { SiteLink } from "@/components/site/chrome";
 import {
   Dialog,
   DialogContent,
@@ -289,7 +290,8 @@ function ProjectFolderCard({
   );
 }
 
-export function ProjectsShowcase() {
+export function ProjectsShowcase({ headingLevel = "h2" }: { headingLevel?: "h1" | "h2" }) {
+  const Heading = headingLevel;
   const sectionRef = useRef<HTMLElement | null>(null);
   const pinRef = useRef<HTMLDivElement | null>(null);
   const cardRefs = useRef<Array<HTMLDivElement | null>>([]);
@@ -505,10 +507,10 @@ export function ProjectsShowcase() {
               <span className="text-xs font-bold uppercase tracking-[0.26em] text-[#F9232F]">
                 ◆ Portfolio / Selected Work
               </span>
-              <h2 className="font-display mt-3 max-w-5xl text-[clamp(2rem,4.5vw,4.5rem)] text-white text-balance">
+              <Heading className="font-display mt-3 max-w-5xl text-[clamp(2rem,4.5vw,4.5rem)] text-white text-balance">
                 Discover our{" "}
                 <span className="italic text-[#E30613]">projects.</span>
-              </h2>
+              </Heading>
             </div>
 
             <div className="flex flex-wrap items-center gap-5">
@@ -533,13 +535,13 @@ export function ProjectsShowcase() {
                 })}
               </div>
 
-              <a
-                href="#contact"
+              <SiteLink
+                href="/contact"
                 className="text-sm text-[#B3B3B3] transition-colors hover:text-white"
               >
                 Let's discuss your Problems!
                 <ArrowUpRight className="ml-1.5 inline h-4 w-4" aria-hidden />
-              </a>
+              </SiteLink>
             </div>
           </div>
 
@@ -643,14 +645,14 @@ export function ProjectsShowcase() {
                   >
                     Close preview
                   </button>
-                  <a
-                    href="#contact"
+                  <SiteLink
+                    href="/contact"
                     onClick={() => setSelectedProject(null)}
                     className="inline-flex items-center gap-2 rounded-full bg-[#E30613] px-6 py-3 text-sm font-medium text-white shadow-[0_0_40px_-10px_#E30613] transition hover:scale-[1.03]"
                   >
                     Start a similar project
                     <ArrowUpRight className="h-4 w-4" aria-hidden />
-                  </a>
+                  </SiteLink>
                 </div>
               </div>
             </div>

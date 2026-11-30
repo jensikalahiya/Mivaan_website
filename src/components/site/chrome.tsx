@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import {
   ArrowUpRight,
   Facebook,
@@ -39,7 +39,7 @@ export function SiteLink({
   }
   const [path, hash] = href.split("#");
   return (
-    <Link to={path || "/"} hash={hash} {...rest}>
+    <Link to={(path || "/") as "/"} hash={hash} {...rest}>
       {children}
     </Link>
   );
@@ -101,7 +101,7 @@ export function Logo({
 }) {
   return (
     <SiteLink
-      href="/#home"
+      href="/"
       aria-label="MIVAAN home"
       className={`inline-flex items-center group ${className}`}
     >
@@ -119,6 +119,7 @@ export function Logo({
 export function Nav() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 24);
     on();
@@ -126,12 +127,12 @@ export function Nav() {
     return () => window.removeEventListener("scroll", on);
   }, []);
   const links = [
-    ["Home", "/#home"],
-    ["Services", "/#services"],
-    ["Work", "/#work"],
+    ["Home", "/"],
+    ["Services", "/services"],
+    ["Work", "/work"],
     ["Pricing", "/pricing"],
-    ["About", "/#about"],
-    ["Contact", "/#contact"],
+    ["About", "/about"],
+    ["Contact", "/contact"],
   ];
   return (
     <header
@@ -144,19 +145,27 @@ export function Nav() {
       <div className="page-shell flex items-center justify-between py-4">
         <Logo />
         <nav className="hidden lg:flex items-center gap-9">
-          {links.map(([l, h]) => (
-            <SiteLink
-              key={h}
-              href={h}
-              className="relative text-sm text-[#B3B3B3] hover:text-white transition-colors duration-300 after:absolute after:left-0 after:-bottom-1.5 after:h-px after:w-0 after:bg-[#E30613] after:transition-all after:duration-500 hover:after:w-full"
-            >
-              {l}
-            </SiteLink>
-          ))}
+          {links.map(([l, h]) => {
+            const active = pathname === h;
+            return (
+              <SiteLink
+                key={h}
+                href={h}
+                aria-current={active ? "page" : undefined}
+                className={`relative text-sm transition-colors duration-300 after:absolute after:left-0 after:-bottom-1.5 after:h-px after:bg-[#E30613] after:transition-all after:duration-500 ${
+                  active
+                    ? "text-white after:w-full"
+                    : "text-[#B3B3B3] hover:text-white after:w-0 hover:after:w-full"
+                }`}
+              >
+                {l}
+              </SiteLink>
+            );
+          })}
         </nav>
         <div className="flex items-center gap-3">
           <SiteLink
-            href="/#contact"
+            href="/contact"
             className="hidden sm:inline-flex items-center gap-2 rounded-full bg-[#E30613] px-5 py-2.5 text-sm font-medium text-white shadow-[0_0_40px_-10px_#E30613] hover:shadow-[0_0_60px_-5px_#E30613] hover:scale-[1.03] transition-all duration-300"
           >
             Get a Quote
@@ -200,7 +209,7 @@ export function Nav() {
             </SiteLink>
           ))}
           <SiteLink
-            href="/#contact"
+            href="/contact"
             onClick={() => setOpen(false)}
             aria-label="Get a Quote"
             className="mt-2 inline-flex w-fit items-center gap-2 rounded-full bg-[#E30613] px-5 py-2.5 text-[0px] font-medium text-white after:text-sm after:content-[\'Get_a_Quote\']"
@@ -214,8 +223,9 @@ export function Nav() {
 }
 
 /* -------------------------------- Contact -------------------------------- */
-export function Contact() {
+export function Contact({ headingLevel = "h2" }: { headingLevel?: "h1" | "h2" }) {
   const [sent, setSent] = useState(false);
+  const Heading = headingLevel;
   return (
     <section id="contact" className="relative overflow-hidden bg-[#0A0A0A] py-16 md:py-28">
       <div
@@ -229,11 +239,11 @@ export function Contact() {
               <span className="text-xs font-bold uppercase tracking-[0.26em] text-[#F9232F]">
                 ◆ Let's build
               </span>
-              <h2 className="font-display mt-4 text-[clamp(1.5rem,4.0vw,4.0rem)] text-white text-balance">
+              <Heading className="font-display mt-4 text-[clamp(1.5rem,4.0vw,4.0rem)] text-white text-balance">
                 Let's discuss
                 <br />
                 <span className="text-[#E30613]">your Problems!</span>
-              </h2>
+              </Heading>
               <p className="mt-6 text-[#B3B3B3] leading-relaxed max-w-md">
                 Tell us about your team, your ambitions and your timeline. We reply within one
                 business day.
@@ -349,10 +359,10 @@ export function Contact() {
 /* --------------------------------- Footer -------------------------------- */
 export function Footer() {
   const studioLinks = [
-    ["Services", "/#services"],
-    ["Work", "/#work"],
+    ["Services", "/services"],
+    ["Work", "/work"],
     ["Pricing", "/pricing"],
-    ["About", "/#about"],
+    ["About", "/about"],
   ];
   const contactItems: Array<{
     label: string;
@@ -398,7 +408,7 @@ export function Footer() {
   ];
 
   return (
-    <footer className="relative border-t border-white/10 bg-[#060606] pb-8 pt-14 md:pt-20">
+    <footer className="relative overflow-hidden border-t border-white/10 bg-[#060606] pb-10 pt-14 md:pb-14 md:pt-20">
       <div className="page-shell">
         <div className="mb-10 flex flex-col gap-6 border-b border-white/10 pb-8 sm:mb-12 sm:flex-row sm:items-end sm:justify-between sm:pb-10">
           <div>
@@ -410,7 +420,7 @@ export function Footer() {
             </p>
           </div>
           <SiteLink
-            href="/#contact"
+            href="/contact"
             className="group inline-flex w-fit items-center gap-2 rounded-full border border-white/20 px-5 py-3 text-sm font-medium text-white transition hover:border-[#E30613] hover:bg-[#E30613]"
           >
             Start a conversation
@@ -497,10 +507,10 @@ export function Footer() {
         <div className="mt-8 flex flex-col items-start justify-between gap-4 pt-6 text-xs text-[#B3B3B3] sm:flex-row sm:flex-wrap sm:items-center">
           <span>© {new Date().getFullYear()} MIVAAN Digital Solutions. All rights reserved.</span>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-            <SiteLink href="/#about" className="hover:text-white transition-colors">
+            <SiteLink href="/about" className="hover:text-white transition-colors">
               About MIVAAN
             </SiteLink>
-            <SiteLink href="/#contact" className="hover:text-white transition-colors">
+            <SiteLink href="/contact" className="hover:text-white transition-colors">
               Get in touch
             </SiteLink>
             <span className="flex items-center gap-2">
@@ -508,6 +518,15 @@ export function Footer() {
               Available for projects
             </span>
           </div>
+        </div>
+
+        <div
+          aria-hidden="true"
+          className="mt-18 select-none pb-2 text-center md:mt-16"
+        >
+          <span className="font-display block w-full bg-[linear-gradient(180deg,#FF3B28_0%,#E30613_48%,#8C0810_100%)] bg-clip-text text-[clamp(4.4rem,18.2vw,18.5rem)] leading-[0.95] tracking-[-0.02em] text-transparent">
+            MIVAAN
+          </span>
         </div>
       </div>
     </footer>

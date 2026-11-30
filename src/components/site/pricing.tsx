@@ -196,7 +196,7 @@ function PlanCard({ plan, index }: { plan: Plan; index: number }) {
       </ul>
 
       <SiteLink
-        href="/#contact"
+        href="/contact"
         className={`group mt-7 inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold transition-all duration-300 ${
           popular
             ? "bg-[#E30613] text-white shadow-[0_0_45px_-15px_#E30613] hover:scale-[1.02]"
@@ -248,7 +248,7 @@ export function Pricing({ headingLevel = "h2" }: { headingLevel?: "h1" | "h2" })
         <Reveal delay={120} className="mx-auto mt-10 max-w-3xl text-center text-sm text-[#B3B3B3]">
           Need something tailored to your business?{" "}
           <SiteLink
-            href="/#contact"
+            href="/contact"
             className="font-medium text-white underline underline-offset-4 transition-colors hover:text-[#E30613]"
           >
             Ask us for a custom plan

@@ -1,4 +1,4 @@
-import { LOGO_ASSETS } from "@/components/site/chrome";
+import { LOGO_ASSETS, SiteLink } from "@/components/site/chrome";
 import { ArrowUpRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
@@ -514,13 +514,13 @@ export function MethodologyShowcase() {
                           <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
                         </button>
                       ) : (
-                        <a
-                          href="#contact"
+                        <SiteLink
+                          href="/contact"
                           className="inline-flex items-center gap-2 rounded-full bg-black px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-white transition-transform duration-300 hover:scale-[1.03]"
                         >
                           Start your project
                           <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
-                        </a>
+                        </SiteLink>
                       )}
                     </div>
                   </div>
