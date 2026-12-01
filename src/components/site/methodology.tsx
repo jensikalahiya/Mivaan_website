@@ -359,34 +359,34 @@ export function MethodologyShowcase() {
     <section
       id="methodology"
       ref={sectionRef}
-      className="relative bg-black text-white"
+      className="relative bg-white text-[#0A0A0A] transition-colors duration-300 dark:bg-black dark:text-white"
     >
       {/* Desktop pinned horizontal drawer stage */}
       <div
         ref={pinRef}
-        className="relative hidden h-screen w-full overflow-hidden bg-[#060606] lg:block"
+        className="relative hidden h-screen w-full overflow-hidden bg-white transition-colors duration-300 dark:bg-black lg:block"
         style={{ ["--spine-w" as string]: "112px" }}
       >
         {/* Subtle radial crimson ambient glow */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_18%_65%,rgba(227,6,19,0.16),transparent_58%)]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_18%_65%,rgba(227,6,19,0.08),transparent_58%)] dark:bg-[radial-gradient(circle_at_18%_65%,rgba(227,6,19,0.16),transparent_58%)]"
         />
 
         {/* Intro left canvas (visible when drawers are docked on the right) */}
         <div className="relative z-0 flex h-full w-full items-end pb-20 pl-12 pr-[calc(var(--spine-w)*4+48px)] xl:pb-24 xl:pl-20">
           <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-3 rounded-full border border-white/15 bg-white/[0.03] px-4 py-2">
+            <div className="inline-flex items-center gap-3 rounded-full border border-black/10 bg-black/[0.03] px-4 py-2 dark:border-white/15 dark:bg-white/[0.04]">
               <span className="relative flex h-2.5 w-2.5">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#E30613] opacity-75" />
                 <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#E30613]" />
               </span>
-              <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-white">
+              <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#0A0A0A] dark:text-white/90">
                 Our Methodology
               </span>
             </div>
 
-            <h2 className="font-display mt-8 text-[clamp(2.1rem,3.6vw,3.75rem)] leading-[1.06] text-white text-balance">
+            <h2 className="font-display mt-8 text-[clamp(2.1rem,3.6vw,3.75rem)] leading-[1.06] text-[#0A0A0A] text-balance dark:text-white">
               {INTRO_WORDS.map((word, index) => (
                 <span
                   key={`${word.text}-${index}`}
@@ -394,7 +394,7 @@ export function MethodologyShowcase() {
                     wordRefs.current[index] = el;
                   }}
                   className={`mr-[0.26em] inline-block ${
-                    word.accent ? "italic text-[#E30613]" : "text-white"
+                    word.accent ? "italic text-[#E30613]" : "text-[#0A0A0A] dark:text-white"
                   }`}
                 >
                   {word.text}
@@ -402,13 +402,13 @@ export function MethodologyShowcase() {
               ))}
             </h2>
 
-            <div className="mt-10 flex items-center gap-4 text-xs uppercase tracking-[0.22em] text-[#B3B3B3]">
+            <div className="mt-10 flex items-center gap-4 text-xs uppercase tracking-[0.22em] text-neutral-600 dark:text-white/55">
               <span>Scroll to open each stage</span>
               <span className="h-px w-12 bg-[#E30613]/70" />
               <button
                 type="button"
                 onClick={() => jumpToStep(0)}
-                className="text-white transition-colors hover:text-[#E30613]"
+                className="font-semibold text-[#0A0A0A] transition-colors hover:text-[#E30613] dark:text-white"
               >
                 Start 01 →
               </button>
@@ -566,16 +566,16 @@ export function MethodologyShowcase() {
       </div>
 
       {/* Mobile & Tablet stacked accordion drawers */}
-      <div className="bg-[#060606] py-16 lg:hidden">
+      <div className="bg-white py-16 transition-colors duration-300 dark:bg-black lg:hidden">
         <div className="page-shell">
-          <div className="inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-white/[0.03] px-3.5 py-1.5">
+          <div className="inline-flex items-center gap-2.5 rounded-full border border-black/10 bg-black/[0.03] px-3.5 py-1.5 dark:border-white/15 dark:bg-white/[0.04]">
             <span className="h-2 w-2 rounded-full bg-[#E30613]" />
-            <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-white">
+            <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#0A0A0A] dark:text-white/90">
               Our Methodology
             </span>
           </div>
 
-          <h2 className="font-display mt-5 text-[clamp(1.75rem,7vw,2.75rem)] leading-[1.06] text-white text-balance">
+          <h2 className="font-display mt-5 text-[clamp(1.75rem,7vw,2.75rem)] leading-[1.06] text-[#0A0A0A] text-balance dark:text-white">
             Strategy, creative, campaigns, web. Every step engineered for{" "}
             <span className="italic text-[#E30613]">digital growth.</span>
           </h2>

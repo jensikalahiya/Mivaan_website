@@ -76,7 +76,7 @@ function LogoMarqueeRow({
               height={392}
               loading="lazy"
               decoding="async"
-              className="h-[74px] w-[112px] object-contain opacity-65 invert brightness-110 contrast-110 transition-opacity duration-300 hover:opacity-100 sm:h-[88px] sm:w-[132px] md:h-[97px] md:w-[138px]"
+              className="h-[74px] w-[112px] object-contain opacity-75 mix-blend-multiply transition-opacity duration-300 hover:opacity-100 dark:mix-blend-normal dark:invert dark:brightness-110 dark:contrast-110 dark:opacity-70 dark:hover:opacity-100 sm:h-[88px] sm:w-[132px] md:h-[97px] md:w-[138px]"
             />
           </li>
         ))}
@@ -111,26 +111,19 @@ export function TrustedClients() {
     <section
       id="clients"
       ref={sectionRef}
-      className="relative overflow-hidden border-y border-white/10 bg-[#050505] py-20 md:py-32"
+      className="relative overflow-hidden border-y border-black/10 bg-white py-20 transition-colors duration-300 dark:border-white/10 dark:bg-black md:py-32"
     >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_55%_50%_at_50%_50%,rgba(227,6,19,0.09),transparent_72%)]"
-      />
-
       <div className="page-shell relative z-10 text-center">
-        <span className="text-xs font-bold uppercase tracking-[0.26em] text-[#F9232F]">
-          ◆ Trusted Partners
-        </span>
 
-        <h2 className="font-display mt-4 text-center text-[clamp(2.25rem,5.2vw,5rem)] text-white">
+
+        <h2 className="font-display mt-4 text-center text-[clamp(2.25rem,5.2vw,5rem)] text-[#0A0A0A] dark:text-white">
           {HEADLINE_WORDS.map((word, index) => (
             <span
               key={word.text}
               style={{ transitionDelay: `${index * 90}ms` }}
               className={`mr-[0.24em] inline-block transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] last:mr-0 ${
                 visible ? "translate-y-0 opacity-100" : "translate-y-7 opacity-0"
-              } ${word.accent ? "italic text-[#E30613]" : "text-white"}`}
+              } ${word.accent ? "italic text-[#E30613]" : "text-[#0A0A0A] dark:text-white"}`}
             >
               {word.text}
             </span>

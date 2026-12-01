@@ -3,7 +3,22 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" content="#ffffff" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("mivaan-theme");
+          if (saved === "dark") {
+            document.documentElement.classList.add("dark");
+            document.documentElement.dataset.theme = "dark";
+            var meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute("content", "#000000");
+          } else {
+            document.documentElement.dataset.theme = "light";
+          }
+        } catch (e) {}
+      })();
+    </script>
     <meta name="google-site-verification" content="55NmS2ppi02CjCyx-i9g6rADh8FxaG9-x8M3FqojFis" />
 
     <!-- Primary Meta -->
@@ -54,8 +69,8 @@
     
     <!-- End Meta Pixel Code -->
 
-    <script type="module" crossorigin src="/assets/index-ByuKF5jF.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-COvIR77N.css">
+    <script type="module" crossorigin src="/assets/index-C_TBPmQt.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-C1rGy4sd.css">
   </head>
   <body>
     <noscript><img height="1" width="1" style="display:none"

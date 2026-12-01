@@ -26,47 +26,36 @@ export function Hero() {
   return (
     <section
       id="home"
-      className="relative min-h-screen overflow-hidden bg-[#0A0A0A] grain"
+      className="relative min-h-screen overflow-hidden bg-white grain transition-colors duration-300 dark:bg-[#0A0A0A]"
     >
-      <div className="absolute inset-0 -z-10">
+      <div className="pointer-events-none absolute inset-0 z-0">
         <div
-          className="absolute inset-0 opacity-[0.18]"
+          className="absolute inset-0 opacity-[0.45] dark:opacity-[0.18]"
           style={{
             backgroundImage:
-              "linear-gradient(rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.06) 1px, transparent 1px)",
+              "linear-gradient(rgba(128,128,128,0.14) 1px, transparent 1px), linear-gradient(90deg, rgba(128,128,128,0.14) 1px, transparent 1px)",
             backgroundSize: "64px 64px",
             maskImage:
               "radial-gradient(ellipse at 50% 40%, #000 30%, transparent 75%)",
           }}
         />
-        <div className="pointer-events-none absolute -top-40 -right-40 h-[620px] w-[620px] bg-[radial-gradient(circle,rgba(227,6,19,0.24)_0%,rgba(227,6,19,0.08)_40%,transparent_70%)]" />
-        <div className="pointer-events-none absolute -bottom-32 -left-32 h-[520px] w-[520px] bg-[radial-gradient(circle,rgba(227,6,19,0.12)_0%,transparent_70%)]" />
+        <div className="pointer-events-none absolute -top-40 -right-40 h-[620px] w-[620px] bg-[radial-gradient(circle,rgba(227,6,19,0.12)_0%,rgba(227,6,19,0.04)_40%,transparent_70%)] dark:bg-[radial-gradient(circle,rgba(227,6,19,0.24)_0%,rgba(227,6,19,0.08)_40%,transparent_70%)]" />
+        <div className="pointer-events-none absolute -bottom-32 -left-32 h-[520px] w-[520px] bg-[radial-gradient(circle,rgba(227,6,19,0.08)_0%,transparent_70%)] dark:bg-[radial-gradient(circle,rgba(227,6,19,0.12)_0%,transparent_70%)]" />
         <div className="absolute left-1/2 top-1/2 h-[520px] w-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#E30613]/10" />
-      </div>
-
-      <div aria-hidden className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
-        <img
-          src="/hero.png"
-          alt=""
-          decoding="async"
-          className="absolute inset-0 h-full w-full origin-right object-cover object-[68%_center] mix-blend-screen opacity-100 lg:object-contain lg:object-right lg:scale-[0.9]"
-        />
-        <div className="absolute inset-0 bg-[linear-gradient(90deg,#0A0A0A_0%,rgba(10,10,10,0.9)_32%,rgba(10,10,10,0.28)_58%,rgba(10,10,10,0.04)_100%)]" />
-        <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(10,10,10,0.55)_0%,transparent_28%,rgba(10,10,10,0.08)_100%)]" />
       </div>
 
       <div className="page-shell relative z-10 flex min-h-screen flex-col justify-center pb-16 pt-28 sm:pb-20 sm:pt-32">
         <div className="grid items-center gap-10 lg:grid-cols-[1.08fr_0.92fr] xl:gap-16">
           <div>
             <Reveal delay={120}>
-              <h1 className="font-display text-[clamp(1.5rem,4.0vw,4.0rem)] max-w-5xl text-balance text-white">
+              <h1 className="font-display text-[clamp(1.5rem,4.0vw,4.0rem)] max-w-5xl text-balance text-[#0A0A0A] dark:text-white">
                 Marketing that turns attention into{" "}
                 <span className="block text-[#E30613]">qualified leads.</span>
               </h1>
             </Reveal>
 
             <Reveal delay={220} className="mt-6 max-w-2xl sm:mt-8">
-              <p className="text-base leading-relaxed text-[#B3B3B3]">
+              <p className="text-base leading-relaxed text-neutral-600 dark:text-[#B3B3B3]">
                 MIVAAN builds campaign funnels, landing pages, social content
                 and websites that help ambitious brands grow with clarity,
                 consistency and measurable results.
@@ -76,7 +65,7 @@ export function Hero() {
             <Reveal delay={320} className="mt-8 flex flex-wrap items-center gap-3 sm:mt-10 sm:gap-4">
               <SiteLink
                 href="/contact"
-                className="group inline-flex w-full items-center justify-center gap-3 rounded-full bg-[#E30613] px-6 py-3.5 text-sm font-medium text-white shadow-[0_0_60px_-15px_#E30613] transition-all duration-500 hover:scale-[1.03] hover:shadow-[0_0_80px_-5px_#E30613] sm:w-auto sm:px-7 sm:py-4"
+                className="group inline-flex w-full items-center justify-center gap-3 rounded-full bg-[#E30613] px-6 py-3.5 text-sm font-medium text-white shadow-[0_14px_40px_-10px_rgba(227,6,19,0.45)] transition-all duration-500 hover:scale-[1.03] hover:shadow-[0_18px_50px_-8px_rgba(227,6,19,0.55)] dark:shadow-[0_0_60px_-15px_#E30613] dark:hover:shadow-[0_0_80px_-5px_#E30613] sm:w-auto sm:px-7 sm:py-4"
               >
                 Get a Quote
                 <ArrowUpRight
@@ -86,12 +75,23 @@ export function Hero() {
               </SiteLink>
               <SiteLink
                 href="/services"
-                className="inline-flex w-full items-center justify-center gap-3 rounded-full border border-white/20 bg-white/[0.02] px-6 py-3.5 text-sm font-medium text-white transition-all duration-300 hover:bg-white/[0.06] sm:w-auto sm:px-7 sm:py-4"
+                className="inline-flex w-full items-center justify-center gap-3 rounded-full border border-black/15 bg-black/[0.03] px-6 py-3.5 text-sm font-medium text-[#0A0A0A] transition-all duration-300 hover:border-[#E30613]/40 hover:bg-[#E30613]/[0.05] hover:text-[#E30613] dark:border-white/20 dark:bg-white/[0.02] dark:text-white dark:hover:border-white/30 dark:hover:bg-white/[0.06] dark:hover:text-white sm:w-auto sm:px-7 sm:py-4"
               >
                 See Growth Services
               </SiteLink>
             </Reveal>
           </div>
+
+          <Reveal delay={200} className="relative">
+            <div className="relative overflow-hidden rounded-3xl border border-black/10 bg-[#0A0A0A] shadow-[0_30px_90px_-30px_rgba(227,6,19,0.28)] dark:border-white/15">
+              <img
+                src="/hero.png"
+                alt="MIVAAN campaign funnel and analytics visualization"
+                decoding="async"
+                className="h-full w-full object-cover"
+              />
+            </div>
+          </Reveal>
         </div>
       </div>
     </section>
@@ -109,10 +109,10 @@ export function Marquee() {
     "SEO & Analytics",
   ];
   return (
-    <div className="relative overflow-hidden border-y border-white/10 py-6 bg-black">
+    <div className="relative overflow-hidden border-y border-black/10 bg-white py-6 transition-colors duration-300 dark:border-white/10 dark:bg-black">
       <div className="flex w-max animate-marquee gap-16">
         {[...items, ...items, ...items].map((t, i) => (
-          <div key={i} className="flex items-center gap-16 font-display text-2xl md:text-3xl text-white/70">
+          <div key={i} className="flex items-center gap-16 font-display text-2xl text-[#0A0A0A]/80 dark:text-white/70 md:text-3xl">
             {t}
             <span className="h-1.5 w-1.5 rounded-full bg-[#E30613]" />
           </div>
@@ -189,7 +189,7 @@ export function Services({ headingLevel = "h2" }: { headingLevel?: "h1" | "h2" }
   ];
 
   return (
-    <section id="services" className="relative overflow-hidden bg-black py-16 md:py-28">
+    <section id="services" className="relative overflow-hidden bg-white py-16 transition-colors duration-300 dark:bg-black md:py-28">
       <div className="pointer-events-none absolute inset-0">
         <img
           src={LOGO_ASSETS.mark}
@@ -197,24 +197,24 @@ export function Services({ headingLevel = "h2" }: { headingLevel?: "h1" | "h2" }
           aria-hidden="true"
           loading="lazy"
           decoding="async"
-          className="absolute -left-32 top-16 hidden w-[420px] opacity-[0.035] mix-blend-screen lg:block"
+          className="absolute -left-32 top-16 hidden w-[420px] opacity-[0.04] dark:opacity-[0.035] dark:mix-blend-screen lg:block"
         />
-        <div className="absolute right-[-18rem] top-1/3 h-[560px] w-[560px] bg-[radial-gradient(circle,rgba(227,6,19,0.14)_0%,transparent_68%)]" />
+        <div className="absolute right-[-18rem] top-1/3 h-[560px] w-[560px] bg-[radial-gradient(circle,rgba(227,6,19,0.08)_0%,transparent_68%)] dark:bg-[radial-gradient(circle,rgba(227,6,19,0.14)_0%,transparent_68%)]" />
       </div>
 
       <div className="page-shell relative">
         <div className="flex flex-wrap items-end justify-between gap-6 md:gap-10">
           <Reveal>
-            <span className="text-xs font-bold uppercase tracking-[0.26em] text-[#F9232F]">
+            <span className="text-xs font-bold uppercase tracking-[0.26em] text-[#E30613] dark:text-[#F9232F]">
               ◆ Services
             </span>
-            <Heading className="font-display mt-4 max-w-6xl text-balance text-[clamp(1.5rem,4.0vw,4.0rem)] text-white">
+            <Heading className="font-display mt-4 max-w-6xl text-balance text-[clamp(1.5rem,4.0vw,4.0rem)] text-[#0A0A0A] dark:text-white">
               Growth services{" "}
               with <span className="text-[#E30613]">brand</span> discipline.
             </Heading>
           </Reveal>
           <Reveal delay={150} className="max-w-md">
-            <p className="leading-relaxed text-[#B3B3B3]">
+            <p className="leading-relaxed text-neutral-600 dark:text-[#B3B3B3]">
               Pick one service or combine the whole system: campaigns, websites,
               landing pages, visuals and social operations built to work
               together.
@@ -346,15 +346,15 @@ export function Services({ headingLevel = "h2" }: { headingLevel?: "h1" | "h2" }
 
         <Reveal
           delay={520}
-          className="mt-10 flex flex-wrap items-center justify-between gap-5 border-t border-white/10 pt-7 sm:mt-12 sm:pt-8"
+          className="mt-10 flex flex-wrap items-center justify-between gap-5 border-t border-black/10 pt-7 dark:border-white/10 sm:mt-12 sm:pt-8"
         >
-          <p className="max-w-xl text-sm leading-relaxed text-[#B3B3B3]">
+          <p className="max-w-xl text-sm leading-relaxed text-neutral-600 dark:text-[#B3B3B3]">
             Need the full growth engine? We can combine strategy, creative,
             campaigns and web into one focused monthly system.
           </p>
           <SiteLink
             href="/contact"
-            className="group inline-flex w-full items-center justify-center gap-3 rounded-full bg-[#E30613] px-7 py-4 text-sm font-medium text-white shadow-[0_0_60px_-15px_#E30613] transition-all duration-500 hover:scale-[1.03] hover:shadow-[0_0_80px_-5px_#E30613] sm:w-auto"
+            className="group inline-flex w-full items-center justify-center gap-3 rounded-full bg-[#E30613] px-7 py-4 text-sm font-medium text-white shadow-[0_14px_40px_-10px_rgba(227,6,19,0.45)] transition-all duration-500 hover:scale-[1.03] hover:shadow-[0_18px_50px_-8px_rgba(227,6,19,0.55)] sm:w-auto"
           >
             Start a Project
             <ArrowUpRight
@@ -423,21 +423,21 @@ export function AboutSection({ headingLevel = "h2" }: { headingLevel?: "h1" | "h
     "Social growth systems",
   ];
   return (
-    <section id="about" className="relative bg-[#0A0A0A] py-16 md:py-28 grain">
+    <section id="about" className="relative bg-white py-16 grain transition-colors duration-300 dark:bg-[#0A0A0A] md:py-28">
       <div className="page-shell">
         <div className="grid gap-10 items-end lg:grid-cols-[1.05fr_0.95fr] lg:gap-20">
           <Reveal>
-            <span className="text-xs font-bold uppercase tracking-[0.26em] text-[#F9232F]">About MIVAAN</span>
-            <Heading className="font-display mt-4 max-w-6xl text-[clamp(1.5rem,4.0vw,4.0rem)] text-white text-balance">
+            <span className="text-xs font-bold uppercase tracking-[0.26em] text-[#E30613] dark:text-[#F9232F]">About MIVAAN</span>
+            <Heading className="font-display mt-4 max-w-6xl text-[clamp(1.5rem,4.0vw,4.0rem)] text-[#0A0A0A] text-balance dark:text-white">
               A growth partner for brands that want
               <span className="text-[#E30613]"> clarity and leads.</span>
             </Heading>
-            <p className="mt-6 text-[#B3B3B3] leading-relaxed max-w-xl">
+            <p className="mt-6 max-w-xl leading-relaxed text-neutral-600 dark:text-[#B3B3B3]">
               We help businesses build a stronger digital presence through
               marketing campaigns, websites, landing pages, brand visuals and
               social systems designed around real business outcomes.
             </p>
-            <p className="mt-5 text-[#D8D8D8] leading-relaxed max-w-xl">
+            <p className="mt-5 max-w-xl leading-relaxed text-neutral-700 dark:text-[#D8D8D8]">
               Our work is built for teams that need more than good-looking
               assets. They need messaging, funnels and creative execution that
               can earn attention, generate qualified leads and support long-term
@@ -445,18 +445,18 @@ export function AboutSection({ headingLevel = "h2" }: { headingLevel?: "h1" | "h
             </p>
           </Reveal>
 
-          <Reveal delay={150} className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10">
+          <Reveal delay={150} className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-black/10 bg-black/10 dark:border-white/10 dark:bg-white/10">
             {[
               { n: 120, s: "+", l: "Projects shipped" },
               { n: 32, s: "", l: "Brands scaled" },
               { n: 4, s: "x", l: "Avg. ROAS lift" },
               { n: 98, s: "%", l: "Client retention" },
             ].map((s) => (
-              <div key={s.l} className="bg-[#0A0A0A] p-5 sm:p-8 md:p-10">
-                <div className="font-display text-4xl text-white sm:text-5xl md:text-6xl">
+              <div key={s.l} className="bg-[#FAFAFA] p-5 dark:bg-[#0A0A0A] sm:p-8 md:p-10">
+                <div className="font-display text-4xl text-[#0A0A0A] dark:text-white sm:text-5xl md:text-6xl">
                   <Counter to={s.n} suffix={s.s} />
                 </div>
-                <div className="mt-3 text-[10px] uppercase tracking-[0.16em] text-[#B3B3B3] sm:text-xs sm:tracking-widest">{s.l}</div>
+                <div className="mt-3 text-[10px] uppercase tracking-[0.16em] text-neutral-600 dark:text-[#B3B3B3] sm:text-xs sm:tracking-widest">{s.l}</div>
               </div>
             ))}
           </Reveal>
@@ -467,27 +467,27 @@ export function AboutSection({ headingLevel = "h2" }: { headingLevel?: "h1" | "h
             <Reveal
               key={item.title}
               delay={index * 80}
-              className="rounded-lg border border-white/10 bg-black/35 p-6 transition-colors duration-500 hover:border-[#E30613]/45 md:p-7"
+              className="rounded-lg border border-black/10 bg-[#FAFAFA] p-6 transition-colors duration-500 hover:border-[#E30613]/45 dark:border-white/10 dark:bg-black/35 md:p-7"
             >
               <div className="text-xs uppercase tracking-[0.24em] text-[#E30613]">
                 {item.title}
               </div>
-              <p className="mt-4 text-sm leading-relaxed text-[#D8D8D8]">
+              <p className="mt-4 text-sm leading-relaxed text-neutral-700 dark:text-[#D8D8D8]">
                 {item.text}
               </p>
             </Reveal>
           ))}
         </div>
 
-        <Reveal delay={260} className="mt-8 border-y border-white/10 py-6">
+        <Reveal delay={260} className="mt-8 border-y border-black/10 py-6 dark:border-white/10">
           <div className="flex flex-wrap items-center gap-3">
-            <span className="mr-2 text-xs uppercase tracking-[0.24em] text-[#B3B3B3]">
+            <span className="mr-2 text-xs uppercase tracking-[0.24em] text-neutral-600 dark:text-[#B3B3B3]">
               Strengths
             </span>
             {strengths.map((strength) => (
               <span
                 key={strength}
-                className="rounded-full border border-white/15 bg-white/[0.03] px-4 py-2 text-xs font-medium text-white/85"
+                className="rounded-full border border-black/15 bg-black/[0.03] px-4 py-2 text-xs font-medium text-[#0A0A0A] dark:border-white/15 dark:bg-white/[0.03] dark:text-white/85"
               >
                 {strength}
               </span>
@@ -522,12 +522,12 @@ export function Industries() {
     return (
       <div
         key={industry.name}
-        className="group relative min-h-28 overflow-hidden rounded-xl border border-white/10 bg-white/[0.035] p-4 transition-colors duration-500 hover:border-[#E30613]/45 hover:bg-white/[0.06] sm:min-h-36 sm:p-5"
+        className="group relative min-h-28 overflow-hidden rounded-xl border border-black/10 bg-white p-4 transition-colors duration-500 hover:border-[#E30613]/45 hover:bg-[#FFF5F5] dark:border-white/10 dark:bg-white/[0.035] dark:hover:bg-white/[0.06] sm:min-h-36 sm:p-5"
       >
         <span className="absolute bottom-0 left-5 right-5 h-0.5 origin-left scale-x-0 bg-[#E30613] transition-transform duration-500 group-hover:scale-x-100" />
         <div className="flex h-full flex-col justify-between gap-5 sm:gap-6">
           <div className="flex items-start justify-between gap-4">
-            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-lg border border-white/10 bg-black/55 text-[#E30613] transition duration-500 group-hover:bg-[#E30613] group-hover:text-white sm:h-16 sm:w-16">
+            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-lg border border-black/10 bg-black/[0.03] text-[#E30613] transition duration-500 group-hover:bg-[#E30613] group-hover:text-white dark:border-white/10 dark:bg-black/55 sm:h-16 sm:w-16">
               <Icon className="h-6 w-6 sm:h-8 sm:w-8" aria-hidden />
             </span>
             {industry.strong && (
@@ -536,7 +536,7 @@ export function Industries() {
               </span>
             )}
           </div>
-          <div className="font-display text-xl leading-none text-white sm:text-3xl">
+          <div className="font-display text-xl leading-none text-[#0A0A0A] dark:text-white sm:text-3xl">
             {industry.name}
           </div>
         </div>
@@ -545,19 +545,19 @@ export function Industries() {
   };
 
   return (
-    <section className="relative overflow-hidden bg-black py-16 md:py-28">
-      <div className="pointer-events-none absolute right-[-12rem] top-10 h-[30rem] w-[30rem] bg-[radial-gradient(circle,rgba(227,6,19,0.14)_0%,transparent_68%)]" />
+    <section className="relative overflow-hidden bg-white py-16 transition-colors duration-300 dark:bg-black md:py-28">
+      <div className="pointer-events-none absolute right-[-12rem] top-10 h-[30rem] w-[30rem] bg-[radial-gradient(circle,rgba(227,6,19,0.08)_0%,transparent_68%)] dark:bg-[radial-gradient(circle,rgba(227,6,19,0.14)_0%,transparent_68%)]" />
       <div className="page-shell relative">
         <div className="flex flex-wrap items-end justify-between gap-6 md:gap-8">
           <Reveal>
-            <span className="text-xs font-bold uppercase tracking-[0.26em] text-[#F9232F]">Industries We Serve</span>
-            <h2 className="font-display mt-4 max-w-7xl text-[clamp(1.5rem,4.0vw,4.0rem)] text-white text-balance">
+            <span className="text-xs font-bold uppercase tracking-[0.26em] text-[#E30613] dark:text-[#F9232F]">Industries We Serve</span>
+            <h2 className="font-display mt-4 max-w-7xl text-[clamp(1.5rem,4.0vw,4.0rem)] text-[#0A0A0A] text-balance dark:text-white">
               Domain-aware marketing for brands with
               <span className="text-[#E30613]"> real growth goals.</span>
             </h2>
           </Reveal>
           <Reveal delay={120} className="max-w-md">
-            <p className="text-[#B3B3B3] leading-relaxed">
+            <p className="leading-relaxed text-neutral-600 dark:text-[#B3B3B3]">
               We shape the strategy, creative and funnels around how each market
               earns trust, captures demand and turns interest into action.
             </p>
@@ -565,31 +565,31 @@ export function Industries() {
         </div>
 
         <Reveal delay={160} className="mt-10 md:mt-12">
-          <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#050505] p-4 shadow-[0_0_120px_-70px_#E30613] sm:p-5 lg:p-6">
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(227,6,19,0.16),transparent_38%)]" />
-            <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />
+          <div className="relative overflow-hidden rounded-2xl border border-black/10 bg-[#FAFAFA] p-4 shadow-[0_24px_80px_-45px_rgba(227,6,19,0.22)] dark:border-white/10 dark:bg-[#050505] dark:shadow-[0_0_120px_-70px_#E30613] sm:p-5 lg:p-6">
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(227,6,19,0.08),transparent_38%)] dark:bg-[radial-gradient(circle_at_center,rgba(227,6,19,0.16),transparent_38%)]" />
+            <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-black/15 to-transparent dark:via-white/20" />
 
             <div className="relative z-10 grid gap-4 lg:grid-cols-[1fr_0.9fr_1fr]">
               <div className="order-2 grid gap-4 sm:grid-cols-2 lg:order-1 lg:grid-cols-1">
                 {leftIndustries.map(industryCard)}
               </div>
 
-              <div className="order-1 rounded-xl border border-white/10 bg-black/85 px-5 py-8 text-center shadow-[0_0_90px_-55px_#E30613] lg:order-2 lg:grid lg:min-h-full lg:place-items-center lg:px-6">
+              <div className="order-1 rounded-xl border border-black/10 bg-white px-5 py-8 text-center shadow-[0_20px_60px_-40px_rgba(227,6,19,0.25)] dark:border-white/10 dark:bg-black/85 dark:shadow-[0_0_90px_-55px_#E30613] lg:order-2 lg:grid lg:min-h-full lg:place-items-center lg:px-6">
                 <div>
                   <span className="text-xs uppercase tracking-[0.28em] text-[#E30613]">
                     Industries We Serve
                   </span>
-                  <h3 className="font-display mt-5 text-[clamp(1.95rem,9vw,3.8rem)] leading-none text-white">
+                  <h3 className="font-display mt-5 text-[clamp(1.95rem,9vw,3.8rem)] leading-none text-[#0A0A0A] dark:text-white">
                     Lead in Your
                     <span className="block text-[#E30613]">Industry</span>
                   </h3>
-                  <p className="mx-auto mt-5 max-w-sm text-sm leading-relaxed text-[#B3B3B3]">
+                  <p className="mx-auto mt-5 max-w-sm text-sm leading-relaxed text-neutral-600 dark:text-[#B3B3B3]">
                     Build the strategy, creative and funnel system your market
                     needs to trust you faster and choose you sooner.
                   </p>
                   <SiteLink
                     href="/contact"
-                    className="mt-8 inline-flex items-center gap-3 rounded-full bg-white px-6 py-3 text-sm font-medium text-black transition duration-300 hover:bg-[#E30613] hover:text-white"
+                    className="mt-8 inline-flex items-center gap-3 rounded-full bg-[#E30613] px-6 py-3 text-sm font-medium text-white transition duration-300 hover:bg-[#0A0A0A] hover:text-white dark:bg-white dark:text-black dark:hover:bg-[#E30613] dark:hover:text-white"
                   >
                     Book a call
                     <ArrowUpRight className="h-4 w-4" aria-hidden />
@@ -648,38 +648,38 @@ export function WhyChooseUs() {
   ];
 
   return (
-    <section className="relative bg-black py-16 md:py-28">
+    <section className="relative bg-white py-16 transition-colors duration-300 dark:bg-black md:py-28">
       <div className="page-shell">
         <Reveal>
-          <span className="text-xs font-bold uppercase tracking-[0.26em] text-[#F9232F]">Why Choose Us</span>
-          <h2 className="font-display mt-4 max-w-7xl text-[clamp(1.5rem,4.0vw,4.0rem)] text-white text-balance">
+          <span className="text-xs font-bold uppercase tracking-[0.26em] text-[#E30613] dark:text-[#F9232F]">Why Choose Us</span>
+          <h2 className="font-display mt-4 max-w-7xl text-[clamp(1.5rem,4.0vw,4.0rem)] text-[#0A0A0A] text-balance dark:text-white">
             Strategic execution that makes growth feel
             <span className="text-[#E30613]"> less random.</span>
           </h2>
-          <p className="mt-6 max-w-2xl text-[#B3B3B3] leading-relaxed">
+          <p className="mt-6 max-w-2xl leading-relaxed text-neutral-600 dark:text-[#B3B3B3]">
             MIVAAN gives clients one focused team for the important pieces of
             digital growth: planning, creative, campaigns, websites, funnels and
             communication that stays clear from start to finish.
           </p>
         </Reveal>
 
-        <div className="mt-10 grid gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 md:mt-12 md:grid-cols-2 xl:grid-cols-3">
+        <div className="mt-10 grid gap-px overflow-hidden rounded-2xl border border-black/10 bg-black/10 dark:border-white/10 dark:bg-white/10 md:mt-12 md:grid-cols-2 xl:grid-cols-3">
           {reasons.map((reason, index) => {
             const Icon = reason.icon;
             return (
               <Reveal
                 key={reason.title}
                 delay={index * 75}
-                className="group relative bg-[#0A0A0A] p-6 transition-colors duration-500 hover:bg-[#111111] md:p-10"
+                className="group relative bg-[#FAFAFA] p-6 transition-colors duration-500 hover:bg-white dark:bg-[#0A0A0A] dark:hover:bg-[#111111] md:p-10"
               >
                 <div className="flex items-start justify-between gap-6">
-                  <span className="grid h-12 w-12 place-items-center rounded-full bg-[#E30613]/12 text-[#E30613] ring-1 ring-[#E30613]/25 transition duration-500 group-hover:bg-[#E30613] group-hover:text-white">
+                  <span className="grid h-12 w-12 place-items-center rounded-full bg-[#E30613]/10 text-[#E30613] ring-1 ring-[#E30613]/25 transition duration-500 group-hover:bg-[#E30613] group-hover:text-white">
                     <Icon className="h-5 w-5" aria-hidden />
                   </span>
-                  <span className="font-display text-sm text-white/25">0{index + 1}</span>
+                  <span className="font-display text-sm text-black/25 dark:text-white/25">0{index + 1}</span>
                 </div>
-                <h3 className="font-display mt-6 text-2xl text-white md:mt-8">{reason.title}</h3>
-                <p className="mt-4 text-sm leading-relaxed text-[#B3B3B3]">
+                <h3 className="font-display mt-6 text-2xl text-[#0A0A0A] dark:text-white md:mt-8">{reason.title}</h3>
+                <p className="mt-4 text-sm leading-relaxed text-neutral-600 dark:text-[#B3B3B3]">
                   {reason.text}
                 </p>
                 <span className="absolute bottom-0 left-0 h-px w-full origin-left scale-x-0 bg-[#E30613] transition-transform duration-700 group-hover:scale-x-100" />

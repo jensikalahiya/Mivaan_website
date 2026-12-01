@@ -5,10 +5,13 @@ import {
   Instagram,
   Mail,
   MapPin,
+  Moon,
   Phone,
+  Sun,
   type LucideIcon,
 } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useTheme } from "@/lib/theme-context";
 
 export const LOGO_ASSETS = {
   mark: "/PNG/only-logo.png",
@@ -95,9 +98,11 @@ export function Reveal({
 export function Logo({
   className = "",
   imageClassName = "h-10 sm:h-11",
+  forceLight = false,
 }: {
   className?: string;
   imageClassName?: string;
+  forceLight?: boolean;
 }) {
   return (
     <SiteLink
@@ -105,27 +110,59 @@ export function Logo({
       aria-label="MIVAAN home"
       className={`inline-flex items-center group ${className}`}
     >
-      <img
-        src={LOGO_ASSETS.lockupLight}
-        alt="MIVAAN Digital Solutions"
-        decoding="async"
-        className={`${imageClassName} w-auto max-w-[185px] object-contain drop-shadow-[0_0_22px_rgba(227,6,19,0.22)] transition duration-500 group-hover:scale-[1.03]`}
-      />
+      {forceLight ? (
+        <img
+          src={LOGO_ASSETS.lockupLight}
+          alt="MIVAAN Digital Solutions"
+          decoding="async"
+          className={`${imageClassName} w-auto max-w-[185px] object-contain transition duration-500 group-hover:scale-[1.03]`}
+        />
+      ) : (
+        <>
+          <img
+            src={LOGO_ASSETS.lockupDark}
+            alt="MIVAAN Digital Solutions"
+            decoding="async"
+            className={`${imageClassName} w-auto max-w-[185px] object-contain transition duration-500 group-hover:scale-[1.03] dark:hidden`}
+          />
+          <img
+            src={LOGO_ASSETS.lockupLight}
+            alt="MIVAAN Digital Solutions"
+            decoding="async"
+            className={`${imageClassName} hidden w-auto max-w-[185px] object-contain transition duration-500 group-hover:scale-[1.03] dark:block`}
+          />
+        </>
+      )}
     </SiteLink>
   );
 }
 
 /* --------------------------------- Nav ---------------------------------- */
 export function Nav() {
-  const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const { theme, toggleTheme } = useTheme();
+  const isDark = theme === "dark";
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const menuRef = useRef<HTMLDivElement | null>(null);
+
   useEffect(() => {
-    const on = () => setScrolled(window.scrollY > 24);
-    on();
-    window.addEventListener("scroll", on, { passive: true });
-    return () => window.removeEventListener("scroll", on);
-  }, []);
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    const onPointerDown = (e: PointerEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("pointerdown", onPointerDown);
+    };
+  }, [open]);
+
   const links = [
     ["Home", "/"],
     ["Services", "/services"],
@@ -133,92 +170,167 @@ export function Nav() {
     ["Pricing", "/pricing"],
     ["About", "/about"],
     ["Contact", "/contact"],
-  ];
+  ] as const;
+
+  const socials = [
+    ["Instagram", "https://www.instagram.com/mivaandigitalsolution?igsh=aXF1dTNkNnJ4ZXJi"],
+    ["Facebook", "https://www.facebook.com/profile.php?id=61590979620794"],
+  ] as const;
+
+  const activeLabel =
+    links.find(([, href]) => href === pathname)?.[0] ?? "Home";
+
   return (
-    <header
-      className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
-        scrolled
-          ? "bg-black/88 backdrop-blur-md border-b border-[#E30613]/40"
-          : "bg-transparent border-b border-transparent"
-      }`}
-    >
-      <div className="page-shell flex items-center justify-between py-4">
-        <Logo />
-        <nav className="hidden lg:flex items-center gap-9">
-          {links.map(([l, h]) => {
-            const active = pathname === h;
-            return (
-              <SiteLink
-                key={h}
-                href={h}
-                aria-current={active ? "page" : undefined}
-                className={`relative text-sm transition-colors duration-300 after:absolute after:left-0 after:-bottom-1.5 after:h-px after:bg-[#E30613] after:transition-all after:duration-500 ${
-                  active
-                    ? "text-white after:w-full"
-                    : "text-[#B3B3B3] hover:text-white after:w-0 hover:after:w-full"
-                }`}
-              >
-                {l}
-              </SiteLink>
-            );
-          })}
-        </nav>
-        <div className="flex items-center gap-3">
-          <SiteLink
-            href="/contact"
-            className="hidden sm:inline-flex items-center gap-2 rounded-full bg-[#E30613] px-5 py-2.5 text-sm font-medium text-white shadow-[0_0_40px_-10px_#E30613] hover:shadow-[0_0_60px_-5px_#E30613] hover:scale-[1.03] transition-all duration-300"
-          >
-            Get a Quote
-            <span aria-hidden>→</span>
-          </SiteLink>
-          <button
-            aria-label="Menu"
-            onClick={() => setOpen((v) => !v)}
-            className="lg:hidden grid h-10 w-10 place-items-center rounded-md border border-white/15"
-          >
-            <span className="relative block h-3 w-5">
-              <span
-                className={`absolute left-0 top-0 h-px w-full bg-white transition-all ${
-                  open ? "translate-y-1.5 rotate-45" : ""
-                }`}
-              />
-              <span
-                className={`absolute left-0 bottom-0 h-px w-full bg-white transition-all ${
-                  open ? "-translate-y-1 -rotate-45" : ""
-                }`}
-              />
-            </span>
-          </button>
+    <>
+      {/* Sticky top-left floating logo tab */}
+      {/* <div className="fixed left-4 top-0 z-40 sm:left-8">
+        <div className="inline-flex items-center rounded-b-2xl border-x border-b border-white/10 bg-[#0A0A0A]/95 px-4 py-2.5 shadow-[0_14px_34px_-10px_rgba(0,0,0,0.55)] backdrop-blur-md sm:px-5 sm:py-3">
+          <Logo forceLight imageClassName="h-8 sm:h-9" />
         </div>
-      </div>
-      {/* Mobile drawer */}
+      </div> */}
+
+      {/* Floating bottom-center pill menu with left mark logo + right theme button (Desktop & Mobile) */}
       <div
-        className={`lg:hidden overflow-hidden transition-[max-height,opacity] duration-500 ${
-          open ? "max-h-96 opacity-100" : "max-h-0 opacity-0"
-        } bg-black/95 border-t border-white/10`}
+        ref={menuRef}
+        className="fixed bottom-5 left-1/2 z-50 flex max-w-[calc(100%-1.5rem)] -translate-x-1/2 items-end gap-2 sm:gap-2.5"
       >
-        <div className="px-6 py-6 flex flex-col gap-4">
-          {links.map(([l, h]) => (
-            <SiteLink
-              key={h}
-              href={h}
-              onClick={() => setOpen(false)}
-              className="text-lg font-display text-white"
+        <SiteLink
+          href="/"
+          aria-label="MIVAAN home"
+          onClick={() => setOpen(false)}
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-black/10 bg-white/95 shadow-[0_18px_45px_rgba(0,0,0,0.14)] backdrop-blur-md transition-all duration-300 hover:scale-[1.04] hover:border-[#E30613]/50 dark:border-white/10 dark:bg-[#1A1A1A] dark:shadow-[0_18px_45px_rgba(0,0,0,0.45)] dark:hover:border-[#E30613]/60"
+        >
+          <img
+            src={LOGO_ASSETS.mark}
+            alt="MIVAAN"
+            decoding="async"
+            className="h-8 w-8 object-contain"
+          />
+        </SiteLink>
+
+        <div className={open ? "w-[min(320px,calc(100vw-8.25rem))]" : ""}>
+          {open && (
+            <div
+              role="dialog"
+              aria-label="Site navigation"
+              className="rounded-[28px] border border-black/10 bg-white/85 p-2.5 text-[#111111] shadow-[0_30px_90px_rgba(0,0,0,0.18)] backdrop-blur-2xl transition-colors duration-300 dark:border-white/15 dark:bg-[#1C1C1C]/82 dark:text-white dark:shadow-[0_30px_90px_rgba(0,0,0,0.65)]"
             >
-              {l}
-            </SiteLink>
-          ))}
-          <SiteLink
-            href="/contact"
-            onClick={() => setOpen(false)}
-            aria-label="Get a Quote"
-            className="mt-2 inline-flex w-fit items-center gap-2 rounded-full bg-[#E30613] px-5 py-2.5 text-[0px] font-medium text-white after:text-sm after:content-[\'Get_a_Quote\']"
-          >
-            Start a Project →
-          </SiteLink>
+              <div className="px-4 pb-4 pt-3">
+                <span className="text-xs font-medium text-black/50 dark:text-white/55">
+                  Menu
+                </span>
+                <nav className="mt-3 flex flex-col gap-1.5">
+                  {links.map(([label, href]) => {
+                    const active = pathname === href;
+                    return (
+                      <SiteLink
+                        key={href}
+                        href={href}
+                        aria-current={active ? "page" : undefined}
+                        onClick={() => setOpen(false)}
+                        className={`w-fit text-[17px] font-semibold tracking-[-0.01em] transition-colors duration-200 ${
+                          active
+                            ? "text-[#111111] dark:text-white"
+                            : "text-[#111111]/75 hover:text-[#111111] dark:text-white/80 dark:hover:text-white"
+                        }`}
+                      >
+                        {label}
+                      </SiteLink>
+                    );
+                  })}
+                </nav>
+
+                <div className="my-5 h-px bg-black/10 dark:bg-white/15" />
+
+                <div className="text-xs font-medium text-black/50 dark:text-white/55">
+                  Social
+                </div>
+                <div className="mt-3 flex flex-col gap-1.5">
+                  {socials.map(([label, href]) => (
+                    <a
+                      key={label}
+                      href={href}
+                      target="_blank"
+                      rel="noreferrer"
+                      onClick={() => setOpen(false)}
+                      className="w-fit text-[15px] font-medium text-[#111111]/85 transition-colors duration-200 hover:text-[#111111] dark:text-white/90 dark:hover:text-white"
+                    >
+                      {label}
+                    </a>
+                  ))}
+                </div>
+
+                <SiteLink
+                  href="/contact"
+                  onClick={() => setOpen(false)}
+                  className="mt-6 flex w-full items-center justify-center rounded-full bg-[#111111] px-5 py-3 text-sm font-medium text-white transition-colors duration-200 hover:bg-[#E30613] dark:bg-white dark:text-[#111111] dark:hover:bg-white/90"
+                >
+                  Get a Quote
+                </SiteLink>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                aria-label="Close navigation menu"
+                className="flex h-11 w-full items-center justify-between rounded-full border border-black/10 bg-black/[0.04] pl-5 pr-1.5 text-[#111111] transition-colors hover:bg-black/[0.07] dark:border-white/10 dark:bg-[#141414] dark:text-white dark:hover:bg-[#191919]"
+              >
+                <span className="text-sm font-medium text-[#111111] dark:text-white">
+                  Menu
+                </span>
+                <span className="flex items-center gap-3">
+                  <span aria-hidden="true" className="relative block h-3.5 w-3.5">
+                    <span className="absolute left-0 top-1/2 h-px w-full -translate-y-1/2 rotate-45 bg-[#111111]/85 dark:bg-white/85" />
+                    <span className="absolute left-0 top-1/2 h-px w-full -translate-y-1/2 -rotate-45 bg-[#111111]/85 dark:bg-white/85" />
+                  </span>
+                  <span className="rounded-full bg-[#111111] px-4 py-1.5 text-xs font-medium text-white dark:bg-white dark:text-[#111111]">
+                    Close
+                  </span>
+                </span>
+              </button>
+            </div>
+          )}
+
+          {!open && (
+            <button
+              type="button"
+              onClick={() => setOpen(true)}
+              aria-expanded={open}
+              aria-label="Open navigation menu"
+              className="flex h-11 min-w-[200px] items-center justify-between gap-4 rounded-full border border-black/10 bg-white/95 pl-4 pr-1.5 text-[#111111] shadow-[0_18px_45px_rgba(0,0,0,0.14)] backdrop-blur-md transition-transform duration-300 hover:scale-[1.02] dark:border-white/10 dark:bg-[#1A1A1A] dark:text-white dark:shadow-[0_18px_45px_rgba(0,0,0,0.45)] sm:min-w-[236px] sm:gap-6 sm:pl-5"
+            >
+              <span className="text-sm font-medium text-[#111111] dark:text-white">
+                Menu
+              </span>
+              <span className="flex items-center gap-3">
+                <span aria-hidden="true" className="flex w-5 flex-col gap-[4px]">
+                  <span className="h-px w-full bg-[#111111]/85 dark:bg-white/85" />
+                  <span className="h-px w-full bg-[#111111]/85 dark:bg-white/85" />
+                  <span className="h-px w-full bg-[#111111]/85 dark:bg-white/85" />
+                </span>
+                <span className="rounded-full bg-[#111111] px-4 py-1.5 text-xs font-medium text-white dark:bg-white dark:text-[#111111]">
+                  {activeLabel}
+                </span>
+              </span>
+            </button>
+          )}
         </div>
+
+        <button
+          type="button"
+          onClick={toggleTheme}
+          aria-label={isDark ? "Switch to white theme" : "Switch to black theme"}
+          title={isDark ? "Switch to white theme" : "Switch to black theme"}
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-black/10 bg-white/95 text-[#111111] shadow-[0_18px_45px_rgba(0,0,0,0.14)] backdrop-blur-md transition-all duration-300 hover:scale-[1.04] hover:border-[#E30613]/50 hover:text-[#E30613] dark:border-white/10 dark:bg-[#1A1A1A] dark:text-white dark:shadow-[0_18px_45px_rgba(0,0,0,0.45)] dark:hover:border-[#E30613]/60 dark:hover:text-[#F9232F]"
+        >
+          {isDark ? (
+            <Sun className="h-4 w-4" aria-hidden />
+          ) : (
+            <Moon className="h-4 w-4" aria-hidden />
+          )}
+        </button>
       </div>
-    </header>
+    </>
   );
 }
 
@@ -227,24 +339,24 @@ export function Contact({ headingLevel = "h2" }: { headingLevel?: "h1" | "h2" })
   const [sent, setSent] = useState(false);
   const Heading = headingLevel;
   return (
-    <section id="contact" className="relative overflow-hidden bg-[#0A0A0A] py-16 md:py-28">
+    <section id="contact" className="relative overflow-hidden bg-white py-16 transition-colors duration-300 dark:bg-[#0A0A0A] md:py-28">
       <div
         aria-hidden
-        className="pointer-events-none absolute -top-40 left-1/2 h-[420px] w-[120vw] max-w-[800px] -translate-x-1/2 bg-[radial-gradient(ellipse_at_center,rgba(227,6,19,0.16),transparent_70%)]"
+        className="pointer-events-none absolute -top-40 left-1/2 h-[420px] w-[120vw] max-w-[800px] -translate-x-1/2 bg-[radial-gradient(ellipse_at_center,rgba(227,6,19,0.08),transparent_70%)] dark:bg-[radial-gradient(ellipse_at_center,rgba(227,6,19,0.16),transparent_70%)]"
       />
       <div className="page-shell relative">
         <div className="grid gap-10 lg:grid-cols-2 lg:gap-20">
           <div>
             <Reveal>
-              <span className="text-xs font-bold uppercase tracking-[0.26em] text-[#F9232F]">
+              <span className="text-xs font-bold uppercase tracking-[0.26em] text-[#E30613] dark:text-[#F9232F]">
                 ◆ Let's build
               </span>
-              <Heading className="font-display mt-4 text-[clamp(1.5rem,4.0vw,4.0rem)] text-white text-balance">
+              <Heading className="font-display mt-4 text-[clamp(1.5rem,4.0vw,4.0rem)] text-[#0A0A0A] text-balance dark:text-white">
                 Let's discuss
                 <br />
                 <span className="text-[#E30613]">your Problems!</span>
               </Heading>
-              <p className="mt-6 text-[#B3B3B3] leading-relaxed max-w-md">
+              <p className="mt-6 max-w-md leading-relaxed text-neutral-600 dark:text-[#B3B3B3]">
                 Tell us about your team, your ambitions and your timeline. We reply within one
                 business day.
               </p>
@@ -263,9 +375,9 @@ export function Contact({ headingLevel = "h2" }: { headingLevel?: "h1" | "h2" })
               ].map(([k, v, href]) => (
                 <div
                   key={k}
-                  className="flex flex-col gap-2 border-t border-white/10 pt-5 sm:flex-row sm:items-start sm:gap-6"
+                  className="flex flex-col gap-2 border-t border-black/10 pt-5 dark:border-white/10 sm:flex-row sm:items-start sm:gap-6"
                 >
-                  <span className="w-20 shrink-0 text-xs uppercase tracking-[0.25em] text-[#B3B3B3]">
+                  <span className="w-20 shrink-0 text-xs uppercase tracking-[0.25em] text-neutral-500 dark:text-[#737373]">
                     {k}
                   </span>
                   {href ? (
@@ -273,12 +385,12 @@ export function Contact({ headingLevel = "h2" }: { headingLevel?: "h1" | "h2" })
                       href={href}
                       target={k === "Studio" ? "_blank" : undefined}
                       rel={k === "Studio" ? "noreferrer" : undefined}
-                      className="break-words text-white underline-offset-4 transition-colors hover:text-[#E30613] hover:underline"
+                      className="break-words text-[#0A0A0A] underline-offset-4 transition-colors hover:text-[#E30613] hover:underline dark:text-white"
                     >
                       {v}
                     </a>
                   ) : (
-                    <span className="break-words text-white">{v}</span>
+                    <span className="break-words text-[#0A0A0A] dark:text-white">{v}</span>
                   )}
                 </div>
               ))}
@@ -291,7 +403,7 @@ export function Contact({ headingLevel = "h2" }: { headingLevel?: "h1" | "h2" })
                 e.preventDefault();
                 setSent(true);
               }}
-              className="space-y-6 rounded-2xl border border-white/10 bg-[#060606]/90 p-5 sm:p-8 md:p-10"
+              className="space-y-6 rounded-2xl border border-black/10 bg-[#FAFAFA] p-5 transition-colors duration-300 dark:border-white/10 dark:bg-[#101010] sm:p-8 md:p-10"
             >
               {[
                 ["Name", "name", "text", "Your full name"],
@@ -299,7 +411,7 @@ export function Contact({ headingLevel = "h2" }: { headingLevel?: "h1" | "h2" })
                 ["Company", "company", "text", "Optional"],
               ].map(([l, n, t, p]) => (
                 <div key={n}>
-                  <label className="text-xs uppercase tracking-[0.22em] text-[#B3B3B3] sm:tracking-[0.25em]">
+                  <label className="text-xs uppercase tracking-[0.22em] text-neutral-600 dark:text-[#B3B3B3] sm:tracking-[0.25em]">
                     {l}
                   </label>
                   <input
@@ -307,19 +419,19 @@ export function Contact({ headingLevel = "h2" }: { headingLevel?: "h1" | "h2" })
                     name={n}
                     placeholder={p}
                     required={n !== "company"}
-                    className="mt-2 w-full bg-transparent border-b border-white/15 py-3 text-white placeholder:text-white/30 focus:outline-none focus:border-[#E30613] transition-colors"
+                    className="mt-2 w-full bg-transparent border-b border-black/15 py-3 text-[#0A0A0A] placeholder:text-neutral-400 focus:outline-none focus:border-[#E30613] transition-colors dark:border-white/15 dark:text-white dark:placeholder:text-[#555]"
                   />
                 </div>
               ))}
               <div>
-                <label className="text-xs uppercase tracking-[0.22em] text-[#B3B3B3] sm:tracking-[0.25em]">
+                <label className="text-xs uppercase tracking-[0.22em] text-neutral-600 dark:text-[#B3B3B3] sm:tracking-[0.25em]">
                   Budget
                 </label>
                 <div className="mt-3 flex flex-wrap gap-2">
                   {["< 10k", "10–30k", "30–80k", "80k+"].map((b) => (
                     <label key={b} className="cursor-pointer">
                       <input type="radio" name="budget" className="peer sr-only" />
-                      <span className="inline-block rounded-full border border-white/20 px-3 py-1.5 text-sm text-[#B3B3B3] transition peer-checked:border-[#E30613] peer-checked:bg-[#E30613] peer-checked:text-white sm:px-4">
+                      <span className="inline-block rounded-full border border-black/15 px-3 py-1.5 text-sm text-neutral-700 transition peer-checked:border-[#E30613] peer-checked:bg-[#E30613] peer-checked:text-white dark:border-white/15 dark:text-[#B3B3B3] sm:px-4">
                         {b}
                       </span>
                     </label>
@@ -327,14 +439,14 @@ export function Contact({ headingLevel = "h2" }: { headingLevel?: "h1" | "h2" })
                 </div>
               </div>
               <div>
-                <label className="text-xs uppercase tracking-[0.22em] text-[#B3B3B3] sm:tracking-[0.25em]">
+                <label className="text-xs uppercase tracking-[0.22em] text-neutral-600 dark:text-[#B3B3B3] sm:tracking-[0.25em]">
                   Project
                 </label>
                 <textarea
                   name="project"
                   rows={4}
                   placeholder="A few lines about what you want to build…"
-                  className="mt-2 w-full bg-transparent border-b border-white/15 py-3 text-white placeholder:text-white/30 focus:outline-none focus:border-[#E30613] transition-colors resize-none"
+                  className="mt-2 w-full bg-transparent border-b border-black/15 py-3 text-[#0A0A0A] placeholder:text-neutral-400 focus:outline-none focus:border-[#E30613] transition-colors resize-none dark:border-white/15 dark:text-white dark:placeholder:text-[#555]"
                 />
               </div>
               <button
@@ -408,20 +520,20 @@ export function Footer() {
   ];
 
   return (
-    <footer className="relative overflow-hidden border-t border-white/10 bg-[#060606] pb-10 pt-14 md:pb-14 md:pt-20">
+    <footer className="relative overflow-hidden border-t border-black/10 bg-white pb-24 pt-14 transition-colors duration-300 dark:border-white/10 dark:bg-black md:pb-28 md:pt-20">
       <div className="page-shell">
-        <div className="mb-10 flex flex-col gap-6 border-b border-white/10 pb-8 sm:mb-12 sm:flex-row sm:items-end sm:justify-between sm:pb-10">
+        <div className="mb-10 flex flex-col gap-6 border-b border-black/10 pb-8 dark:border-white/10 sm:mb-12 sm:flex-row sm:items-end sm:justify-between sm:pb-10">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#E30613]">
               MIVAAN Digital Solutions
             </p>
-            <p className="mt-3 max-w-lg text-sm leading-relaxed text-[#B3B3B3]">
+            <p className="mt-3 max-w-lg text-sm leading-relaxed text-neutral-600 dark:text-[#B3B3B3]">
               Strategy, design and campaigns that give ambitious brands a clearer route to growth.
             </p>
           </div>
           <SiteLink
             href="/contact"
-            className="group inline-flex w-fit items-center gap-2 rounded-full border border-white/20 px-5 py-3 text-sm font-medium text-white transition hover:border-[#E30613] hover:bg-[#E30613]"
+            className="group inline-flex w-fit items-center gap-2 rounded-full border border-black/20 px-5 py-3 text-sm font-medium text-[#0A0A0A] transition hover:border-[#E30613] hover:bg-[#E30613] hover:text-white dark:border-white/20 dark:text-white"
           >
             Start a conversation
             <ArrowUpRight
@@ -430,10 +542,10 @@ export function Footer() {
             />
           </SiteLink>
         </div>
-        <div className="grid gap-12 border-b border-white/10 pb-12 sm:grid-cols-2 lg:grid-cols-[1.45fr_0.8fr_1.45fr_0.7fr] lg:gap-12">
+        <div className="grid gap-12 border-b border-black/10 pb-12 dark:border-white/10 sm:grid-cols-2 lg:grid-cols-[1.45fr_0.8fr_1.45fr_0.7fr] lg:gap-12">
           <div>
             <Logo imageClassName="h-10 sm:h-11" />
-            <p className="mt-5 max-w-sm text-sm leading-relaxed text-[#B3B3B3] sm:mt-6">
+            <p className="mt-5 max-w-sm text-sm leading-relaxed text-neutral-600 dark:text-[#B3B3B3] sm:mt-6">
               MIVAAN is a growth-focused digital partner for brands ready to turn attention into a
               meaningful pipeline.
             </p>
@@ -448,7 +560,7 @@ export function Footer() {
                 <li key={item}>
                   <SiteLink
                     href={href}
-                    className="text-sm text-white/80 transition-colors hover:text-white"
+                    className="text-sm text-neutral-700 transition-colors hover:text-[#0A0A0A] dark:text-[#D8D8D8] dark:hover:text-white"
                   >
                     {item}
                   </SiteLink>
@@ -466,11 +578,11 @@ export function Footer() {
                 <li key={label}>
                   <a
                     href={href}
-                    className="group flex min-w-0 items-start gap-3 text-sm text-white/80 transition-colors hover:text-white"
+                    className="group flex min-w-0 items-start gap-3 text-sm text-neutral-700 transition-colors hover:text-[#0A0A0A] dark:text-[#D8D8D8] dark:hover:text-white"
                     target={label === "Address" ? "_blank" : undefined}
                     rel={label === "Address" ? "noreferrer" : undefined}
                   >
-                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-white/10 bg-white/[0.03] text-[#E30613] transition-colors group-hover:border-[#E30613]/60 group-hover:bg-[#E30613] group-hover:text-white">
+                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-black/10 bg-black/[0.03] text-[#E30613] transition-colors group-hover:border-[#E30613]/60 group-hover:bg-[#E30613] group-hover:text-white dark:border-white/10 dark:bg-white/[0.03]">
                       <Icon className="h-4 w-4" aria-hidden />
                     </span>
                     <span className="min-w-0 break-words pt-1.5">{value}</span>
@@ -493,7 +605,7 @@ export function Footer() {
                   title={label}
                   target="_blank"
                   rel="noreferrer"
-                  className="grid h-11 w-11 place-items-center rounded-full border border-white/10 bg-white/[0.03] text-white/80 transition-colors hover:border-[#E30613]/60 hover:bg-[#E30613] hover:text-white"
+                  className="grid h-11 w-11 place-items-center rounded-full border border-black/10 bg-black/[0.03] text-neutral-700 transition-colors hover:border-[#E30613]/60 hover:bg-[#E30613] hover:text-white dark:border-white/10 dark:bg-white/[0.03] dark:text-[#D8D8D8]"
                 >
                   <Icon className="h-5 w-5" aria-hidden />
                 </a>
@@ -502,15 +614,36 @@ export function Footer() {
           </div>
         </div>
 
+          <div className="relative overflow-hidden  px-6 py-8   ">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0,transparent_72%)]"
+          />
+          <img
+            src={LOGO_ASSETS.wordmarkDark}
+            alt="MIVAAN Digital Solutions"
+            loading="lazy"
+            decoding="async"
+            className="relative z-10 mx-auto block h-auto w-full max-w-4xl object-contain opacity-95 dark:hidden"
+          />
+          <img
+            src={LOGO_ASSETS.wordmarkLight}
+            alt="MIVAAN Digital Solutions"
+            loading="lazy"
+            decoding="async"
+            className="relative z-10 mx-auto hidden h-auto w-full max-w-4xl object-contain opacity-95 dark:block"
+          />
+        </div>
+
         <div className="h-px bg-gradient-to-r from-transparent via-[#E30613]/50 to-transparent" />
 
-        <div className="mt-8 flex flex-col items-start justify-between gap-4 pt-6 text-xs text-[#B3B3B3] sm:flex-row sm:flex-wrap sm:items-center">
+        <div className="mt-8 flex flex-col items-start justify-between gap-4 pt-6 text-xs text-neutral-600 dark:text-[#737373] sm:flex-row sm:flex-wrap sm:items-center">
           <span>© {new Date().getFullYear()} MIVAAN Digital Solutions. All rights reserved.</span>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-            <SiteLink href="/about" className="hover:text-white transition-colors">
+            <SiteLink href="/about" className="transition-colors hover:text-[#0A0A0A] dark:hover:text-white">
               About MIVAAN
             </SiteLink>
-            <SiteLink href="/contact" className="hover:text-white transition-colors">
+            <SiteLink href="/contact" className="transition-colors hover:text-[#0A0A0A] dark:hover:text-white">
               Get in touch
             </SiteLink>
             <span className="flex items-center gap-2">
@@ -520,14 +653,7 @@ export function Footer() {
           </div>
         </div>
 
-        <div
-          aria-hidden="true"
-          className="mt-18 select-none pb-2 text-center md:mt-16"
-        >
-          <span className="font-display block w-full bg-[linear-gradient(180deg,#FF3B28_0%,#E30613_48%,#8C0810_100%)] bg-clip-text text-[clamp(4.4rem,18.2vw,18.5rem)] leading-[0.95] tracking-[-0.02em] text-transparent">
-            MIVAAN
-          </span>
-        </div>
+      
       </div>
     </footer>
   );

@@ -488,12 +488,12 @@ export function ProjectsShowcase({ headingLevel = "h2" }: { headingLevel?: "h1" 
     <section
       id="work"
       ref={sectionRef}
-      className="relative bg-[#0A0A0A]"
+      className="relative bg-white text-[#0A0A0A] transition-colors duration-300 dark:bg-black dark:text-white"
     >
       {/* Pure radial-gradient glow (zero CSS blur filter) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_45%_at_50%_18%,rgba(227,6,19,0.14),transparent_70%)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_45%_at_50%_18%,rgba(227,6,19,0.08),transparent_70%)] dark:bg-[radial-gradient(ellipse_60%_45%_at_50%_18%,rgba(227,6,19,0.16),transparent_70%)]"
       />
 
       <div
@@ -504,10 +504,10 @@ export function ProjectsShowcase({ headingLevel = "h2" }: { headingLevel?: "h1" 
           {/* Header */}
           <div className="flex flex-wrap items-end justify-between gap-6">
             <div>
-              <span className="text-xs font-bold uppercase tracking-[0.26em] text-[#F9232F]">
+              <span className="text-xs font-bold uppercase tracking-[0.26em] text-[#E30613] dark:text-[#F9232F]">
                 ◆ Portfolio / Selected Work
               </span>
-              <Heading className="font-display mt-3 max-w-5xl text-[clamp(2rem,4.5vw,4.5rem)] text-white text-balance">
+              <Heading className="font-display mt-3 max-w-5xl text-[clamp(2rem,4.5vw,4.5rem)] text-[#0A0A0A] text-balance dark:text-white">
                 Discover our{" "}
                 <span className="italic text-[#E30613]">projects.</span>
               </Heading>
@@ -526,7 +526,7 @@ export function ProjectsShowcase({ headingLevel = "h2" }: { headingLevel?: "h1" 
                       className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors duration-200 ${
                         isActive
                           ? "border-[#E30613] bg-[#E30613] text-white"
-                          : "border-white/15 bg-white/[0.03] text-[#B3B3B3] hover:border-white/35 hover:text-white"
+                          : "border-black/15 bg-black/[0.03] text-neutral-700 hover:border-black/35 hover:text-[#0A0A0A] dark:border-white/15 dark:bg-white/[0.03] dark:text-white/75 dark:hover:border-white/40 dark:hover:text-white"
                       }`}
                     >
                       {project.num}
@@ -537,7 +537,7 @@ export function ProjectsShowcase({ headingLevel = "h2" }: { headingLevel?: "h1" 
 
               <SiteLink
                 href="/contact"
-                className="text-sm text-[#B3B3B3] transition-colors hover:text-white"
+                className="text-sm text-neutral-600 transition-colors hover:text-[#0A0A0A] dark:text-[#B3B3B3] dark:hover:text-white"
               >
                 Let's discuss your Problems!
                 <ArrowUpRight className="ml-1.5 inline h-4 w-4" aria-hidden />
@@ -579,10 +579,10 @@ export function ProjectsShowcase({ headingLevel = "h2" }: { headingLevel?: "h1" 
           </div>
 
           {/* Bottom status rail on desktop */}
-          <div className="mt-8 hidden items-center justify-between border-t border-white/10 pt-5 text-xs uppercase tracking-[0.22em] text-[#B3B3B3] lg:flex">
+          <div className="mt-8 hidden items-center justify-between border-t border-black/10 pt-5 text-xs uppercase tracking-[0.22em] text-neutral-600 dark:border-white/10 dark:text-[#8E8E8E] lg:flex">
             <span>
               Project {PROJECTS[activeIndex]?.num ?? "01"} / 0{PROJECTS.length} —{" "}
-              <span className="text-white">{PROJECTS[activeIndex]?.title}</span>
+              <span className="text-[#0A0A0A] dark:text-white">{PROJECTS[activeIndex]?.title}</span>
             </span>
             <span>Scroll to flip folders · Click any folder to inspect</span>
           </div>
@@ -596,16 +596,16 @@ export function ProjectsShowcase({ headingLevel = "h2" }: { headingLevel?: "h1" 
           if (!open) setSelectedProject(null);
         }}
       >
-        <DialogContent className="max-w-2xl overflow-hidden border-white/15 bg-[#0A0A0A] p-0 text-white">
+        <DialogContent className="max-w-2xl overflow-hidden border-black/15 bg-white p-0 text-[#0A0A0A] dark:border-white/15 dark:bg-[#0B0B0B] dark:text-white">
           {selectedProject && (
             <div>
-              <div className="relative h-60 w-full overflow-hidden border-b border-white/10 bg-black sm:h-72">
+              <div className="relative h-60 w-full overflow-hidden border-b border-black/10 bg-black dark:border-white/10 sm:h-72">
                 <img
                   src={selectedProject.primaryImage}
                   alt={selectedProject.title}
                   className="h-full w-full object-cover"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0A] via-black/30 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent" />
                 <div className="absolute left-6 top-5 flex items-center gap-2 rounded-full border border-[#E30613]/40 bg-black/85 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-[#F9232F]">
                   <span>{selectedProject.num}</span>
                   <span>·</span>
@@ -615,13 +615,13 @@ export function ProjectsShowcase({ headingLevel = "h2" }: { headingLevel?: "h1" 
 
               <div className="p-6 sm:p-8">
                 <DialogHeader className="text-left">
-                  <div className="text-xs uppercase tracking-[0.2em] text-[#E30613]">
+                  <div className="text-xs uppercase tracking-[0.2em] text-[#E30613] dark:text-[#F9232F]">
                     {selectedProject.period} · {selectedProject.metric}
                   </div>
-                  <DialogTitle className="font-display mt-2 text-2xl text-white sm:text-3xl">
+                  <DialogTitle className="font-display mt-2 text-2xl text-[#0A0A0A] dark:text-white sm:text-3xl">
                     {selectedProject.title}
                   </DialogTitle>
-                  <DialogDescription className="mt-3 text-sm leading-relaxed text-[#B3B3B3] sm:text-base">
+                  <DialogDescription className="mt-3 text-sm leading-relaxed text-neutral-600 dark:text-[#B3B3B3] sm:text-base">
                     {selectedProject.summary}
                   </DialogDescription>
                 </DialogHeader>
@@ -630,18 +630,18 @@ export function ProjectsShowcase({ headingLevel = "h2" }: { headingLevel?: "h1" 
                   {selectedProject.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="rounded-full border border-white/15 bg-white/[0.04] px-3 py-1 text-xs text-white/85"
+                      className="rounded-full border border-black/15 bg-black/[0.03] px-3 py-1 text-xs text-neutral-800 dark:border-white/15 dark:bg-white/[0.04] dark:text-white/85"
                     >
                       {tag}
                     </span>
                   ))}
                 </div>
 
-                <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-5">
+                <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-black/10 pt-5 dark:border-white/10">
                   <button
                     type="button"
                     onClick={() => setSelectedProject(null)}
-                    className="text-xs uppercase tracking-[0.2em] text-[#B3B3B3] transition-colors hover:text-white"
+                    className="text-xs uppercase tracking-[0.2em] text-neutral-600 transition-colors hover:text-[#0A0A0A] dark:text-[#B3B3B3] dark:hover:text-white"
                   >
                     Close preview
                   </button>

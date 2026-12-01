@@ -112,42 +112,102 @@ function PlanCard({ plan, index }: { plan: Plan; index: number }) {
   const [billing, setBilling] = useState<Billing>("monthly");
   const price = priceFor(plan, billing);
   const popular = plan.popular;
+  const tiltClass =
+    index === 0
+      ? "lg:-rotate-[2deg] lg:translate-y-4"
+      : index === 1
+        ? "lg:rotate-[2deg] lg:-translate-y-4 lg:pb-8"
+        : "lg:rotate-[2.5deg] lg:translate-y-4";
 
   return (
     <Reveal
       delay={index * 90}
-      className={`relative flex h-full flex-col rounded-3xl border p-6 transition-colors duration-500 sm:p-7 ${
+      className={`relative flex h-full flex-col rounded-[28px] border p-5 transition-all duration-500 sm:p-6 ${tiltClass} lg:hover:rotate-0 lg:hover:z-10 ${
         popular
-          ? "border-[#E30613] bg-[#0D0607] shadow-[0_0_90px_-40px_#E30613] lg:-mt-4"
-          : "border-white/10 bg-[#0A0A0A] hover:border-[#E30613]/50"
+          ? "border-[#E30613] bg-[#0A0A0A] text-white shadow-[0_28px_80px_-30px_rgba(227,6,19,0.45)] dark:bg-[#111111]"
+          : "border-black/10 bg-[#FAFAFA] text-[#0A0A0A] hover:border-[#E30613]/45 dark:border-white/10 dark:bg-[#0B0B0B] dark:text-white"
       }`}
     >
-      {popular && (
-        <span className="absolute -top-3.5 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#E30613] px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-white shadow-[0_0_30px_-8px_#E30613]">
-          <Star className="h-3 w-3 fill-current" aria-hidden /> Most Popular
-        </span>
-      )}
-
-      <div className="text-center">
-        <span className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#E30613]">
-          {plan.label}
-        </span>
-        <h3 className="font-display mt-2 text-2xl text-white sm:text-[1.7rem]">{plan.name}</h3>
-        <div className="mt-4 flex flex-wrap items-baseline justify-center gap-x-1.5 gap-y-1">
-          <span className="font-display text-[clamp(2rem,3vw,2.6rem)] leading-none text-white">
-            {inr(price.amount)}
+      {/* Top header row with plan name and top-right status notch */}
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <span
+            className={`text-[10px] font-bold uppercase tracking-[0.22em] ${
+              popular ? "text-[#F9232F]" : "text-[#E30613] dark:text-[#F9232F]"
+            }`}
+          >
+            {plan.label}
           </span>
-          <span className="text-sm text-[#B3B3B3]">{price.unit}</span>
+          <h3
+            className={`font-display mt-1 text-xl sm:text-2xl ${
+              popular ? "text-white" : "text-[#0A0A0A] dark:text-white"
+            }`}
+          >
+            {plan.name}
+          </h3>
         </div>
-        <p className="mt-2 min-h-[1.25rem] text-xs font-semibold text-[#F9232F]">
-          {price.note ?? "Billed monthly"}
-        </p>
+
+        <span
+          className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] ${
+            popular
+              ? "bg-[#E30613] text-white shadow-[0_0_24px_-6px_#E30613]"
+              : "border border-black/10 bg-white text-neutral-700 dark:border-white/15 dark:bg-white/[0.05] dark:text-white/80"
+          }`}
+        >
+          {popular ? (
+            <>
+              <Star className="h-2.5 w-2.5 fill-current" aria-hidden />
+              Popular
+            </>
+          ) : (
+            <>
+              Active
+              <span className="h-1.5 w-1.5 rounded-full bg-[#E30613]" />
+            </>
+          )}
+        </span>
       </div>
 
+      {/* Price + stacked billing unit/note beside it */}
+      <div className="mt-4 flex items-center gap-3">
+        <span
+          className={`font-display text-[clamp(1.95rem,2.7vw,2.6rem)] leading-none ${
+            popular ? "text-white" : "text-[#0A0A0A] dark:text-white"
+          }`}
+        >
+          {inr(price.amount)}
+        </span>
+        <div className="flex flex-col text-left leading-tight">
+          <span
+            className={`text-xs font-medium ${
+              popular ? "text-white/75" : "text-neutral-600 dark:text-[#B3B3B3]"
+            }`}
+          >
+            {price.unit}
+          </span>
+          <span className="mt-0.5 text-[11px] font-semibold text-[#E30613] dark:text-[#F9232F]">
+            {price.note ?? "Billed monthly"}
+          </span>
+        </div>
+      </div>
+
+      <p
+        className={`mt-3 text-xs leading-relaxed sm:text-[13px] ${
+          popular ? "text-white/75" : "text-neutral-600 dark:text-[#B3B3B3]"
+        }`}
+      >
+        {plan.bestFor}
+      </p>
+
+      {/* Compact billing period selector */}
       <div
         role="radiogroup"
         aria-label={`${plan.name} billing period`}
-        className="mt-5 grid grid-cols-3 gap-1 rounded-full border border-white/10 bg-white/[0.03] p-1"
+        className={`mt-4 grid grid-cols-3 gap-1 rounded-full border p-1 ${
+          popular
+            ? "border-white/15 bg-white/[0.06]"
+            : "border-black/10 bg-black/[0.04] dark:border-white/10 dark:bg-black/60"
+        }`}
       >
         {BILLING_OPTIONS.map(([value, label]) => {
           const active = billing === value;
@@ -158,10 +218,12 @@ function PlanCard({ plan, index }: { plan: Plan; index: number }) {
               role="radio"
               aria-checked={active}
               onClick={() => setBilling(value)}
-              className={`rounded-full px-2 py-2 text-xs font-semibold transition-colors duration-300 ${
+              className={`rounded-full px-2 py-1.5 text-[11px] font-semibold transition-colors duration-300 ${
                 active
-                  ? "bg-[#E30613] text-white shadow-[0_0_24px_-8px_#E30613]"
-                  : "text-[#B3B3B3] hover:text-white"
+                  ? "bg-[#E30613] text-white shadow-[0_0_20px_-6px_#E30613]"
+                  : popular
+                    ? "text-white/70 hover:text-white"
+                    : "text-neutral-600 hover:text-[#0A0A0A] dark:text-[#B3B3B3] dark:hover:text-white"
               }`}
             >
               {label}
@@ -170,45 +232,81 @@ function PlanCard({ plan, index }: { plan: Plan; index: number }) {
         })}
       </div>
 
-      <div className="mt-5 grid grid-cols-3 divide-x divide-white/10 rounded-2xl border border-white/10 bg-black/40 py-4 text-center">
+      {/* Compact 3-stat strip */}
+      <div
+        className={`mt-3.5 grid grid-cols-3 divide-x rounded-xl border py-2.5 text-center ${
+          popular
+            ? "divide-white/15 border-white/15 bg-white/[0.04]"
+            : "divide-black/10 border-black/10 bg-white dark:divide-white/10 dark:border-white/10 dark:bg-black/40"
+        }`}
+      >
         {[
           ...plan.stats,
           [price.months, price.months === "1" ? "Month" : "Months"] as [string, string],
         ].map(([value, label]) => (
-          <div key={label} className="px-2">
-            <div className="font-display text-xl text-white">{value}</div>
-            <div className="mt-1 text-[10px] uppercase tracking-[0.16em] text-[#B3B3B3]">
+          <div key={label} className="px-1.5">
+            <div
+              className={`font-display text-base sm:text-lg ${
+                popular ? "text-white" : "text-[#0A0A0A] dark:text-white"
+              }`}
+            >
+              {value}
+            </div>
+            <div
+              className={`mt-0.5 text-[9px] uppercase tracking-[0.14em] ${
+                popular ? "text-white/65" : "text-neutral-500 dark:text-[#8E8E8E]"
+              }`}
+            >
               {label}
             </div>
           </div>
         ))}
       </div>
 
-      <p className="mt-5 text-sm leading-relaxed text-[#B3B3B3]">{plan.bestFor}</p>
+      {/* Dashed divider matching reference scaffold */}
+      <div
+        className={`my-4 border-t border-dashed ${
+          popular ? "border-white/15" : "border-black/15 dark:border-white/15"
+        }`}
+      />
 
-      <ul className="mt-5 flex-1 space-y-3 border-t border-white/10 pt-5">
+      {/* Checklist with circular red check badges */}
+      <ul className="flex-1 space-y-2.5">
         {plan.features.map((feature) => (
-          <li key={feature} className="flex items-start gap-2.5 text-sm text-white/85">
-            <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#E30613]" aria-hidden />
+          <li
+            key={feature}
+            className={`flex items-start gap-2.5 text-xs leading-snug sm:text-[13px] ${
+              popular ? "text-white/90" : "text-neutral-800 dark:text-[#E2E2E2]"
+            }`}
+          >
+            <span
+              className="mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-full bg-[#E30613] text-white"
+              aria-hidden
+            >
+              <Check className="h-2.5 w-2.5 stroke-[3]" />
+            </span>
             <span>{feature}</span>
           </li>
         ))}
       </ul>
 
-      <SiteLink
-        href="/contact"
-        className={`group mt-7 inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold transition-all duration-300 ${
-          popular
-            ? "bg-[#E30613] text-white shadow-[0_0_45px_-15px_#E30613] hover:scale-[1.02]"
-            : "border border-white/20 text-white hover:border-[#E30613] hover:bg-[#E30613]"
-        }`}
-      >
-        Get Started
-        <ArrowRight
-          className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
-          aria-hidden
-        />
-      </SiteLink>
+      {/* Centered bottom pill CTA */}
+      <div className="mt-6 flex justify-center">
+        <SiteLink
+          href="/contact"
+          className={`group inline-flex items-center justify-center gap-2 rounded-full px-7 py-3 text-xs font-semibold uppercase tracking-[0.12em] transition-all duration-300 ${
+            popular
+              ? "bg-white text-[#0A0A0A] hover:bg-[#E30613] hover:text-white"
+              : "border border-black/15 bg-white text-[#0A0A0A] hover:border-[#E30613] hover:bg-[#E30613] hover:text-white dark:border-white/20 dark:bg-transparent dark:text-white"
+          }`}
+        >
+          Get Started
+          <ArrowRight
+            className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
+            aria-hidden
+          />
+        </SiteLink>
+      </div>
     </Reveal>
   );
 }
@@ -216,40 +314,38 @@ function PlanCard({ plan, index }: { plan: Plan; index: number }) {
 export function Pricing({ headingLevel = "h2" }: { headingLevel?: "h1" | "h2" }) {
   const Heading = headingLevel;
   return (
-    <section id="pricing" className="relative overflow-hidden bg-black py-16 md:py-28">
+    <section id="pricing" className="relative overflow-hidden bg-white py-16 transition-colors duration-300 dark:bg-black md:py-28">
       <div
         aria-hidden
-        className="pointer-events-none absolute -right-48 top-24 h-[34rem] w-[34rem] bg-[radial-gradient(circle,rgba(227,6,19,0.12),transparent_68%)]"
+        className="pointer-events-none absolute -right-48 top-24 h-[34rem] w-[34rem] bg-[radial-gradient(circle,rgba(227,6,19,0.08),transparent_68%)] dark:bg-[radial-gradient(circle,rgba(227,6,19,0.14),transparent_68%)]"
       />
       <div
         aria-hidden
-        className="pointer-events-none absolute -left-40 bottom-0 h-[26rem] w-[26rem] bg-[radial-gradient(circle,rgba(227,6,19,0.12),transparent_68%)]"
+        className="pointer-events-none absolute -left-40 bottom-0 h-[26rem] w-[26rem] bg-[radial-gradient(circle,rgba(227,6,19,0.08),transparent_68%)] dark:bg-[radial-gradient(circle,rgba(227,6,19,0.12),transparent_68%)]"
       />
       <div className="page-shell relative">
         <Reveal className="text-center">
-          <span className="text-xs font-bold uppercase tracking-[0.26em] text-[#F9232F]">
-            Pricing
-          </span>
-          <Heading className="font-display mx-auto mt-4 max-w-4xl text-[clamp(1.5rem,4.0vw,4.0rem)] text-white text-balance">
+        
+          <Heading className="font-display mx-auto mt-4 max-w-4xl text-[clamp(1.5rem,4.0vw,4.0rem)] text-[#0A0A0A] text-balance dark:text-white">
             Simple plans for <span className="text-[#E30613]">real growth</span>.
           </Heading>
-          <p className="mx-auto mt-5 max-w-2xl text-sm leading-relaxed text-[#B3B3B3] sm:text-base">
+          <p className="mx-auto mt-5 max-w-2xl text-sm leading-relaxed text-neutral-600 dark:text-[#B3B3B3] sm:text-base">
             Pick a digital marketing plan and pay monthly, quarterly or annually. Go annual and get
             1 month free.
           </p>
         </Reveal>
 
-        <div className="mx-auto mt-12 grid max-w-6xl gap-6 md:mt-16 lg:grid-cols-3 lg:items-start">
+        <div className="mx-auto mt-12 grid max-w-5xl items-start gap-6 py-4 md:mt-16 lg:grid-cols-3 lg:gap-7 lg:py-8">
           {PLANS.map((plan, index) => (
             <PlanCard key={plan.name} plan={plan} index={index} />
           ))}
         </div>
 
-        <Reveal delay={120} className="mx-auto mt-10 max-w-3xl text-center text-sm text-[#B3B3B3]">
+        <Reveal delay={120} className="mx-auto mt-10 max-w-3xl text-center text-sm text-neutral-600 dark:text-[#B3B3B3]">
           Need something tailored to your business?{" "}
           <SiteLink
             href="/contact"
-            className="font-medium text-white underline underline-offset-4 transition-colors hover:text-[#E30613]"
+            className="font-medium text-[#0A0A0A] underline underline-offset-4 transition-colors hover:text-[#E30613] dark:text-white"
           >
             Ask us for a custom plan
           </SiteLink>
