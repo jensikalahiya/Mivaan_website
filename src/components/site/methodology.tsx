@@ -376,15 +376,7 @@ export function MethodologyShowcase() {
         {/* Intro left canvas (visible when drawers are docked on the right) */}
         <div className="relative z-0 flex h-full w-full items-end pb-20 pl-12 pr-[calc(var(--spine-w)*4+48px)] xl:pb-24 xl:pl-20">
           <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-3 rounded-full border border-black/10 bg-black/[0.03] px-4 py-2 dark:border-white/15 dark:bg-white/[0.04]">
-              <span className="relative flex h-2.5 w-2.5">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#E30613] opacity-75" />
-                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#E30613]" />
-              </span>
-              <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#0A0A0A] dark:text-white/90">
-                Our Methodology
-              </span>
-            </div>
+
 
             <h2 className="font-display mt-8 text-[clamp(2.1rem,3.6vw,3.75rem)] leading-[1.06] text-[#0A0A0A] text-balance dark:text-white">
               {INTRO_WORDS.map((word, index) => (
@@ -393,9 +385,8 @@ export function MethodologyShowcase() {
                   ref={(el) => {
                     wordRefs.current[index] = el;
                   }}
-                  className={`mr-[0.26em] inline-block ${
-                    word.accent ? "italic text-[#E30613]" : "text-[#0A0A0A] dark:text-white"
-                  }`}
+                  className={`mr-[0.26em] inline-block ${word.accent ? "italic text-[#E30613]" : "text-[#0A0A0A] dark:text-white"
+                    }`}
                 >
                   {word.text}
                 </span>
@@ -453,18 +444,16 @@ export function MethodologyShowcase() {
 
                 <div className="flex flex-1 items-center justify-center overflow-hidden">
                   <span
-                    className={`-rotate-90 whitespace-nowrap font-display text-2xl tracking-wide transition-opacity duration-300 xl:text-[1.85rem] ${
-                      isOpen ? "text-white opacity-100" : "text-white/65 opacity-80 group-hover:opacity-100"
-                    }`}
+                    className={`-rotate-90 whitespace-nowrap font-display text-2xl tracking-wide transition-opacity duration-300 xl:text-[1.85rem] ${isOpen ? "text-white opacity-100" : "text-white/65 opacity-80 group-hover:opacity-100"
+                      }`}
                   >
                     {step.title}
                   </span>
                 </div>
 
                 <span
-                  className={`font-display text-4xl leading-none transition-opacity duration-300 xl:text-5xl ${
-                    isOpen ? "text-white opacity-100" : "text-white/55 opacity-75 group-hover:opacity-100"
-                  }`}
+                  className={`font-display text-4xl leading-none transition-opacity duration-300 xl:text-5xl ${isOpen ? "text-white opacity-100" : "text-white/55 opacity-75 group-hover:opacity-100"
+                    }`}
                 >
                   {step.num}
                 </span>
@@ -597,32 +586,28 @@ export function MethodologyShowcase() {
                   >
                     <div className="flex items-center gap-4">
                       <span
-                        className={`font-display text-2xl ${
-                          isOpen ? "text-white" : "text-white/60"
-                        }`}
+                        className={`font-display text-2xl ${isOpen ? "text-white" : "text-white/60"
+                          }`}
                       >
                         {step.num}
                       </span>
                       <span
-                        className={`font-display text-xl sm:text-2xl ${
-                          isOpen ? "text-white" : "text-white/75"
-                        }`}
+                        className={`font-display text-xl sm:text-2xl ${isOpen ? "text-white" : "text-white/75"
+                          }`}
                       >
                         {step.title}
                       </span>
                     </div>
                     <ArrowUpRight
-                      className={`h-5 w-5 shrink-0 transition-transform duration-300 ${
-                        isOpen ? "rotate-90 text-white" : "text-white/60"
-                      }`}
+                      className={`h-5 w-5 shrink-0 transition-transform duration-300 ${isOpen ? "rotate-90 text-white" : "text-white/60"
+                        }`}
                       aria-hidden
                     />
                   </button>
 
                   <div
-                    className={`grid transition-[grid-template-rows,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-                      isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
-                    }`}
+                    className={`grid transition-[grid-template-rows,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+                      }`}
                   >
                     <div className="overflow-hidden">
                       <div className="px-5 pb-6 pt-1">

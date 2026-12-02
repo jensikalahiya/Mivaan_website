@@ -23,6 +23,70 @@ import { useEffect, useRef, useState } from "react";
 
 /* --------------------------------- Hero ---------------------------------- */
 export function Hero() {
+  const stageRef = useRef<HTMLDivElement | null>(null);
+
+  const handleStagePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const el = stageRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * 100;
+    const y = ((e.clientY - rect.top) / rect.height) * 100;
+    el.style.setProperty("--mx", `${x.toFixed(2)}%`);
+    el.style.setProperty("--my", `${y.toFixed(2)}%`);
+    el.style.setProperty("--shift-x", `${((x - 50) * 0.16).toFixed(2)}px`);
+    el.style.setProperty("--shift-y", `${((y - 50) * 0.12).toFixed(2)}px`);
+  };
+
+  const handleStagePointerLeave = () => {
+    const el = stageRef.current;
+    if (!el) return;
+    el.style.setProperty("--mx", "50%");
+    el.style.setProperty("--my", "45%");
+    el.style.setProperty("--shift-x", "0px");
+    el.style.setProperty("--shift-y", "0px");
+  };
+
+  const networkCards = [
+    {
+      title: "Website Design",
+      value: "Fast websites",
+      position: "left-[3%] top-[7%] sm:left-[5%]",
+    },
+    {
+      title: "Lead Funnels",
+      value: "More enquiries",
+      position: "left-[3%] top-1/2 -translate-y-1/2 sm:left-[5%]",
+    },
+    {
+      title: "Google Ads",
+      value: "Search intent",
+      position: "bottom-[7%] left-[3%] sm:left-[5%]",
+    },
+    {
+      title: "Meta Ads",
+      value: "Demand capture",
+      position: "right-[3%] top-[7%] sm:right-[5%]",
+    },
+    {
+      title: "Landing Pages",
+      value: "Higher conversion",
+      position: "right-[3%] top-1/2 -translate-y-1/2 sm:right-[5%]",
+    },
+    {
+      title: "Social Media",
+      value: "Brand momentum",
+      position: "bottom-[7%] right-[3%] sm:right-[5%]",
+    },
+  ];
+  const spiderPaths = [
+    "M128 112 L220 112 L318 236 L380 280",
+    "M128 280 L268 280 L380 280",
+    "M128 448 L222 448 L318 324 L380 280",
+    "M632 112 L540 112 L442 236 L380 280",
+    "M632 280 L492 280 L380 280",
+    "M632 448 L538 448 L442 324 L380 280",
+  ];
+
   return (
     <section
       id="home"
@@ -30,69 +94,247 @@ export function Hero() {
     >
       <div className="pointer-events-none absolute inset-0 z-0">
         <div
-          className="absolute inset-0 opacity-[0.45] dark:opacity-[0.18]"
+          className="absolute inset-0 opacity-[0.65] dark:opacity-[0.55]"
           style={{
             backgroundImage:
-              "linear-gradient(rgba(128,128,128,0.14) 1px, transparent 1px), linear-gradient(90deg, rgba(128,128,128,0.14) 1px, transparent 1px)",
+              "linear-gradient(rgba(128,128,128,0.16) 1px, transparent 1px), linear-gradient(90deg, rgba(128,128,128,0.16) 1px, transparent 1px)",
             backgroundSize: "64px 64px",
             maskImage:
-              "radial-gradient(ellipse at 50% 40%, #000 30%, transparent 75%)",
+              "radial-gradient(ellipse at 50% 28%, #000 40%, transparent 88%)",
           }}
         />
-        <div className="pointer-events-none absolute -top-40 -right-40 h-[620px] w-[620px] bg-[radial-gradient(circle,rgba(227,6,19,0.12)_0%,rgba(227,6,19,0.04)_40%,transparent_70%)] dark:bg-[radial-gradient(circle,rgba(227,6,19,0.24)_0%,rgba(227,6,19,0.08)_40%,transparent_70%)]" />
-        <div className="pointer-events-none absolute -bottom-32 -left-32 h-[520px] w-[520px] bg-[radial-gradient(circle,rgba(227,6,19,0.08)_0%,transparent_70%)] dark:bg-[radial-gradient(circle,rgba(227,6,19,0.12)_0%,transparent_70%)]" />
-        <div className="absolute left-1/2 top-1/2 h-[520px] w-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#E30613]/10" />
+        <div className="absolute -top-40 -right-40 h-[620px] w-[620px] rounded-full bg-[#E30613]/10 blur-[160px] dark:bg-[#E30613]/28" />
+        <div className="absolute -bottom-32 -left-32 h-[520px] w-[520px] rounded-full bg-[#E30613]/[0.06] blur-[140px] dark:bg-[#E30613]/18" />
+        <div className="absolute left-1/2 top-[50svh] h-[520px] w-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#E30613]/15 dark:border-[#E30613]/25" />
       </div>
 
-      <div className="page-shell relative z-10 flex min-h-screen flex-col justify-center pb-16 pt-28 sm:pb-20 sm:pt-32">
-        <div className="grid items-center gap-10 lg:grid-cols-[1.08fr_0.92fr] xl:gap-16">
-          <div>
-            <Reveal delay={120}>
-              <h1 className="font-display text-[clamp(1.5rem,4.0vw,4.0rem)] max-w-5xl text-balance text-[#0A0A0A] dark:text-white">
-                Marketing that turns attention into{" "}
-                <span className="block text-[#E30613]">qualified leads.</span>
-              </h1>
-            </Reveal>
+      <div className="page-shell relative z-10">
+        {/* Initial Screen (100svh): Only "We don't do / Just / advertising." scaled to fit any screen height */}
+        <div
+          ref={stageRef}
+          onPointerMove={handleStagePointerMove}
+          onPointerLeave={handleStagePointerLeave}
+          style={
+            {
+              "--mx": "50%",
+              "--my": "50%",
+              "--shift-x": "0px",
+              "--shift-y": "0px",
+            } as React.CSSProperties
+          }
+          className="relative flex min-h-[100svh] flex-col justify-center overflow-visible pb-20 pt-20 dark:border-white/10"
+        >
+          {/* Interactive cursor-tracking crimson ambient spotlight */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -inset-x-10 inset-y-0 opacity-75 transition-opacity duration-500 dark:opacity-90"
+            style={{
+              background:
+                "radial-gradient(560px circle at var(--mx) var(--my), rgba(227, 6, 19, 0.14), transparent 70%)",
+            }}
+          />
 
-            <Reveal delay={220} className="mt-6 max-w-2xl sm:mt-8">
-              <p className="text-base leading-relaxed text-neutral-600 dark:text-[#B3B3B3]">
-                MIVAAN builds campaign funnels, landing pages, social content
-                and websites that help ambitious brands grow with clarity,
-                consistency and measurable results.
+          <div className="relative z-10 w-full">
+            {/* Ghost outlined parallax echo */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none select-none transition-transform duration-300 ease-out"
+              style={{
+                transform: "translate3d(calc(var(--shift-x) * -0.9), calc(var(--shift-y) * -0.9), 0)",
+              }}
+            >
+              <p className="hero-stroke-ghost font-display font-black uppercase !leading-[1.05] tracking-[-0.03em] opacity-85">
+                <span className="block pb-[0.04em] text-[clamp(2.25rem,min(9vw,13svh),8.5rem)]">
+                  We don&apos;t do
+                </span>
+                <span className="block pb-[0.04em] text-[clamp(2.25rem,min(9vw,13svh),8.5rem)]">
+                  Just
+                </span>
+                <span className="block pb-[0.16em] text-[clamp(2.8rem,min(12.5vw,17.5svh),12.5rem)]">
+                  advertising.
+                </span>
               </p>
-            </Reveal>
+            </div>
 
-            <Reveal delay={320} className="mt-8 flex flex-wrap items-center gap-3 sm:mt-10 sm:gap-4">
-              <SiteLink
-                href="/contact"
-                className="group inline-flex w-full items-center justify-center gap-3 rounded-full bg-[#E30613] px-6 py-3.5 text-sm font-medium text-white shadow-[0_14px_40px_-10px_rgba(227,6,19,0.45)] transition-all duration-500 hover:scale-[1.03] hover:shadow-[0_18px_50px_-8px_rgba(227,6,19,0.55)] dark:shadow-[0_0_60px_-15px_#E30613] dark:hover:shadow-[0_0_80px_-5px_#E30613] sm:w-auto sm:px-7 sm:py-4"
-              >
-                Get a Quote
-                <ArrowUpRight
-                  className="h-4 w-4 transition-transform duration-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                  aria-hidden
-                />
-              </SiteLink>
-              <SiteLink
-                href="/services"
-                className="inline-flex w-full items-center justify-center gap-3 rounded-full border border-black/15 bg-black/[0.03] px-6 py-3.5 text-sm font-medium text-[#0A0A0A] transition-all duration-300 hover:border-[#E30613]/40 hover:bg-[#E30613]/[0.05] hover:text-[#E30613] dark:border-white/20 dark:bg-white/[0.02] dark:text-white dark:hover:border-white/30 dark:hover:bg-white/[0.06] dark:hover:text-white sm:w-auto sm:px-7 sm:py-4"
-              >
-                See Growth Services
-              </SiteLink>
-            </Reveal>
+            {/* Foreground crisp bold animated display statement */}
+            <div
+              className="absolute inset-0 flex flex-col justify-center transition-transform duration-300 ease-out"
+              style={{
+                transform: "translate3d(calc(var(--shift-x) * 0.45), calc(var(--shift-y) * 0.45), 0)",
+              }}
+            >
+              <p className="font-display font-black uppercase !leading-[1.05] tracking-[-0.03em]">
+                <span className="block pb-[0.04em]">
+                  <span className="hero-mask-rise block text-[clamp(2.25rem,min(9vw,13svh),8.5rem)] text-[#0A0A0A] dark:text-white">
+                    We don&apos;t do
+                  </span>
+                </span>
+                <span className="block pb-[0.04em]">
+                  <span
+                    className="hero-mask-rise block text-[clamp(2.25rem,min(9vw,13svh),8.5rem)] text-[#0A0A0A] dark:text-white"
+                    style={{ animationDelay: "80ms" }}
+                  >
+                    Just
+                  </span>
+                </span>
+                <span className="block">
+                  <span
+                    className="hero-mask-rise hero-kinetic-gradient block pb-[0.16em] bg-[linear-gradient(100deg,#3D0004_0%,#E30613_28%,#FF3B28_50%,#0A0A0A_70%,#E30613_100%)] bg-clip-text text-[clamp(2.8rem,min(12.5vw,17.5svh),12.5rem)] text-transparent dark:bg-[linear-gradient(100deg,#FFFFFF_0%,#E30613_32%,#FF4D38_55%,#FFFFFF_75%,#E30613_100%)]"
+                    style={{ animationDelay: "160ms" }}
+                  >
+                    advertising.
+                  </span>
+                </span>
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Merged Manifesto & Hero Section */}
+        <div className="relative py-16 sm:py-24">
+          <div>
+            <div className="flex items-end justify-between gap-4">
+              <span className="hidden items-center gap-3 text-xs font-bold uppercase tracking-[0.24em] text-neutral-600 dark:text-white/65 sm:inline-flex sm:text-sm">
+                <span className="h-px w-10 bg-[#E30613]" />
+                Our Philosophy
+              </span>
+              <span className="ml-auto font-serif text-[clamp(3.25rem,8.5vw,7.5rem)] leading-none tracking-[-0.025em] text-[#0A0A0A] dark:text-white">
+                Manifesto
+              </span>
+            </div>
+
+            <div className="mt-8 flex flex-col justify-between gap-8 sm:mt-10 lg:flex-row lg:items-end">
+              <div className="max-w-3xl space-y-6">
+                <p className="border-l-2 border-[#E30613] pl-5 text-lg italic leading-relaxed text-[#0A0A0A] dark:text-white sm:pl-6 sm:text-xl md:text-2xl">
+                  We don&apos;t do advertising. We identify a goal, sort through
+                  the possibilities and find ways. With heart and mind, we see the
+                  people behind the audience, form messages and pour them into
+                  stories and experiences.
+                </p>
+                <p className="pl-5 text-lg italic leading-relaxed text-neutral-500 dark:text-white/50 sm:pl-6 sm:text-xl md:text-2xl">
+                  We don&apos;t do advertising. We identify a goal, sort through
+                  the possibilities and find ways. With heart and mind, we see the
+                  people behind the audience, form messages and pour them into
+                  stories and experiences.
+                </p>
+              </div>
+
+              <div className="hidden items-center gap-3 text-[11px] font-bold uppercase tracking-[0.22em] text-neutral-600 dark:text-white/60 lg:flex">
+                <span>Scroll to explore</span>
+                <span className="flex h-7 w-4 justify-center border border-black/25 p-1 dark:border-white/25">
+                  <span className="h-1.5 w-1 bg-[#E30613] animate-scroll-dot" />
+                </span>
+              </div>
+            </div>
           </div>
 
-          <Reveal delay={200} className="relative">
-            <div className="relative overflow-hidden rounded-3xl border border-black/10 bg-[#0A0A0A] shadow-[0_30px_90px_-30px_rgba(227,6,19,0.28)] dark:border-white/15">
-              <img
-                src="/hero.png"
-                alt="MIVAAN campaign funnel and analytics visualization"
-                decoding="async"
-                className="h-full w-full object-cover"
-              />
+          {/* <div className="mt-14 grid items-center gap-10 sm:mt-20 lg:grid-cols-[1.08fr_0.92fr] xl:gap-16">
+            <div>
+              <Reveal delay={120}>
+                <h1 className="font-display max-w-5xl text-balance text-[clamp(2.65rem,13vw,6.75rem)] text-[#0A0A0A] dark:text-white">
+                  Marketing that turns attention into{" "}
+                  <span className="block text-[#E30613]">qualified leads.</span>
+                </h1>
+              </Reveal>
+
+              <Reveal delay={220} className="mt-6 max-w-2xl sm:mt-8">
+                <p className="text-base leading-relaxed text-neutral-600 dark:text-[#B3B3B3] sm:text-lg md:text-xl">
+                  MIVAAN builds campaign funnels, landing pages, social content
+                  and websites that help ambitious brands grow with clarity,
+                  consistency and measurable results.
+                </p>
+              </Reveal>
+
+              <Reveal delay={320} className="mt-8 flex flex-wrap items-center gap-3 sm:mt-10 sm:gap-4">
+                <SiteLink
+                  href="/contact"
+                  className="group inline-flex w-full items-center justify-center gap-3 bg-[#E30613] px-6 py-3.5 text-sm font-medium text-white shadow-[0_14px_40px_-10px_rgba(227,6,19,0.45)] transition-all duration-500 hover:scale-[1.03] hover:shadow-[0_18px_50px_-8px_rgba(227,6,19,0.55)] dark:shadow-[0_0_60px_-15px_#E30613] dark:hover:shadow-[0_0_80px_-5px_#E30613] sm:w-auto sm:px-7 sm:py-4"
+                >
+                  Start a Project
+                  <ArrowUpRight
+                    className="h-4 w-4 transition-transform duration-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    aria-hidden
+                  />
+                </SiteLink>
+                <SiteLink
+                  href="/services"
+                  className="inline-flex w-full items-center justify-center gap-3 border border-black/15 bg-black/[0.03] px-6 py-3.5 text-sm font-medium text-[#0A0A0A] transition-all duration-300 hover:border-[#E30613]/40 hover:bg-[#E30613]/[0.05] hover:text-[#E30613] dark:border-white/20 dark:bg-white/[0.02] dark:text-white dark:hover:border-white/30 dark:hover:bg-white/[0.06] dark:hover:text-white sm:w-auto sm:px-7 sm:py-4"
+                >
+                  See Growth Services
+                </SiteLink>
+              </Reveal>
             </div>
-          </Reveal>
+
+            <Reveal delay={260} className="relative min-h-[410px] sm:min-h-[540px] lg:min-h-[620px]">
+              <div className="absolute inset-0 bg-[#E30613]/8 blur-[130px] dark:bg-[#E30613]/14" />
+              <div className="growth-spider relative mx-auto min-h-[410px] max-w-[760px] overflow-visible sm:min-h-[540px] lg:min-h-[620px]">
+
+                <svg
+                  aria-hidden="true"
+                  className="absolute inset-0 h-full w-full"
+                  viewBox="0 0 760 560"
+                  preserveAspectRatio="none"
+                >
+                  {spiderPaths.map((path) => (
+                    <path key={`base-${path}`} d={path} className="spider-line" />
+                  ))}
+                  {spiderPaths.map((path, index) => (
+                    <path
+                      key={`light-${path}`}
+                      d={path}
+                      className="spider-light"
+                      style={{ animationDelay: `${index * 0.38}s` }}
+                      pathLength={1}
+                    />
+                  ))}
+                </svg>
+
+                <div className="absolute left-1/2 top-1/2 z-20 w-[116px] -translate-x-1/2 -translate-y-1/2 border border-[#E30613]/45 bg-white/95 px-3 py-7 text-center shadow-[0_18px_50px_-16px_rgba(227,6,19,0.28)] animate-spider-node dark:border-[#E30613]/55 dark:bg-black/90 dark:shadow-[0_0_60px_-16px_#E30613] sm:w-[230px] sm:px-8 sm:py-12">
+                  <div className="font-display text-lg leading-none text-[#0A0A0A] dark:text-white sm:text-3xl">
+                    Business Growth
+                  </div>
+                </div>
+
+                {networkCards.map((card, index) => {
+                  return (
+                    <div
+                      key={card.title}
+                      className={`group absolute z-20 min-h-[80px] w-[96px] overflow-hidden border border-black/10 bg-[#FAFAFA]/95 shadow-[0_18px_50px_-32px_rgba(227,6,19,0.25)] transition duration-500 hover:border-[#E30613]/55 dark:border-white/12 dark:bg-[#0A0A0A]/90 dark:shadow-[0_22px_70px_-48px_#E30613] sm:min-h-[132px] sm:w-[178px] ${card.position}`}
+                      style={{
+                        clipPath:
+                          "polygon(0 0, calc(100% - 34px) 0, 100% 30px, 100% 100%, 0 100%)",
+                      }}
+                    >
+                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-black/[0.04] via-transparent to-transparent dark:from-white/[0.14] dark:via-white/[0.035] dark:to-transparent" />
+                      <div className="pointer-events-none absolute -left-8 top-0 h-full w-14 rotate-12 bg-black/[0.04] blur-sm dark:bg-white/10" />
+                      <div className="relative z-10 flex h-full flex-col justify-between gap-2 p-2 sm:gap-3 sm:p-3.5">
+                        <div className="relative grid h-6 w-6 shrink-0 place-items-center bg-white shadow-sm dark:bg-black/55 sm:h-8 sm:w-8">
+                          <span
+                            className="absolute inset-0 border border-black/15 border-t-[#E30613] border-r-[#E30613] animate-service-spin dark:border-white/15 dark:border-t-[#E30613] dark:border-r-[#E30613]"
+                            style={{ animationDelay: `${index * -220}ms` }}
+                          />
+                          <span className="h-1.5 w-1.5 bg-[#E30613] shadow-[0_0_16px_#E30613]" />
+                        </div>
+                        <div className="border border-black/10 bg-white/85 p-1.5 backdrop-blur dark:border-white/10 dark:bg-white/[0.05] sm:p-2.5">
+                          <div className="text-[9px] font-medium leading-tight text-[#0A0A0A] dark:text-white sm:text-sm">
+                            {card.title}
+                          </div>
+                          <div className="mt-1 hidden text-[9.5px] uppercase tracking-[0.12em] text-neutral-600 dark:text-[#B3B3B3] sm:block">
+                            {card.value}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+
+                <div className="pointer-events-none absolute left-1/2 top-1/2 z-10 h-4 w-4 -translate-x-1/2 -translate-y-1/2 border border-black/15 bg-white shadow-[0_0_28px_#E30613] dark:border-white/20 dark:bg-black" />
+                <div className="pointer-events-none absolute inset-x-8 bottom-7 z-10 h-px bg-gradient-to-r from-transparent via-[#E30613]/50 to-transparent" />
+              </div>
+            </Reveal>
+          </div> */}
         </div>
+
       </div>
     </section>
   );

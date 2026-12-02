@@ -1,6 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { TrustedClients } from "@/components/site/clients";
+import { ExpertiseSection } from "@/components/site/expertise";
+import { MethodologyShowcase } from "@/components/site/methodology";
+import { ProcessSection } from "@/components/site/process";
 import { FlowerBloomFeature, Hero, Marquee } from "@/components/site/sections";
 import { TestimonialsSection } from "@/components/site/testimonials";
 
@@ -17,6 +20,9 @@ function Index() {
     <>
       <Hero />
       <Marquee />
+      <MethodologyShowcase />
+      {/* <ExpertiseSection /> */}
+      <ProcessSection />
       <TrustedClients />
       <TestimonialsSection />
       <FlowerBloomFeature />
