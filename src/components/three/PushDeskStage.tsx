@@ -1,0 +1,464 @@
+import { Environment, Lightformer } from "@react-three/drei";
+import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
+import {
+  Component,
+  Suspense,
+  type MutableRefObject,
+  type ReactNode,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import * as THREE from "three";
+import { FBXLoader } from "three/examples/jsm/loaders/FBXLoader.js";
+import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
+import { useDeviceProfile } from "@/hooks/useDeviceProfile";
+import { BRAND_HEX } from "@/styles/theme";
+import { applyCharacterOutfitMaterials } from "@/utils/fbxOutfit";
+
+export interface PushScrollState {
+  progress: number;
+  pointerX: number;
+  pointerY: number;
+}
+
+class PushErrorBoundary extends Component<
+  { children: ReactNode },
+  { hasError: boolean }
+> {
+  constructor(props: { children: ReactNode }) {
+    super(props);
+    this.state = { hasError: false };
+  }
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+  render() {
+    if (this.state.hasError) return null;
+    return this.props.children;
+  }
+}
+
+function createDeskMonitorTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1024;
+  canvas.height = 576;
+  const ctx = canvas.getContext("2d");
+
+  if (ctx) {
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx.fillStyle = "#09090B";
+    ctx.fillRect(0, 0, w, h);
+
+    const glow = ctx.createRadialGradient(w * 0.5, h * 0.45, 20, w * 0.5, h * 0.45, 420);
+    glow.addColorStop(0, "rgba(227, 6, 19, 0.48)");
+    glow.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.fillStyle = "#141418";
+    ctx.fillRect(36, 36, 260, h - 72);
+    ctx.strokeStyle = "rgba(227, 6, 19, 0.5)";
+    ctx.strokeRect(36, 36, 260, h - 72);
+
+    ctx.fillStyle = BRAND_HEX.red600;
+    ctx.font = "700 18px Inter, sans-serif";
+    ctx.fillText("MIVAAN STUDIO", 58, 78);
+
+    ctx.fillStyle = "#B3B3B3";
+    ctx.font = "500 15px Inter, sans-serif";
+    ["01 · Strategy", "02 · Funnels", "03 · Creative", "04 · Web Builds"].forEach(
+      (item, idx) => {
+        ctx.fillText(item, 58, 130 + idx * 42);
+      },
+    );
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "900 48px Inter, sans-serif";
+    ctx.fillText("SYSTEMS THAT", 340, 210);
+    ctx.fillStyle = BRAND_HEX.red600;
+    ctx.fillText("CONVERT.", 340, 268);
+
+    ctx.strokeStyle = BRAND_HEX.red600;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(340, 440);
+    ctx.lineTo(480, 410);
+    ctx.lineTo(620, 365);
+    ctx.lineTo(760, 315);
+    ctx.lineTo(920, 235);
+    ctx.stroke();
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Procedural Studio Workstation Desk sized cleanly to align its left push edge
+ * directly at palm height (Y ≈ 0.96m) matching Push.fbx hand positions.
+ */
+function StudioWorkstationDesk({
+  monitorTexture,
+}: {
+  monitorTexture: THREE.CanvasTexture;
+}) {
+  return (
+    <group>
+      {/* Tabletop centered at Y = 0.95 (width = 1.50 -> left edge = -0.75) */}
+      <mesh position={[0, 0.95, 0]} castShadow receiveShadow>
+        <boxGeometry args={[1.5, 0.06, 0.86]} />
+        <meshPhysicalMaterial
+          color="#18181B"
+          roughness={0.34}
+          metalness={0.28}
+          clearcoat={0.45}
+        />
+      </mesh>
+
+      {/* Crimson LED Back & Side Accent Trim */}
+      <mesh position={[0, 0.95, 0.432]}>
+        <boxGeometry args={[1.48, 0.018, 0.01]} />
+        <meshStandardMaterial
+          color={BRAND_HEX.red600}
+          emissive={BRAND_HEX.red600}
+          emissiveIntensity={1.6}
+        />
+      </mesh>
+
+      {/* Brushed Steel Desk Frame Legs seated cleanly on y = 0 */}
+      {[-0.66, 0.66].map((lx) => (
+        <group key={lx} position={[lx, 0.46, 0]}>
+          <mesh castShadow>
+            <boxGeometry args={[0.06, 0.92, 0.7]} />
+            <meshStandardMaterial color="#111114" metalness={0.85} roughness={0.25} />
+          </mesh>
+          <mesh position={[0, -0.445, 0]}>
+            <boxGeometry args={[0.09, 0.03, 0.78]} />
+            <meshStandardMaterial color="#27272A" metalness={0.9} roughness={0.2} />
+          </mesh>
+        </group>
+      ))}
+
+      {/* Studio Monitor on Desk facing +Z toward viewer */}
+      <group position={[0.04, 0.98, -0.18]}>
+        <mesh position={[0, 0.14, -0.05]}>
+          <boxGeometry args={[0.07, 0.28, 0.04]} />
+          <meshStandardMaterial color="#111114" metalness={0.85} roughness={0.25} />
+        </mesh>
+        <mesh position={[0, 0.01, -0.01]}>
+          <boxGeometry args={[0.28, 0.02, 0.18]} />
+          <meshStandardMaterial color="#18181B" metalness={0.85} roughness={0.22} />
+        </mesh>
+        <mesh position={[0, 0.34, 0]} castShadow>
+          <boxGeometry args={[0.92, 0.5, 0.032]} />
+          <meshStandardMaterial color="#101012" metalness={0.75} roughness={0.25} />
+        </mesh>
+        <mesh position={[0, 0.34, 0.018]}>
+          <planeGeometry args={[0.88, 0.46]} />
+          <meshStandardMaterial
+            map={monitorTexture}
+            emissiveMap={monitorTexture}
+            emissive="#FFFFFF"
+            emissiveIntensity={1.3}
+            toneMapped={false}
+          />
+        </mesh>
+      </group>
+
+      {/* Mechanical Keyboard & Mouse */}
+      <mesh position={[-0.08, 0.99, 0.17]} castShadow>
+        <boxGeometry args={[0.42, 0.02, 0.15]} />
+        <meshStandardMaterial color="#202024" metalness={0.6} roughness={0.35} />
+      </mesh>
+      <mesh position={[0.24, 0.99, 0.17]} castShadow>
+        <boxGeometry args={[0.07, 0.022, 0.11]} />
+        <meshStandardMaterial color="#202024" metalness={0.5} roughness={0.3} />
+      </mesh>
+
+      {/* Workstation PC Tower */}
+      <group position={[0.56, 1.19, -0.08]}>
+        <mesh castShadow>
+          <boxGeometry args={[0.24, 0.42, 0.42]} />
+          <meshPhysicalMaterial
+            color="#111114"
+            metalness={0.8}
+            roughness={0.2}
+            clearcoat={0.6}
+          />
+        </mesh>
+        <mesh position={[-0.122, 0, 0]} rotation={[0, -Math.PI / 2, 0]}>
+          <planeGeometry args={[0.32, 0.32]} />
+          <meshStandardMaterial
+            color={BRAND_HEX.red600}
+            emissive={BRAND_HEX.red600}
+            emissiveIntensity={1.2}
+            transparent
+            opacity={0.75}
+          />
+        </mesh>
+      </group>
+    </group>
+  );
+}
+
+/**
+ * Loads /assets/models/push.fbx, reads live left/right hand bone world positions
+ * every frame so the desk edge locks cleanly against his palms with zero clipping
+ * or snap-back, while a steady camera watches him push the desk into frame center.
+ */
+function PushCharacterAndDesk({
+  scrollRef,
+  lowDetail,
+}: {
+  scrollRef: MutableRefObject<PushScrollState>;
+  lowDetail: boolean;
+}) {
+  const fbxRaw = useLoader(FBXLoader, "/assets/models/push.fbx");
+  const monitorTexture = useMemo(() => createDeskMonitorTexture(), []);
+
+  const stageRef = useRef<THREE.Group | null>(null);
+  const rigRef = useRef<THREE.Group | null>(null);
+  const deskRef = useRef<THREE.Group | null>(null);
+  const mixerRef = useRef<THREE.AnimationMixer | null>(null);
+  const handBonesRef = useRef<{
+    left: THREE.Object3D | null;
+    right: THREE.Object3D | null;
+  }>({ left: null, right: null });
+  const clipDurationRef = useRef(2.6);
+  const currentTimeRef = useRef(0);
+  const smoothProgressRef = useRef(0);
+  const { camera } = useThree();
+
+  const characterScene = useMemo(() => cloneSkinned(fbxRaw), [fbxRaw]);
+
+  useEffect(() => {
+    return () => {
+      monitorTexture.dispose();
+    };
+  }, [monitorTexture]);
+
+  useLayoutEffect(() => {
+    characterScene.scale.setScalar(1);
+    characterScene.position.set(0, 0, 0);
+    characterScene.rotation.set(0, 0, 0);
+    characterScene.updateMatrixWorld(true);
+
+    const rawBox = new THREE.Box3().setFromObject(characterScene);
+    const size = rawBox.getSize(new THREE.Vector3());
+    const height = Math.max(size.y, 0.001);
+    const normScale = 1.72 / height;
+
+    characterScene.scale.setScalar(normScale);
+    characterScene.updateMatrixWorld(true);
+
+    const scaledBox = new THREE.Box3().setFromObject(characterScene);
+    characterScene.position.set(0, -scaledBox.min.y, 0);
+
+    const disposeOutfit = applyCharacterOutfitMaterials(
+      characterScene,
+      BRAND_HEX.red800,
+    );
+
+    let leftHand: THREE.Object3D | null = null;
+    let rightHand: THREE.Object3D | null = null;
+
+    characterScene.traverse((obj) => {
+      if (/lefthand$/i.test(obj.name)) leftHand = obj;
+      if (/righthand$/i.test(obj.name)) rightHand = obj;
+    });
+    handBonesRef.current = { left: leftHand, right: rightHand };
+
+    const mixer = new THREE.AnimationMixer(characterScene);
+    mixerRef.current = mixer;
+
+    const clip = fbxRaw.animations?.[0];
+    if (clip) {
+      clipDurationRef.current = Math.max(0.2, clip.duration);
+      const action = mixer.clipAction(clip);
+      action.play();
+      mixer.setTime(0);
+    }
+
+    return () => {
+      mixer.stopAllAction();
+      mixerRef.current = null;
+      disposeOutfit();
+    };
+  }, [characterScene, fbxRaw]);
+
+  const tmpVecL = useMemo(() => new THREE.Vector3(), []);
+  const tmpVecR = useMemo(() => new THREE.Vector3(), []);
+
+  useFrame((_, delta) => {
+    const dt = Math.min(delta, 0.05);
+    const targetP = THREE.MathUtils.clamp(scrollRef.current.progress, 0, 1);
+    smoothProgressRef.current = THREE.MathUtils.lerp(
+      smoothProgressRef.current,
+      targetP,
+      Math.min(1, dt * 8),
+    );
+    const p = smoothProgressRef.current;
+
+    // 1. Scrub ONLY the continuous forward-push stride [0 .. 0.70] so Mixamo doesn't snap back
+    if (mixerRef.current) {
+      const desiredTime = p * clipDurationRef.current * 0.7;
+      currentTimeRef.current = THREE.MathUtils.lerp(
+        currentTimeRef.current,
+        desiredTime,
+        Math.min(1, dt * 10),
+      );
+      mixerRef.current.setTime(currentTimeRef.current);
+    }
+
+    // 2. Slide character smoothly left -> center across stage (-1.95 -> -0.65)
+    if (rigRef.current) {
+      rigRef.current.position.x = THREE.MathUtils.lerp(
+        lowDetail ? -1.45 : -1.95,
+        -0.65,
+        p,
+      );
+      rigRef.current.updateMatrixWorld(true);
+    }
+
+    // 3. Measure live palm world X and lock the desk's left edge (-0.75) directly against hands
+    if (deskRef.current && stageRef.current) {
+      const { left, right } = handBonesRef.current;
+      let palmX = (rigRef.current?.position.x ?? -1.2) + 0.85;
+      if (left && right) {
+        left.getWorldPosition(tmpVecL);
+        right.getWorldPosition(tmpVecR);
+        stageRef.current.worldToLocal(tmpVecL);
+        stageRef.current.worldToLocal(tmpVecR);
+        palmX = Math.max(tmpVecL.x, tmpVecR.x);
+      }
+      // Desk half-width is 0.75; small +0.02 offset keeps palms crisp on the tabletop edge
+      deskRef.current.position.x = palmX + 0.77;
+    }
+
+    // 4. Keep camera steady at stage center so the desk visibly glides across viewport!
+    const { pointerX, pointerY } = scrollRef.current;
+    const camX = 0.1 + pointerX * 0.22;
+    const camY = 0.62 + pointerY * 0.14;
+    const camZ = lowDetail ? 5.2 : 4.35;
+
+    camera.position.x = THREE.MathUtils.lerp(camera.position.x, camX, dt * 3.5);
+    camera.position.y = THREE.MathUtils.lerp(camera.position.y, camY, dt * 3.5);
+    camera.position.z = THREE.MathUtils.lerp(camera.position.z, camZ, dt * 3.5);
+    camera.lookAt(0.05, 0.15, 0);
+  });
+
+  return (
+    <group ref={stageRef} position={[0, -0.92, 0]}>
+      {/* Character facing +X pushing the desk */}
+      <group ref={rigRef} position={[-1.95, 0, 0]} rotation={[0, Math.PI / 2, 0]}>
+        <primitive object={characterScene} />
+      </group>
+
+      {/* Studio Workstation Desk locked cleanly to his pushing palms */}
+      <group ref={deskRef} position={[-0.35, 0, 0]}>
+        <StudioWorkstationDesk monitorTexture={monitorTexture} />
+      </group>
+
+      {/* Ground floor shadow plane */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.004, 0]} receiveShadow>
+        <planeGeometry args={[9, 3.6]} />
+        <meshStandardMaterial
+          color="#000000"
+          transparent
+          opacity={0.12}
+          roughness={1}
+        />
+      </mesh>
+    </group>
+  );
+}
+
+export default function PushDeskStage({
+  scrollRef,
+  active,
+}: {
+  scrollRef: MutableRefObject<PushScrollState>;
+  active: boolean;
+}) {
+  const { isMobile, isLowTier, prefersReducedMotion } = useDeviceProfile();
+  const [hiddenTab, setHiddenTab] = useState(false);
+
+  useEffect(() => {
+    const onVisibility = () => setHiddenTab(document.visibilityState === "hidden");
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, []);
+
+  return (
+    <PushErrorBoundary>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-[2] overflow-hidden"
+      >
+        <Canvas
+          shadows
+          dpr={[1, 1.5]}
+          frameloop={
+            hiddenTab || !active
+              ? "never"
+              : prefersReducedMotion
+                ? "demand"
+                : "always"
+          }
+          camera={{ position: [0.1, 0.62, 4.35], fov: 42, near: 0.1, far: 50 }}
+          gl={{
+            antialias: !isLowTier,
+            alpha: true,
+            powerPreference: "high-performance",
+          }}
+        >
+          <ambientLight intensity={0.8} color="#FFFFFF" />
+          <directionalLight
+            position={[3.5, 6, 4.5]}
+            intensity={1.9}
+            castShadow
+            shadow-mapSize={[1024, 1024]}
+            color="#FFFFFF"
+          />
+          <pointLight
+            position={[-3, 2, 2.5]}
+            intensity={2.4}
+            distance={12}
+            color={BRAND_HEX.red600}
+          />
+          <Environment resolution={128} frames={1}>
+            <group rotation={[-Math.PI / 3, 0, 1]}>
+              <Lightformer
+                form="rect"
+                intensity={2.2}
+                color="#FFFFFF"
+                scale={[10, 4, 1]}
+                position={[0, 5, -5]}
+              />
+              <Lightformer
+                form="circle"
+                intensity={2.8}
+                color={BRAND_HEX.red600}
+                scale={4}
+                position={[-5, 2, 2]}
+              />
+            </group>
+          </Environment>
+
+          <Suspense fallback={null}>
+            <PushCharacterAndDesk
+              scrollRef={scrollRef}
+              lowDetail={isMobile || isLowTier}
+            />
+          </Suspense>
+        </Canvas>
+      </div>
+    </PushErrorBoundary>
+  );
+}

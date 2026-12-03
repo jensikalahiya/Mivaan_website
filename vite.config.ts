@@ -19,4 +19,18 @@ export default defineConfig({
     tailwindcss(),
     tsconfigPaths(),
   ],
+  build: {
+    chunkSizeWarningLimit: 650,
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (/[\\/]node_modules[\\/]three[\\/]/.test(id)) return "three-core";
+          if (/[\\/]node_modules[\\/]three-stdlib[\\/]/.test(id)) return "three-stdlib";
+          if (/[\\/]node_modules[\\/]@react-three[\\/]/.test(id)) return "r3f-vendor";
+          if (/[\\/]node_modules[\\/](gsap|lenis)[\\/]/.test(id)) return "motion-vendor";
+          return undefined;
+        },
+      },
+    },
+  },
 });

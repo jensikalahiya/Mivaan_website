@@ -303,9 +303,116 @@
   -webkit-text-stroke: 1px rgba(255, 59, 40, 0.28);
 }
 
+@keyframes hero-drop-reveal {
+  0% {
+    opacity: 0;
+    transform: translateY(-48px) scale(1.04);
+    filter: blur(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0px);
+  }
+}
+
+/* Fiery crimson ember zoom reveal matching cinema title reference */
+@keyframes jungle-title-zoom {
+  0% {
+    opacity: 0;
+    transform: scale(0.82) translateZ(0);
+    letter-spacing: 0.06em;
+    filter: blur(10px) brightness(0.4);
+  }
+  42% {
+    opacity: 0.92;
+    filter: blur(1px) brightness(1.45) drop-shadow(0 0 36px rgba(227, 6, 19, 0.72));
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateZ(0);
+    letter-spacing: -0.03em;
+    filter: blur(0px) brightness(1.05) drop-shadow(0 0 18px rgba(227, 6, 19, 0.28));
+  }
+}
+
+@keyframes hero-ember-flow {
+  0% {
+    background-position: 0% 50%, 100% 0%;
+  }
+  50% {
+    background-position: 100% 50%, 0% 100%;
+  }
+  100% {
+    background-position: 0% 50%, 100% 0%;
+  }
+}
+
+.hero-drop-reveal {
+  animation: hero-drop-reveal 1.05s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.jungle-title-zoom {
+  transform-origin: left center;
+  animation:
+    jungle-title-zoom 1.45s cubic-bezier(0.22, 1, 0.36, 1) both,
+    hero-ember-flow 5.5s ease-in-out infinite;
+}
+
+.hero-ember-text {
+  background-image:
+    linear-gradient(
+      115deg,
+      #0a0a0a 0%,
+      #7c0000 18%,
+      #e30613 34%,
+      #ff3b28 46%,
+      #98040d 60%,
+      #0a0a0a 76%,
+      #e30613 92%,
+      #ff3b28 100%
+    ),
+    radial-gradient(circle at 30% 40%, rgba(255, 59, 40, 0.85), transparent 55%);
+  background-size: 280% 280%, 180% 180%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.dark .hero-ember-text {
+  background-image:
+    linear-gradient(
+      115deg,
+      #7c0000 0%,
+      #e30613 20%,
+      #ff3b28 36%,
+      #ffffff 48%,
+      #f9232f 60%,
+      #98040d 76%,
+      #e30613 90%,
+      #ff3b28 100%
+    ),
+    radial-gradient(circle at 60% 50%, rgba(255, 255, 255, 0.75), transparent 52%);
+}
+
+.hero-emboss-text {
+  text-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.55),
+    0 14px 38px rgba(10, 10, 10, 0.18);
+}
+
+.dark .hero-emboss-text {
+  text-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.16),
+    0 18px 46px rgba(227, 6, 19, 0.28);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hero-kinetic-gradient,
-  .hero-mask-rise {
+  .hero-mask-rise,
+  .hero-drop-reveal,
+  .jungle-title-zoom,
+  .hero-ember-text {
     animation: none;
   }
 }

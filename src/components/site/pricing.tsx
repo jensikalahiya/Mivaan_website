@@ -1,6 +1,10 @@
 import { ArrowRight, Check, Star } from "lucide-react";
-import { useState } from "react";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { Reveal, SiteLink } from "./chrome";
+
+const PricingCardsStage = lazy(
+  () => import("@/components/three/PricingCardsStage"),
+);
 
 type Billing = "monthly" | "quarterly" | "annual";
 
@@ -313,8 +317,26 @@ function PlanCard({ plan, index }: { plan: Plan; index: number }) {
 
 export function Pricing({ headingLevel = "h2" }: { headingLevel?: "h1" | "h2" }) {
   const Heading = headingLevel;
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const [inView, setInView] = useState(false);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { rootMargin: "350px 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   return (
-    <section id="pricing" className="relative overflow-hidden bg-white py-16 transition-colors duration-300 dark:bg-black md:py-28">
+    <section
+      id="pricing"
+      ref={sectionRef}
+      className="relative overflow-x-clip bg-white py-16 transition-colors duration-300 dark:bg-black md:py-28"
+    >
       <div
         aria-hidden
         className="pointer-events-none absolute -right-48 top-24 h-[34rem] w-[34rem] bg-[radial-gradient(circle,rgba(227,6,19,0.08),transparent_68%)] dark:bg-[radial-gradient(circle,rgba(227,6,19,0.14),transparent_68%)]"
@@ -335,10 +357,18 @@ export function Pricing({ headingLevel = "h2" }: { headingLevel?: "h1" | "h2" })
           </p>
         </Reveal>
 
-        <div className="mx-auto mt-12 grid max-w-5xl items-start gap-6 py-4 md:mt-16 lg:grid-cols-3 lg:gap-7 lg:py-8">
-          {PLANS.map((plan, index) => (
-            <PlanCard key={plan.name} plan={plan} index={index} />
-          ))}
+        <div className="mx-auto mt-12 grid max-w-7xl items-center gap-8 py-4 md:mt-16 xl:grid-cols-[270px_1fr] xl:gap-8 xl:py-8">
+          <div className="mx-auto w-full max-w-xs xl:sticky xl:top-28 xl:max-w-none">
+            <Suspense fallback={null}>
+              <PricingCardsStage active={inView} />
+            </Suspense>
+          </div>
+
+          <div className="grid items-start gap-6 lg:grid-cols-3 lg:gap-7">
+            {PLANS.map((plan, index) => (
+              <PlanCard key={plan.name} plan={plan} index={index} />
+            ))}
+          </div>
         </div>
 
         <Reveal delay={120} className="mx-auto mt-10 max-w-3xl text-center text-sm text-neutral-600 dark:text-[#B3B3B3]">
