@@ -55,26 +55,32 @@ export function PushDeskSection() {
               trigger: section,
               start: "top top",
               end: "bottom bottom",
-              scrub: true,
+              scrub: 1.1,
               onUpdate: (self) => {
                 scrollStateRef.current.progress = self.progress;
               },
             },
           });
 
-          // Giant background watermark title shifts as desk pushes across
+          // Seamless entry from Hero Manifesto depth + gradual dissolve into Stage 2
           tl.fromTo(
             titleOne,
-            { opacity: 0.95, y: 0 },
-            { opacity: 0, y: -40, ease: "power2.in", duration: 0.45 },
-            0.08,
+            { opacity: 0, y: 28 },
+            { opacity: 0.95, y: 0, ease: "power2.out", duration: 0.22 },
+            0,
+          );
+
+          tl.to(
+            titleOne,
+            { opacity: 0, y: -40, ease: "power2.inOut", duration: 0.32 },
+            0.28,
           );
 
           tl.fromTo(
             titleTwo,
-            { opacity: 0, y: 36 },
-            { opacity: 1, y: 0, ease: "power2.out", duration: 0.45 },
-            0.46,
+            { opacity: 0, y: 36, scale: 0.96 },
+            { opacity: 1, y: 0, scale: 1, ease: "power2.out", duration: 0.38 },
+            0.48,
           );
         }, section);
 
@@ -107,39 +113,40 @@ export function PushDeskSection() {
     <section
       id="push-desk"
       ref={sectionRef}
-      className="relative h-[220svh] border-t border-black/10 bg-[#FAFAFA] transition-colors duration-300 dark:border-white/10 dark:bg-[#0D0D0D]"
+      className="relative h-[220svh] bg-[#050507] text-white"
     >
       <div
         onPointerMove={handlePointerMove}
         onPointerLeave={handlePointerLeave}
         className="sticky top-0 flex h-[100svh] w-full items-center justify-center overflow-hidden"
       >
-        {/* Architectural Vertical Grid Guide Lines */}
+        {/* Architectural Vertical Grid Guide Lines matching inside-screen world */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-[0.4] dark:opacity-[0.25]"
+          className="pointer-events-none absolute inset-0 opacity-[0.22]"
           style={{
             backgroundImage:
-              "linear-gradient(90deg, rgba(128,128,128,0.16) 1px, transparent 1px)",
+              "linear-gradient(90deg, rgba(255,255,255,0.14) 1px, transparent 1px)",
             backgroundSize: "20% 100%",
           }}
         />
 
-        {/* Ambient Crimson Spotlight */}
+        {/* Ambient Crimson Spotlight seamlessly matching Hero inside screen */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_62%,rgba(227,6,19,0.12),transparent_62%)] dark:bg-[radial-gradient(ellipse_at_50%_62%,rgba(227,6,19,0.22),transparent_62%)]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_58%,rgba(227,6,19,0.24),transparent_64%)]"
         />
 
-        {/* Stage 1 Large Editorial Overlay ("MIVAAN DIGITAL") */}
+        {/* Stage 1 Large Editorial Overlay ("MIVAAN STUDIO") */}
         <div
           ref={titleOneRef}
+          style={{ opacity: 0 }}
           className="page-shell pointer-events-none relative z-[1] flex h-full w-full flex-col justify-start pt-24 md:pt-28"
         >
           <span className="text-xs font-bold uppercase tracking-[0.28em] text-[#E30613]">
             ◆ Execution In Motion
           </span>
-          <h2 className="font-display mt-3 text-[clamp(2.4rem,6.8vw,6.75rem)] uppercase leading-[0.94] tracking-[-0.03em] text-[#0A0A0A]/15 dark:text-white/15">
+          <h2 className="font-display mt-3 text-[clamp(2.4rem,6.8vw,6.75rem)] uppercase leading-[0.94] tracking-[-0.03em] text-white/15">
             MIVAAN STUDIO
           </h2>
         </div>
@@ -154,18 +161,18 @@ export function PushDeskSection() {
             <span className="text-xs font-bold uppercase tracking-[0.26em] text-[#E30613]">
               ◆ Ready For Takeoff
             </span>
-            <h2 className="font-display mt-3 text-[clamp(2rem,4.8vw,4.6rem)] leading-[0.98] text-[#0A0A0A] text-balance dark:text-white">
+            <h2 className="font-display mt-3 text-[clamp(2rem,4.8vw,4.6rem)] leading-[0.98] text-white text-balance">
               Let&apos;s Make Growth{" "}
               <span className="italic text-[#E30613]">Simple.</span>
             </h2>
           </div>
 
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <p className="max-w-md rounded-xl border border-black/10 bg-white/75 p-4 text-sm leading-relaxed text-neutral-700 backdrop-blur-md dark:border-white/15 dark:bg-black/70 dark:text-[#D8D8D8]">
+            <p className="max-w-md rounded-xl border border-white/15 bg-black/65 p-4 text-sm leading-relaxed text-[#D8D8D8] backdrop-blur-md">
               Strategy, creative, campaigns, and conversion web infrastructure — all
               rolled smoothly into your corner.
             </p>
-            <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-neutral-500 dark:text-[#B3B3B3]">
+            <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#B3B3B3]">
               Scroll to continue ↓
             </span>
           </div>

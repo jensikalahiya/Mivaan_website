@@ -131,7 +131,6 @@ function CashBundle({
           key={idx}
           position={[o.x, o.y, 0]}
           rotation={[0, o.rotY, o.rotZ]}
-          castShadow
         >
           <boxGeometry args={[0.155, 0.0028, 0.078]} />
           <meshStandardMaterial
@@ -384,7 +383,7 @@ export default function PricingCardsStage({ active = true }: { active?: boolean 
         className="relative h-[400px] w-full cursor-pointer lg:h-[580px]"
       >
         <Canvas
-          dpr={[1, 1.5]}
+          dpr={isLowTier ? 1 : [1, 1.25]}
           frameloop={
             hiddenTab || !active
               ? "never"
@@ -407,7 +406,7 @@ export default function PricingCardsStage({ active = true }: { active?: boolean 
             distance={10}
             color={BRAND_HEX.red600}
           />
-          <Environment resolution={128} frames={1}>
+          <Environment resolution={64} frames={1}>
             <group rotation={[-Math.PI / 3, 0, 1]}>
               <Lightformer
                 form="rect"

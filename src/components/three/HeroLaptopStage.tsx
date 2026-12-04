@@ -185,7 +185,7 @@ function AnimatedHeroHolderAndLaptop({
     );
 
     leftHandBoneRef.current =
-      characterScene.getObjectByName("Random_Agent_ModelRightHandMiddle1") ?? null;
+      characterScene.getObjectByName("Random_Agent_ModelLeftHandMiddle1") ?? null;
 
     const mixer = new THREE.AnimationMixer(characterScene);
     mixerRef.current = mixer;
@@ -232,12 +232,12 @@ function AnimatedHeroHolderAndLaptop({
     const diveT = THREE.MathUtils.smoothstep(p, 0.42, 0.84);
     const exitT = THREE.MathUtils.smoothstep(p, 0.1, 0.42);
 
-    // 1. Update bottom-right character holder position cleanly further right (zero overlap with hero copy)
+    // 1. Update bottom-right corner character holder position cleanly (zero text overlap)
     if (holderGroupRef.current) {
-      const holderX = lowDetail ? 1.15 : 2.35;
-      const baseHolderY = lowDetail ? -1.46 : -1.32;
+      const holderX = lowDetail ? 1.0 : 2.32;
+      const baseHolderY = lowDetail ? -1.48 : -1.36;
       const holderY = THREE.MathUtils.lerp(baseHolderY, baseHolderY - 1.75, exitT);
-      const holderRotY = -0.32 + pointerX * 0.08 * (1 - exitT);
+      const holderRotY = -0.44 + pointerX * 0.08 * (1 - exitT);
 
       holderGroupRef.current.position.set(holderX, holderY, 0.05);
       holderGroupRef.current.rotation.y = holderRotY;
@@ -245,17 +245,18 @@ function AnimatedHeroHolderAndLaptop({
       holderGroupRef.current.updateMatrixWorld(true);
     }
 
-    // 2. Seat laptop.glb on her other hand (RightHandMiddle1), then glide into dead-center showcase
+    // 2. Seat ergonomic-scale laptop.glb cleanly atop her raised cradling LeftHand palm (zero body clipping)
     if (laptopRef.current) {
       if (leftHandBoneRef.current) {
         leftHandBoneRef.current.getWorldPosition(tmpHandWorld);
-        tmpHandWorld.y += 0.015;
-        tmpHandWorld.z += 0.085;
+        tmpHandWorld.x += 0.04;
+        tmpHandWorld.y += 0.01;
+        tmpHandWorld.z += 0.14;
       } else {
-        tmpHandWorld.set(lowDetail ? 0.95 : 2.1, -0.45, 0.25);
+        tmpHandWorld.set(lowDetail ? 0.95 : 2.15, -0.05, 0.45);
       }
 
-      const handScale = lowDetail ? 1.65 : 2.0;
+      const handScale = lowDetail ? 1.15 : 1.38;
       const centerScale = lowDetail ? 5.6 : 6.9;
 
       const centerPos = new THREE.Vector3(0, -0.72, 0);
@@ -345,8 +346,8 @@ function AnimatedHeroHolderAndLaptop({
       {/* Holding Character standing cleanly at far bottom-right with laptop in hand */}
       <group
         ref={holderGroupRef}
-        position={[lowDetail ? 1.15 : 2.35, lowDetail ? -1.46 : -1.32, 0.05]}
-        rotation={[0, -0.32, 0]}
+        position={[lowDetail ? 1.0 : 2.32, lowDetail ? -1.48 : -1.36, 0.05]}
+        rotation={[0, -0.44, 0]}
       >
         <primitive object={characterScene} />
       </group>

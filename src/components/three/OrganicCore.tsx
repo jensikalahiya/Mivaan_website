@@ -32,13 +32,14 @@ export function OrganicCore({
   const morphTimeRef = useRef(0);
 
   const outerBlob = useMemo(
-    () => createOrganicBlobGeometry(lowDetail ? 2 : 4),
-    [lowDetail],
-  );
-  const innerBlob = useMemo(
     () => createOrganicBlobGeometry(lowDetail ? 2 : 3),
     [lowDetail],
   );
+  const innerBlob = useMemo(
+    () => createOrganicBlobGeometry(2),
+    [],
+  );
+  const frameCounterRef = useRef(0);
 
   const colorTarget = useMemo(() => new THREE.Color(), []);
 
@@ -53,32 +54,36 @@ export function OrganicCore({
     const group = groupRef.current;
     if (!group) return;
 
+    const dive = sceneState.isHomeRoute ? sceneState.portalDiveProgress : 1;
+    group.visible = !sceneState.isHomeRoute || dive > 0.52;
+    if (!group.visible) return;
+
     const dt = Math.min(delta, 0.05);
     const p = sceneState.scrollProgress;
 
     if (!reducedMotion) {
       morphTimeRef.current +=
         dt * (0.75 + sceneState.burstEnergy * 1.1) * MOTION_CONFIG.morphSpeed;
-      updateOrganicBlobVertices(
-        outerBlob.geometry,
-        outerBlob.basePositions,
-        morphTimeRef.current,
-        0.24 + Math.sin(p * Math.PI) * 0.08,
-        sceneState.burstEnergy,
-      );
-      updateOrganicBlobVertices(
-        innerBlob.geometry,
-        innerBlob.basePositions,
-        morphTimeRef.current * 1.25 + 1.4,
-        0.22,
-        sceneState.burstEnergy * 0.7,
-      );
+      frameCounterRef.current = (frameCounterRef.current + 1) & 1;
+      if (frameCounterRef.current === 0) {
+        updateOrganicBlobVertices(
+          outerBlob.geometry,
+          outerBlob.basePositions,
+          morphTimeRef.current,
+          0.24 + Math.sin(p * Math.PI) * 0.08,
+          sceneState.burstEnergy,
+        );
+        updateOrganicBlobVertices(
+          innerBlob.geometry,
+          innerBlob.basePositions,
+          morphTimeRef.current * 1.25 + 1.4,
+          0.22,
+          sceneState.burstEnergy * 0.7,
+        );
+      }
     }
 
-    const dive = sceneState.isHomeRoute ? sceneState.portalDiveProgress : 1;
     const portalReveal = THREE.MathUtils.smoothstep(dive, 0.55, 0.92);
-    group.visible = !sceneState.isHomeRoute || dive > 0.52;
-    if (!group.visible) return;
 
     // Smooth camera-companion choreography: subtly recedes in mid sections and swells in Expertise & Finale
     const expertiseFocus = Math.max(0, 1 - Math.abs(p - 0.38) * 4.2);
@@ -121,18 +126,18 @@ export function OrganicCore({
       if (idx === 0 || idx === 3) {
         colorTarget.set(palette.glassTint);
         outerMatRef.current.roughness = THREE.MathUtils.lerp(outerMatRef.current.roughness, 0.08, dt * 4);
-        outerMatRef.current.metalness = THREE.MathUtils.lerp(outerMatRef.current.metalness, 0.15, dt * 4);
-        outerMatRef.current.transmission = THREE.MathUtils.lerp(outerMatRef.current.transmission, 0.72, dt * 4);
+        outerMatRef.current.metalness = THREE.MathUtils.lerp(outerMatRef.current.metalness, 0.25, dt * 4);
+        outerMatRef.current.opacity = THREE.MathUtils.lerp(outerMatRef.current.opacity, 0.76, dt * 4);
       } else if (idx === 1 || idx === 4) {
         colorTarget.set(palette.primaryAccent);
         outerMatRef.current.roughness = THREE.MathUtils.lerp(outerMatRef.current.roughness, 0.22, dt * 4);
         outerMatRef.current.metalness = THREE.MathUtils.lerp(outerMatRef.current.metalness, 0.45, dt * 4);
-        outerMatRef.current.transmission = THREE.MathUtils.lerp(outerMatRef.current.transmission, 0.2, dt * 4);
+        outerMatRef.current.opacity = THREE.MathUtils.lerp(outerMatRef.current.opacity, 0.88, dt * 4);
       } else {
         colorTarget.set(palette.clayBase);
         outerMatRef.current.roughness = THREE.MathUtils.lerp(outerMatRef.current.roughness, 0.36, dt * 4);
         outerMatRef.current.metalness = THREE.MathUtils.lerp(outerMatRef.current.metalness, 0.78, dt * 4);
-        outerMatRef.current.transmission = THREE.MathUtils.lerp(outerMatRef.current.transmission, 0.05, dt * 4);
+        outerMatRef.current.opacity = THREE.MathUtils.lerp(outerMatRef.current.opacity, 0.96, dt * 4);
       }
       outerMatRef.current.color.lerp(colorTarget, dt * 4);
     }
@@ -154,13 +159,12 @@ export function OrganicCore({
           ref={outerMatRef}
           color={palette.glassTint}
           roughness={0.08}
-          metalness={0.15}
-          transmission={0.72}
-          thickness={1.25}
-          ior={1.48}
-          clearcoat={1}
-          clearcoatRoughness={0.04}
-          envMapIntensity={1.55}
+          metalness={0.25}
+          transparent
+          opacity={0.76}
+          clearcoat={0.95}
+          clearcoatRoughness={0.05}
+          envMapIntensity={1.5}
         />
       </mesh>
 

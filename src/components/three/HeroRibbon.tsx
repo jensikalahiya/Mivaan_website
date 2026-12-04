@@ -30,11 +30,11 @@ export function HeroRibbon({
   const elasticRef = useRef(0);
 
   const primaryGeometry = useMemo(
-    () => createLiquidRibbonGeometry(lowDetail ? 110 : 190, lowDetail ? 10 : 16),
+    () => createLiquidRibbonGeometry(lowDetail ? 80 : 128, lowDetail ? 8 : 12),
     [lowDetail],
   );
   const innerGeometry = useMemo(
-    () => createLiquidRibbonGeometry(lowDetail ? 90 : 150, lowDetail ? 8 : 12),
+    () => createLiquidRibbonGeometry(lowDetail ? 68 : 96, lowDetail ? 7 : 10),
     [lowDetail],
   );
   const roughnessMap = useMemo(() => createBrandRoughnessTexture(128), []);
@@ -109,16 +109,14 @@ export function HeroRibbon({
       onPointerOver={() => setCursorState("canvas", "Morph")}
       onPointerOut={() => setCursorState("default")}
     >
-      <mesh geometry={primaryGeometry} castShadow receiveShadow>
+      <mesh geometry={primaryGeometry}>
         <meshPhysicalMaterial
           color={palette.metalBase}
           metalness={0.86}
           roughness={0.18}
           roughnessMap={roughnessMap}
-          clearcoat={1}
-          clearcoatRoughness={0.07}
-          iridescence={0.35}
-          iridescenceIOR={1.35}
+          clearcoat={0.9}
+          clearcoatRoughness={0.08}
           envMapIntensity={1.45}
         />
       </mesh>
@@ -127,15 +125,14 @@ export function HeroRibbon({
         <meshPhysicalMaterial
           color={palette.primaryAccent}
           emissive={palette.deepAccent}
-          emissiveIntensity={0.35}
-          metalness={0.35}
-          roughness={0.12}
-          clearcoat={1}
-          clearcoatRoughness={0.05}
-          transmission={0.28}
-          thickness={0.8}
-          ior={1.45}
-          envMapIntensity={1.6}
+          emissiveIntensity={0.42}
+          metalness={0.4}
+          roughness={0.14}
+          clearcoat={0.9}
+          clearcoatRoughness={0.06}
+          transparent
+          opacity={0.84}
+          envMapIntensity={1.5}
         />
       </mesh>
     </group>

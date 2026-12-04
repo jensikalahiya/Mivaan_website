@@ -7,6 +7,8 @@ import {
 } from "@tanstack/react-router";
 import { useEffect } from "react";
 
+// Temporarily hidden:
+// import { BrandIntroOverlay } from "../components/site/BrandIntroOverlay";
 import { Footer, Nav } from "../components/site/chrome";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { ThemeProvider } from "../lib/theme";
@@ -83,6 +85,9 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
+        {/* Temporarily hidden initial MIVAAN 3D intro
+        <BrandIntroOverlay />
+        */}
         <div className="flex min-h-screen flex-col bg-white text-[#0A0A0A] antialiased transition-colors duration-300 dark:bg-black dark:text-white">
           <Nav />
           <main className="flex-1">

@@ -10,8 +10,12 @@ import {
   Sun,
   type LucideIcon,
 } from "lucide-react";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Suspense, lazy, useEffect, useRef, useState, type ReactNode } from "react";
 import { useTheme } from "@/lib/theme-context";
+
+const FooterLayingStage = lazy(
+  () => import("@/components/three/FooterLayingStage"),
+);
 
 export const LOGO_ASSETS = {
   mark: "/PNG/only-logo.png",
@@ -522,8 +526,8 @@ export function Footer() {
   return (
     <footer className="relative overflow-hidden border-t border-black/10 bg-white pb-24 pt-14 transition-colors duration-300 dark:border-white/10 dark:bg-black md:pb-28 md:pt-20">
       <div className="page-shell">
-        <div className="mb-10 flex flex-col gap-6 border-b border-black/10 pb-8 dark:border-white/10 sm:mb-12 sm:flex-row sm:items-end sm:justify-between sm:pb-10">
-          <div>
+        <div className="mb-10 flex flex-col gap-6 border-b border-black/10 pb-8 dark:border-white/10 sm:mb-12 lg:flex-row lg:items-end lg:justify-between lg:gap-8 lg:pb-10">
+          <div className="lg:max-w-md lg:shrink-0">
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#E30613]">
               MIVAAN Digital Solutions
             </p>
@@ -531,9 +535,16 @@ export function Footer() {
               Strategy, design and campaigns that give ambitious brands a clearer route to growth.
             </p>
           </div>
+          <Suspense
+            fallback={
+              <div className="order-3 -mb-8 h-[116px] w-full sm:h-[132px] lg:order-2 lg:-mb-10 lg:h-[144px] lg:min-w-[260px] lg:flex-1" />
+            }
+          >
+            <FooterLayingStage className="order-3 -mb-8 h-[116px] w-full sm:h-[132px] lg:order-2 lg:-mb-10 lg:h-[144px] lg:min-w-[260px] lg:flex-1" />
+          </Suspense>
           <SiteLink
             href="/contact"
-            className="group inline-flex w-fit items-center gap-2 rounded-full border border-black/20 px-5 py-3 text-sm font-medium text-[#0A0A0A] transition hover:border-[#E30613] hover:bg-[#E30613] hover:text-white dark:border-white/20 dark:text-white"
+            className="order-2 group inline-flex w-fit shrink-0 items-center gap-2 rounded-full border border-black/20 px-5 py-3 text-sm font-medium text-[#0A0A0A] transition hover:border-[#E30613] hover:bg-[#E30613] hover:text-white dark:border-white/20 dark:text-white lg:order-3"
           >
             Start a conversation
             <ArrowUpRight

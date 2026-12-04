@@ -319,13 +319,17 @@ export function Pricing({ headingLevel = "h2" }: { headingLevel?: "h1" | "h2" })
   const Heading = headingLevel;
   const sectionRef = useRef<HTMLElement | null>(null);
   const [inView, setInView] = useState(false);
+  const [stageMounted, setStageMounted] = useState(false);
 
   useEffect(() => {
     const el = sectionRef.current;
     if (!el) return;
     const io = new IntersectionObserver(
-      ([entry]) => setInView(entry.isIntersecting),
-      { rootMargin: "350px 0px" },
+      ([entry]) => {
+        setInView(entry.isIntersecting);
+        if (entry.isIntersecting) setStageMounted(true);
+      },
+      { rootMargin: "550px 0px" },
     );
     io.observe(el);
     return () => io.disconnect();
@@ -359,9 +363,11 @@ export function Pricing({ headingLevel = "h2" }: { headingLevel?: "h1" | "h2" })
 
         <div className="mx-auto mt-12 grid max-w-7xl items-center gap-8 py-4 md:mt-16 xl:grid-cols-[270px_1fr] xl:gap-8 xl:py-8">
           <div className="mx-auto w-full max-w-xs xl:sticky xl:top-28 xl:max-w-none">
-            <Suspense fallback={null}>
-              <PricingCardsStage active={inView} />
-            </Suspense>
+            {stageMounted && (
+              <Suspense fallback={null}>
+                <PricingCardsStage active={inView} />
+              </Suspense>
+            )}
           </div>
 
           <div className="grid items-start gap-6 lg:grid-cols-3 lg:gap-7">

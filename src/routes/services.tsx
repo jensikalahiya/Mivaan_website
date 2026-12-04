@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect } from "react";
-import { MethodologyShowcase } from "@/components/site/methodology";
+// Temporarily hidden:
+// import { MethodologyShowcase } from "@/components/site/methodology";
 import { Industries, Services } from "@/components/site/sections";
 
 export const Route = createFileRoute("/services")({
@@ -19,7 +20,7 @@ function ServicesPage() {
   return (
     <div className="pt-16">
       <Services headingLevel="h1" />
-      <MethodologyShowcase />
+      {/* <MethodologyShowcase /> */}
       <Industries />
     </div>
   );

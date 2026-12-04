@@ -3,9 +3,10 @@ import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { MOTION_CONFIG, type ScenePalette } from "@/styles/theme";
 import { sceneState } from "@/utils/sceneState";
-import { HeroRibbon } from "./HeroRibbon";
-import { OrganicCore } from "./OrganicCore";
-import { ParticleCloud } from "./ParticleCloud";
+// Temporarily hidden:
+// import { HeroRibbon } from "./HeroRibbon";
+// import { OrganicCore } from "./OrganicCore";
+// import { ParticleCloud } from "./ParticleCloud";
 
 /**
  * Coordinates the opening Z-axis Portal Dive (object -> full screen) and continuous
@@ -102,6 +103,7 @@ export function SceneDirector({
       </Environment>
 
       {/* Post-intro sculptural crimson forms (revealed once Hero character intro finishes) */}
+      {/* Temporarily hidden Manifesto 3D sculptural objects and sparkle particles
       <HeroRibbon
         palette={palette}
         reducedMotion={reducedMotion}
@@ -117,6 +119,7 @@ export function SceneDirector({
         reducedMotion={reducedMotion}
         lowDetail={lowDetail}
       />
+      */}
     </>
   );
 }

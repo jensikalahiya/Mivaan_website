@@ -76,12 +76,12 @@ export function HeroLaptopSection() {
               trigger: section,
               start: "top top",
               end: "bottom bottom",
-              scrub: true,
+              scrub: 1.1,
               onUpdate: (self) => {
                 scrollStateRef.current.progress = self.progress;
                 sceneState.portalDiveProgress = self.progress;
                 sceneState.scrollProgress = self.progress;
-                const shouldShow = self.progress >= 0.48;
+                const shouldShow = self.progress >= 0.44;
                 setManifestoVisible((prev) =>
                   prev === shouldShow ? prev : shouldShow,
                 );
@@ -89,28 +89,36 @@ export function HeroLaptopSection() {
             },
           });
 
-          // 1. Movie-title intro sweeps cleanly upward as laptop rises to center
+          // 1. Movie-title intro scales toward viewer & dissolves smoothly as laptop rises
           tl.fromTo(
             titleLayer,
             { opacity: 1, y: 0, scale: 1 },
-            { opacity: 0, y: -56, scale: 1.04, ease: "power2.in", duration: 0.34 },
-            0.03,
+            { opacity: 0, y: -44, scale: 1.1, ease: "power2.inOut", duration: 0.36 },
+            0.02,
           );
 
-          // 2. Dark Manifesto screen aura fills viewport cleanly at peak zoom
+          // 2. Dark #050507 screen expands radially outward from laptop bezel into full viewport
           tl.fromTo(
             backdrop,
-            { opacity: 0 },
-            { opacity: 1, ease: "power1.inOut", duration: 0.24 },
-            0.62,
+            {
+              opacity: 0,
+              clipPath: "inset(28% 34% 28% 34% round 28px)",
+            },
+            {
+              opacity: 1,
+              clipPath: "inset(0% 0% 0% 0% round 0px)",
+              ease: "power2.inOut",
+              duration: 0.38,
+            },
+            0.44,
           );
 
-          // 3. Verbatim Manifesto opens edge-to-edge inside the zoomed laptop display
+          // 3. Verbatim Manifesto emerges smoothly from inner depth right inside the expanded screen
           tl.fromTo(
             manifesto,
-            { opacity: 0, scale: 0.94, y: 24 },
-            { opacity: 1, scale: 1, y: 0, ease: "power2.out", duration: 0.28 },
-            0.7,
+            { opacity: 0, scale: 0.9, y: 20 },
+            { opacity: 1, scale: 1, y: 0, ease: "power2.out", duration: 0.3 },
+            0.6,
           );
         }, section);
 
@@ -211,18 +219,7 @@ export function HeroLaptopSection() {
           ref={titleLayerRef}
           className="page-shell pointer-events-none absolute inset-0 z-10 flex flex-col justify-between pb-10 pt-24 sm:pt-28"
         >
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <span className="hero-drop-reveal inline-flex items-center gap-2.5 text-[11px] font-bold uppercase tracking-[0.28em] text-[#E30613]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#E30613]" />
-              MIVAAN DIGITAL SOLUTIONS
-            </span>
-            <span
-              className="hero-drop-reveal hidden text-[10px] font-bold uppercase tracking-[0.26em] text-neutral-500 dark:text-[#B3B3B3] sm:inline"
-              style={{ animationDelay: "120ms" }}
-            >
-              STRATEGY · CREATIVE · CAMPAIGNS · WEB
-            </span>
-          </div>
+
 
           <div className="relative my-auto w-full lg:max-w-[74%]">
             {/* Ghost Embossed Stroke Layer behind title */}
@@ -282,14 +279,6 @@ export function HeroLaptopSection() {
                 </span>
               </h1>
             </div>
-          </div>
-
-          {/* Left-anchored Scroll Cue (keeps bottom-right open for resting laptop) */}
-          <div className="flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.22em] text-neutral-600 dark:text-white/60">
-            <span className="flex h-7 w-4 justify-center border border-black/25 p-1 dark:border-white/25">
-              <span className="h-1.5 w-1 bg-[#E30613] animate-scroll-dot" />
-            </span>
-            <span>Scroll to open MIVAAN</span>
           </div>
         </div>
 

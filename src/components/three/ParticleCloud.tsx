@@ -17,17 +17,16 @@ export function ParticleCloud({
   reducedMotion: boolean;
   lowDetail: boolean;
 }) {
-  const count = lowDetail ? 48 : 132;
+  const count = lowDetail ? 36 : 84;
   const meshRef = useRef<THREE.InstancedMesh | null>(null);
   const dummy = useMemo(() => new THREE.Object3D(), []);
 
   const geometry = useMemo(() => new THREE.OctahedronGeometry(0.036, 0), []);
   const material = useMemo(
     () =>
-      new THREE.MeshPhysicalMaterial({
+      new THREE.MeshStandardMaterial({
         roughness: 0.25,
-        metalness: 0.65,
-        clearcoat: 0.9,
+        metalness: 0.68,
       }),
     [],
   );

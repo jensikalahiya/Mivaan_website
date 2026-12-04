@@ -110,98 +110,101 @@ function StudioWorkstationDesk({
 }) {
   return (
     <group>
-      {/* Tabletop centered at Y = 0.95 (width = 1.50 -> left edge = -0.75) */}
-      <mesh position={[0, 0.95, 0]} castShadow receiveShadow>
-        <boxGeometry args={[1.5, 0.06, 0.86]} />
-        <meshPhysicalMaterial
-          color="#18181B"
-          roughness={0.34}
-          metalness={0.28}
-          clearcoat={0.45}
-        />
-      </mesh>
-
-      {/* Crimson LED Back & Side Accent Trim */}
-      <mesh position={[0, 0.95, 0.432]}>
-        <boxGeometry args={[1.48, 0.018, 0.01]} />
-        <meshStandardMaterial
-          color={BRAND_HEX.red600}
-          emissive={BRAND_HEX.red600}
-          emissiveIntensity={1.6}
-        />
-      </mesh>
-
-      {/* Brushed Steel Desk Frame Legs seated cleanly on y = 0 */}
+      {/* Brushed Steel Desk Frame Legs seated cleanly on y = 0 up to tabletop underside (y = 0.99) */}
       {[-0.66, 0.66].map((lx) => (
-        <group key={lx} position={[lx, 0.46, 0]}>
+        <group key={lx} position={[lx, 0.495, 0]}>
           <mesh castShadow>
-            <boxGeometry args={[0.06, 0.92, 0.7]} />
+            <boxGeometry args={[0.06, 0.99, 0.7]} />
             <meshStandardMaterial color="#111114" metalness={0.85} roughness={0.25} />
           </mesh>
-          <mesh position={[0, -0.445, 0]}>
+          <mesh position={[0, -0.48, 0]}>
             <boxGeometry args={[0.09, 0.03, 0.78]} />
             <meshStandardMaterial color="#27272A" metalness={0.9} roughness={0.2} />
           </mesh>
         </group>
       ))}
 
-      {/* Studio Monitor on Desk facing +Z toward viewer */}
-      <group position={[0.04, 0.98, -0.18]}>
-        <mesh position={[0, 0.14, -0.05]}>
-          <boxGeometry args={[0.07, 0.28, 0.04]} />
-          <meshStandardMaterial color="#111114" metalness={0.85} roughness={0.25} />
-        </mesh>
-        <mesh position={[0, 0.01, -0.01]}>
-          <boxGeometry args={[0.28, 0.02, 0.18]} />
-          <meshStandardMaterial color="#18181B" metalness={0.85} roughness={0.22} />
-        </mesh>
-        <mesh position={[0, 0.34, 0]} castShadow>
-          <boxGeometry args={[0.92, 0.5, 0.032]} />
-          <meshStandardMaterial color="#101012" metalness={0.75} roughness={0.25} />
-        </mesh>
-        <mesh position={[0, 0.34, 0.018]}>
-          <planeGeometry args={[0.88, 0.46]} />
-          <meshStandardMaterial
-            map={monitorTexture}
-            emissiveMap={monitorTexture}
-            emissive="#FFFFFF"
-            emissiveIntensity={1.3}
-            toneMapped={false}
-          />
-        </mesh>
-      </group>
-
-      {/* Mechanical Keyboard & Mouse */}
-      <mesh position={[-0.08, 0.99, 0.17]} castShadow>
-        <boxGeometry args={[0.42, 0.02, 0.15]} />
-        <meshStandardMaterial color="#202024" metalness={0.6} roughness={0.35} />
-      </mesh>
-      <mesh position={[0.24, 0.99, 0.17]} castShadow>
-        <boxGeometry args={[0.07, 0.022, 0.11]} />
-        <meshStandardMaterial color="#202024" metalness={0.5} roughness={0.3} />
-      </mesh>
-
-      {/* Workstation PC Tower */}
-      <group position={[0.56, 1.19, -0.08]}>
-        <mesh castShadow>
-          <boxGeometry args={[0.24, 0.42, 0.42]} />
+      {/* Tabletop & desktop gear raised +0.07m (center Y=1.02, top=1.05) to match push.fbx palm height */}
+      <group position={[0, 0.07, 0]}>
+        {/* Tabletop centered at Y = 1.02 (width = 1.50 -> left edge = -0.75) */}
+        <mesh position={[0, 0.95, 0]} castShadow receiveShadow>
+          <boxGeometry args={[1.5, 0.06, 0.86]} />
           <meshPhysicalMaterial
-            color="#111114"
-            metalness={0.8}
-            roughness={0.2}
-            clearcoat={0.6}
+            color="#18181B"
+            roughness={0.34}
+            metalness={0.28}
+            clearcoat={0.45}
           />
         </mesh>
-        <mesh position={[-0.122, 0, 0]} rotation={[0, -Math.PI / 2, 0]}>
-          <planeGeometry args={[0.32, 0.32]} />
+
+        {/* Crimson LED Back & Side Accent Trim */}
+        <mesh position={[0, 0.95, 0.432]}>
+          <boxGeometry args={[1.48, 0.018, 0.01]} />
           <meshStandardMaterial
             color={BRAND_HEX.red600}
             emissive={BRAND_HEX.red600}
-            emissiveIntensity={1.2}
-            transparent
-            opacity={0.75}
+            emissiveIntensity={1.6}
           />
         </mesh>
+
+        {/* Studio Monitor on Desk facing +Z toward viewer */}
+        <group position={[0.04, 0.98, -0.18]}>
+          <mesh position={[0, 0.14, -0.05]}>
+            <boxGeometry args={[0.07, 0.28, 0.04]} />
+            <meshStandardMaterial color="#111114" metalness={0.85} roughness={0.25} />
+          </mesh>
+          <mesh position={[0, 0.01, -0.01]}>
+            <boxGeometry args={[0.28, 0.02, 0.18]} />
+            <meshStandardMaterial color="#18181B" metalness={0.85} roughness={0.22} />
+          </mesh>
+          <mesh position={[0, 0.34, 0]} castShadow>
+            <boxGeometry args={[0.92, 0.5, 0.032]} />
+            <meshStandardMaterial color="#101012" metalness={0.75} roughness={0.25} />
+          </mesh>
+          <mesh position={[0, 0.34, 0.018]}>
+            <planeGeometry args={[0.88, 0.46]} />
+            <meshStandardMaterial
+              map={monitorTexture}
+              emissiveMap={monitorTexture}
+              emissive="#FFFFFF"
+              emissiveIntensity={1.3}
+              toneMapped={false}
+            />
+          </mesh>
+        </group>
+
+        {/* Mechanical Keyboard & Mouse */}
+        <mesh position={[-0.08, 0.99, 0.17]} castShadow>
+          <boxGeometry args={[0.42, 0.02, 0.15]} />
+          <meshStandardMaterial color="#202024" metalness={0.6} roughness={0.35} />
+        </mesh>
+        <mesh position={[0.24, 0.99, 0.17]} castShadow>
+          <boxGeometry args={[0.07, 0.022, 0.11]} />
+          <meshStandardMaterial color="#202024" metalness={0.5} roughness={0.3} />
+        </mesh>
+
+        {/* Workstation PC Tower */}
+        <group position={[0.56, 1.19, -0.08]}>
+          <mesh castShadow>
+            <boxGeometry args={[0.24, 0.42, 0.42]} />
+            <meshPhysicalMaterial
+              color="#111114"
+              metalness={0.8}
+              roughness={0.2}
+              clearcoat={0.6}
+            />
+          </mesh>
+          <mesh position={[-0.122, 0, 0]} rotation={[0, -Math.PI / 2, 0]}>
+            <planeGeometry args={[0.32, 0.32]} />
+            <meshStandardMaterial
+              color={BRAND_HEX.red600}
+              emissive={BRAND_HEX.red600}
+              emissiveIntensity={1.2}
+              transparent
+              opacity={0.75}
+            />
+          </mesh>
+        </group>
       </group>
     </group>
   );
@@ -233,9 +236,27 @@ function PushCharacterAndDesk({
   const clipDurationRef = useRef(2.6);
   const currentTimeRef = useRef(0);
   const smoothProgressRef = useRef(0);
-  const { camera } = useThree();
+  const { camera, size } = useThree();
 
-  const characterScene = useMemo(() => cloneSkinned(fbxRaw), [fbxRaw]);
+  const characterScene = useMemo(() => {
+    const cloned = cloneSkinned(fbxRaw);
+    // Normalize in standalone local space before React mounts under stageRef/rigRef
+    cloned.scale.setScalar(1);
+    cloned.position.set(0, 0, 0);
+    cloned.rotation.set(0, 0, 0);
+    cloned.updateMatrixWorld(true);
+
+    const rawBox = new THREE.Box3().setFromObject(cloned);
+    const rawSize = rawBox.getSize(new THREE.Vector3());
+    const height = Math.max(rawSize.y, 0.001);
+    cloned.scale.setScalar(1.72 / height);
+    cloned.updateMatrixWorld(true);
+
+    const scaledBox = new THREE.Box3().setFromObject(cloned);
+    cloned.position.set(0, -scaledBox.min.y, 0);
+    cloned.updateMatrixWorld(true);
+    return cloned;
+  }, [fbxRaw]);
 
   useEffect(() => {
     return () => {
@@ -244,35 +265,26 @@ function PushCharacterAndDesk({
   }, [monitorTexture]);
 
   useLayoutEffect(() => {
-    characterScene.scale.setScalar(1);
-    characterScene.position.set(0, 0, 0);
-    characterScene.rotation.set(0, 0, 0);
-    characterScene.updateMatrixWorld(true);
-
-    const rawBox = new THREE.Box3().setFromObject(characterScene);
-    const size = rawBox.getSize(new THREE.Vector3());
-    const height = Math.max(size.y, 0.001);
-    const normScale = 1.72 / height;
-
-    characterScene.scale.setScalar(normScale);
-    characterScene.updateMatrixWorld(true);
-
-    const scaledBox = new THREE.Box3().setFromObject(characterScene);
-    characterScene.position.set(0, -scaledBox.min.y, 0);
-
     const disposeOutfit = applyCharacterOutfitMaterials(
       characterScene,
       BRAND_HEX.red800,
     );
 
-    let leftHand: THREE.Object3D | null = null;
-    let rightHand: THREE.Object3D | null = null;
+    let leftPalm: THREE.Object3D | null = null;
+    let rightPalm: THREE.Object3D | null = null;
+    let leftWrist: THREE.Object3D | null = null;
+    let rightWrist: THREE.Object3D | null = null;
 
     characterScene.traverse((obj) => {
-      if (/lefthand$/i.test(obj.name)) leftHand = obj;
-      if (/righthand$/i.test(obj.name)) rightHand = obj;
+      if (/lefthandmiddle1$/i.test(obj.name)) leftPalm = obj;
+      if (/righthandmiddle1$/i.test(obj.name)) rightPalm = obj;
+      if (/lefthand$/i.test(obj.name)) leftWrist = obj;
+      if (/righthand$/i.test(obj.name)) rightWrist = obj;
     });
-    handBonesRef.current = { left: leftHand, right: rightHand };
+    handBonesRef.current = {
+      left: leftPalm ?? leftWrist,
+      right: rightPalm ?? rightWrist,
+    };
 
     const mixer = new THREE.AnimationMixer(characterScene);
     mixerRef.current = mixer;
@@ -316,17 +328,20 @@ function PushCharacterAndDesk({
       mixerRef.current.setTime(currentTimeRef.current);
     }
 
-    // 2. Slide character smoothly left -> center across stage (-1.95 -> -0.65)
+    const aspect = size.width / Math.max(1, size.height);
+    const wideFactor = Math.min(1, Math.max(0, (aspect - 0.65) / 0.85));
+
+    // 2. Slide character smoothly left -> center across stage
     if (rigRef.current) {
-      rigRef.current.position.x = THREE.MathUtils.lerp(
-        lowDetail ? -1.45 : -1.95,
-        -0.65,
-        p,
-      );
-      rigRef.current.updateMatrixWorld(true);
+      const startX = THREE.MathUtils.lerp(-1.25, -1.72, wideFactor);
+      const endX = THREE.MathUtils.lerp(-1.12, -0.92, wideFactor);
+      rigRef.current.position.x = THREE.MathUtils.lerp(startX, endX, p);
     }
 
-    // 3. Measure live palm world X and lock the desk's left edge (-0.75) directly against hands
+    // 3. Flush stage world matrices then lock desk edge cleanly against pushing palms
+    if (stageRef.current) {
+      stageRef.current.updateMatrixWorld(true);
+    }
     if (deskRef.current && stageRef.current) {
       const { left, right } = handBonesRef.current;
       let palmX = (rigRef.current?.position.x ?? -1.2) + 0.85;
@@ -337,15 +352,18 @@ function PushCharacterAndDesk({
         stageRef.current.worldToLocal(tmpVecR);
         palmX = Math.max(tmpVecL.x, tmpVecR.x);
       }
-      // Desk half-width is 0.75; small +0.02 offset keeps palms crisp on the tabletop edge
-      deskRef.current.position.x = palmX + 0.77;
+      // Desk half-width is 0.75; +0.76 seats the left edge flush against Middle1 palms
+      deskRef.current.position.x = palmX + 0.76;
+      deskRef.current.updateMatrixWorld(true);
     }
 
-    // 4. Keep camera steady at stage center so the desk visibly glides across viewport!
+    // 4. Keep camera distance responsive to viewport aspect so full character + desk fit on every display
     const { pointerX, pointerY } = scrollRef.current;
-    const camX = 0.1 + pointerX * 0.22;
-    const camY = 0.62 + pointerY * 0.14;
-    const camZ = lowDetail ? 5.2 : 4.35;
+    const tanHalfFov = Math.tan(THREE.MathUtils.degToRad(21));
+    const requiredHalfW = THREE.MathUtils.lerp(1.98, 2.2, wideFactor);
+    const camX = 0.06 + pointerX * 0.22;
+    const camY = 0.56 + pointerY * 0.14;
+    const camZ = Math.max(4.45, requiredHalfW / (tanHalfFov * Math.max(0.35, aspect)));
 
     camera.position.x = THREE.MathUtils.lerp(camera.position.x, camX, dt * 3.5);
     camera.position.y = THREE.MathUtils.lerp(camera.position.y, camY, dt * 3.5);

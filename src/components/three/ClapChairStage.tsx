@@ -68,49 +68,52 @@ function ClapAndChairRig({
   const actionRef = useRef<THREE.AnimationAction | null>(null);
   const clipDurationRef = useRef(4.63);
   const lastBeatRef = useRef<0 | 1 | 2>(0);
-  const { camera } = useThree();
+  const { camera, size } = useThree();
 
-  const characterScene = useMemo(() => cloneSkinned(fbxRaw), [fbxRaw]);
-  const chairScene = useMemo(() => chairGltf.scene.clone(true), [chairGltf.scene]);
+  const characterScene = useMemo(() => {
+    const cloned = cloneSkinned(fbxRaw);
+    cloned.scale.setScalar(1.72 / 174.44);
+    cloned.position.set(0, 0, 0);
+    cloned.rotation.set(0, 0, 0);
+    cloned.updateMatrixWorld(true);
+    const charBox = new THREE.Box3().setFromObject(cloned);
+    cloned.position.set(0, -charBox.min.y, 0);
+    cloned.updateMatrixWorld(true);
+    return cloned;
+  }, [fbxRaw]);
 
-  useLayoutEffect(() => {
-    // 1. Normalize character to ~1.72m tall facing +Z
-    characterScene.scale.setScalar(1);
-    characterScene.position.set(0, 0, 0);
-    characterScene.rotation.set(0, 0, 0);
-    characterScene.updateMatrixWorld(true);
+  const chairScene = useMemo(() => {
+    const cloned = chairGltf.scene.clone(true);
+    cloned.scale.setScalar(1);
+    cloned.position.set(0, 0, 0);
+    cloned.rotation.set(0, 0, 0);
+    cloned.updateMatrixWorld(true);
 
-    const normScale = 1.72 / 174.44;
-    characterScene.scale.setScalar(normScale);
-    characterScene.updateMatrixWorld(true);
-
-    const disposeOutfit = applyCharacterOutfitMaterials(
-      characterScene,
-      BRAND_HEX.red800,
-    );
-
-    // 2. Ground office_chair.glb cleanly beneath seated hips
-    chairScene.scale.setScalar(1);
-    chairScene.position.set(0, 0, 0);
-    chairScene.rotation.set(0, 0, 0);
-    chairScene.updateMatrixWorld(true);
-
-    const rawChairBox = new THREE.Box3().setFromObject(chairScene);
+    const rawChairBox = new THREE.Box3().setFromObject(cloned);
     const chairSize = rawChairBox.getSize(new THREE.Vector3());
     const chairHeight = Math.max(chairSize.y, 0.001);
     const chairScale = 1.24 / chairHeight;
-    chairScene.scale.setScalar(chairScale);
-    chairScene.updateMatrixWorld(true);
+    cloned.scale.setScalar(chairScale);
+    cloned.updateMatrixWorld(true);
 
-    const scaledChairBox = new THREE.Box3().setFromObject(chairScene);
+    const scaledChairBox = new THREE.Box3().setFromObject(cloned);
     const chairCenter = scaledChairBox.getCenter(new THREE.Vector3());
-    chairScene.position.set(-chairCenter.x, -scaledChairBox.min.y, -0.06);
-    chairScene.traverse((obj) => {
+    cloned.position.set(-chairCenter.x - 0.026, -scaledChairBox.min.y, 0.02);
+    cloned.traverse((obj) => {
       if ((obj as THREE.Mesh).isMesh) {
         obj.castShadow = true;
         obj.receiveShadow = true;
       }
     });
+    cloned.updateMatrixWorld(true);
+    return cloned;
+  }, [chairGltf.scene]);
+
+  useLayoutEffect(() => {
+    const disposeOutfit = applyCharacterOutfitMaterials(
+      characterScene,
+      BRAND_HEX.red800,
+    );
 
     // 3. Configure one-shot Sit -> Stand & Clap -> Sit-Back-Down AnimationAction
     const mixer = new THREE.AnimationMixer(characterScene);
@@ -172,9 +175,16 @@ function ClapAndChairRig({
     }
 
     const { pointerX, pointerY, burst } = interactionRef.current;
+    const aspect = size.width / Math.max(1, size.height);
+    const desktopSplit = Math.min(1, Math.max(0, (aspect - 0.9) / 0.5));
 
     if (stageRef.current) {
-      const baseYaw = lowDetail ? -0.22 : -0.34;
+      stageRef.current.position.set(
+        THREE.MathUtils.lerp(0, 0.45, desktopSplit),
+        THREE.MathUtils.lerp(-0.82, -0.9, desktopSplit),
+        0,
+      );
+      const baseYaw = THREE.MathUtils.lerp(-0.22, -0.34, desktopSplit);
       stageRef.current.rotation.y = THREE.MathUtils.lerp(
         stageRef.current.rotation.y,
         baseYaw + pointerX * 0.18,
@@ -197,14 +207,23 @@ function ClapAndChairRig({
     const standArc = Math.sin(
       Math.min(1, Math.max(0, (p - 0.12) / 0.72)) * Math.PI,
     );
-    const camX = (lowDetail ? 0.1 : -0.55) + pointerX * 0.22;
-    const camY = 0.28 + standArc * 0.24 + pointerY * 0.14;
-    const camZ = lowDetail ? 4.4 : 3.55;
+    const tanHalfFov = Math.tan(THREE.MathUtils.degToRad(21));
+    const requiredHalfW = THREE.MathUtils.lerp(1.32, 1.65, desktopSplit);
+    const camX = THREE.MathUtils.lerp(0, -0.55, desktopSplit) + pointerX * 0.22;
+    const camY = THREE.MathUtils.lerp(0.25, 0.28, desktopSplit) + standArc * 0.24 + pointerY * 0.14;
+    const camZ = Math.max(
+      THREE.MathUtils.lerp(5.2, 3.8, desktopSplit),
+      requiredHalfW / (tanHalfFov * Math.max(0.35, aspect)),
+    );
 
     camera.position.x = THREE.MathUtils.lerp(camera.position.x, camX, dt * 4);
     camera.position.y = THREE.MathUtils.lerp(camera.position.y, camY, dt * 4);
     camera.position.z = THREE.MathUtils.lerp(camera.position.z, camZ, dt * 4);
-    camera.lookAt(lowDetail ? 0 : -0.35, -0.05 + standArc * 0.18, 0.1);
+    camera.lookAt(
+      THREE.MathUtils.lerp(0, -0.35, desktopSplit),
+      -0.05 + standArc * 0.18,
+      0.1,
+    );
   });
 
   return (
