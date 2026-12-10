@@ -243,6 +243,20 @@
 .animate-spider-node { animation: spider-node 4.4s ease-in-out infinite; }
 .animate-service-spin { animation: service-spin 1.45s linear infinite; }
 
+@keyframes voice-wave {
+  0%, 100% { transform: scaleY(0.35); opacity: 0.6; }
+  50% { transform: scaleY(1); opacity: 1; }
+}
+.animate-voice-wave {
+  transform-origin: center;
+  animation: voice-wave 1.15s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-voice-wave {
+    animation: none;
+  }
+}
+
 .spider-line {
   fill: none;
   stroke: rgba(10, 10, 10, 0.16);

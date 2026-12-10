@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect } from "react";
-import { Contact } from "@/components/site/chrome";
+import { ContactExperience } from "@/components/site/ContactExperience";
 
 export const Route = createFileRoute("/contact")({
   component: ContactPage,
@@ -15,9 +15,5 @@ function ContactPage() {
     };
   }, []);
 
-  return (
-    <div className="pt-16">
-      <Contact headingLevel="h1" />
-    </div>
-  );
+  return <ContactExperience />;
 }

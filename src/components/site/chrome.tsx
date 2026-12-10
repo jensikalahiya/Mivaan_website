@@ -16,6 +16,9 @@ import { useTheme } from "@/lib/theme-context";
 const FooterLayingStage = lazy(
   () => import("@/components/three/FooterLayingStage"),
 );
+const ContactPhoneStage = lazy(
+  () => import("@/components/three/ContactPhoneStage"),
+);
 
 export const LOGO_ASSETS = {
   mark: "/PNG/only-logo.png",
@@ -341,15 +344,37 @@ export function Nav() {
 /* -------------------------------- Contact -------------------------------- */
 export function Contact({ headingLevel = "h2" }: { headingLevel?: "h1" | "h2" }) {
   const [sent, setSent] = useState(false);
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const [inView, setInView] = useState(false);
+  const [stageMounted, setStageMounted] = useState(false);
   const Heading = headingLevel;
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        setInView(entry.isIntersecting);
+        if (entry.isIntersecting) setStageMounted(true);
+      },
+      { rootMargin: "450px 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   return (
-    <section id="contact" className="relative overflow-hidden bg-white py-16 transition-colors duration-300 dark:bg-[#0A0A0A] md:py-28">
+    <section
+      id="contact"
+      ref={sectionRef}
+      className="relative overflow-hidden bg-white py-16 transition-colors duration-300 dark:bg-[#0A0A0A] md:py-28"
+    >
       <div
         aria-hidden
         className="pointer-events-none absolute -top-40 left-1/2 h-[420px] w-[120vw] max-w-[800px] -translate-x-1/2 bg-[radial-gradient(ellipse_at_center,rgba(227,6,19,0.08),transparent_70%)] dark:bg-[radial-gradient(ellipse_at_center,rgba(227,6,19,0.16),transparent_70%)]"
       />
       <div className="page-shell relative">
-        <div className="grid gap-10 lg:grid-cols-2 lg:gap-20">
+        <div className="grid items-center gap-10 lg:grid-cols-[1fr_290px_1fr] xl:grid-cols-[1.05fr_340px_1.05fr] xl:gap-12">
           <div>
             <Reveal>
               <span className="text-xs font-bold uppercase tracking-[0.26em] text-[#E30613] dark:text-[#F9232F]">
@@ -371,7 +396,7 @@ export function Contact({ headingLevel = "h2" }: { headingLevel?: "h1" | "h2" })
                 ["Email", "mivaanmarketing@gmail.com", "mailto:mivaanmarketing@gmail.com"],
                 ["Mobile", "9712962862 / 9067853260", "tel:+919712962862"],
                 [
-                  "Studio",
+                  "Addresss",
                   "304, Oberon Business Hub, Near Monarch Circle, Pal Gam, Adajan, Surat, Gujarat 394510",
                   "https://www.google.com/maps/search/?api=1&query=304%2C%20Oberon%20Business%20Hub%2C%20Near%20Monarch%20Circle%2C%20Pal%20Gam%2C%20Adajan%2C%20Surat%2C%20Gujarat%20394510",
                 ],
@@ -399,6 +424,14 @@ export function Contact({ headingLevel = "h2" }: { headingLevel?: "h1" | "h2" })
                 </div>
               ))}
             </Reveal>
+          </div>
+
+          <div className="mx-auto w-full max-w-xs lg:max-w-none">
+            {stageMounted && (
+              <Suspense fallback={null}>
+                <ContactPhoneStage active={inView} />
+              </Suspense>
+            )}
           </div>
 
           <Reveal delay={200}>
@@ -526,33 +559,7 @@ export function Footer() {
   return (
     <footer className="relative overflow-hidden border-t border-black/10 bg-white pb-24 pt-14 transition-colors duration-300 dark:border-white/10 dark:bg-black md:pb-28 md:pt-20">
       <div className="page-shell">
-        <div className="mb-10 flex flex-col gap-6 border-b border-black/10 pb-8 dark:border-white/10 sm:mb-12 lg:flex-row lg:items-end lg:justify-between lg:gap-8 lg:pb-10">
-          <div className="lg:max-w-md lg:shrink-0">
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#E30613]">
-              MIVAAN Digital Solutions
-            </p>
-            <p className="mt-3 max-w-lg text-sm leading-relaxed text-neutral-600 dark:text-[#B3B3B3]">
-              Strategy, design and campaigns that give ambitious brands a clearer route to growth.
-            </p>
-          </div>
-          <Suspense
-            fallback={
-              <div className="order-3 -mb-8 h-[116px] w-full sm:h-[132px] lg:order-2 lg:-mb-10 lg:h-[144px] lg:min-w-[260px] lg:flex-1" />
-            }
-          >
-            <FooterLayingStage className="order-3 -mb-8 h-[116px] w-full sm:h-[132px] lg:order-2 lg:-mb-10 lg:h-[144px] lg:min-w-[260px] lg:flex-1" />
-          </Suspense>
-          <SiteLink
-            href="/contact"
-            className="order-2 group inline-flex w-fit shrink-0 items-center gap-2 rounded-full border border-black/20 px-5 py-3 text-sm font-medium text-[#0A0A0A] transition hover:border-[#E30613] hover:bg-[#E30613] hover:text-white dark:border-white/20 dark:text-white lg:order-3"
-          >
-            Start a conversation
-            <ArrowUpRight
-              className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-              aria-hidden
-            />
-          </SiteLink>
-        </div>
+
         <div className="grid gap-12 border-b border-black/10 pb-12 dark:border-white/10 sm:grid-cols-2 lg:grid-cols-[1.45fr_0.8fr_1.45fr_0.7fr] lg:gap-12">
           <div>
             <Logo imageClassName="h-10 sm:h-11" />

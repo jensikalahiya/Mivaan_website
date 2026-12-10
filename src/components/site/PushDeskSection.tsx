@@ -143,9 +143,7 @@ export function PushDeskSection() {
           style={{ opacity: 0 }}
           className="page-shell pointer-events-none relative z-[1] flex h-full w-full flex-col justify-start pt-24 md:pt-28"
         >
-          <span className="text-xs font-bold uppercase tracking-[0.28em] text-[#E30613]">
-            ◆ Execution In Motion
-          </span>
+          
           <h2 className="font-display mt-3 text-[clamp(2.4rem,6.8vw,6.75rem)] uppercase leading-[0.94] tracking-[-0.03em] text-white/15">
             MIVAAN STUDIO
           </h2>
