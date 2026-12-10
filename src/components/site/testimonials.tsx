@@ -311,31 +311,6 @@ export function TestimonialsSection({ headingLevel = "h2" }: { headingLevel?: "h
             })}
           </div>
         </div>
-
-        {/* Steady bottom status rail */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 border-t border-black/10 bg-white/80 backdrop-blur-sm dark:border-white/10 dark:bg-black/75">
-          <div className="page-shell flex items-center justify-between gap-6 py-4 text-[11px] uppercase tracking-[0.2em] text-neutral-600 dark:text-white/65">
-            <span>
-              Review 0{activeIndex + 1} / 0{TESTIMONIALS.length} · Hover any card to see client portrait
-            </span>
-            <div className="flex items-center gap-4">
-              <div className="relative h-1 w-40 overflow-hidden rounded-full bg-black/10 dark:bg-white/15">
-                <div
-                  ref={progressBarRef}
-                  className="h-full w-full origin-left bg-[#E30613]"
-                  style={{ transform: "scaleX(0)" }}
-                />
-              </div>
-              <SiteLink
-                href="/contact"
-                className="pointer-events-auto inline-flex items-center gap-1 font-semibold text-[#0A0A0A] transition-colors hover:text-[#E30613] dark:text-white"
-              >
-                Work with us
-                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
-              </SiteLink>
-            </div>
-          </div>
-        </div>
       </div>
 
       {/* Mobile & Tablet layout */}

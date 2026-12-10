@@ -4,7 +4,7 @@ import { SiteLink } from "@/components/site/chrome";
 import { useFrameSequence } from "@/hooks/useFrameSequence";
 import { useTheme } from "@/lib/theme-context";
 
-const TOTAL_FRAMES = 598;
+const TOTAL_FRAMES = 536;
 const getFrameUrl = (index: number) =>
   `/frames/${String(index + 1).padStart(4, "0")}.webp`;
 
@@ -112,7 +112,7 @@ export function HeroScrollFilm() {
     if (reducedMotion || !inView) {
       video.pause();
     } else {
-      void video.play().catch(() => {});
+      void video.play().catch(() => { });
     }
   }, [inView, reducedMotion, theme]);
 
@@ -183,7 +183,7 @@ export function HeroScrollFilm() {
               scrub: 0.45,
               onUpdate: (self) => {
                 const p = self.progress;
-                // Map film frames 0001..0598 smoothly across [0.09 .. 0.94]
+                // Map film frames smoothly across [0.09 .. 0.94]
                 targetFilmProgressRef.current = clamp01((p - 0.09) / 0.85);
 
                 const stillInteractive = p < 0.08;
@@ -255,12 +255,12 @@ export function HeroScrollFilm() {
             );
           });
 
-          // 5. Clean exit veil into the next section (0.93 -> 1.00)
+          // 5. Clean exit veil into the next section (0.95 -> 1.00)
           tl.fromTo(
             exitVeilRef.current,
             { opacity: 0 },
-            { opacity: 1, ease: "power1.inOut", duration: 0.07 },
-            0.93,
+            { opacity: 1, ease: "power1.inOut", duration: 0.05 },
+            0.95,
           );
         }, container);
 
@@ -306,9 +306,8 @@ export function HeroScrollFilm() {
       id="home"
       ref={sectionRef}
       aria-label="MIVAAN Digital Solutions Hero & Story Film"
-      className={`relative bg-white transition-colors duration-300 dark:bg-[#050507] ${
-        reducedMotion ? "h-auto" : "h-[600svh] lg:h-[740svh]"
-      }`}
+      className={`relative bg-white transition-colors duration-300 dark:bg-[#050507] ${reducedMotion ? "h-auto" : "h-[600svh] lg:h-[740svh]"
+        }`}
     >
       <div
         ref={stageRef}
@@ -320,7 +319,7 @@ export function HeroScrollFilm() {
             : "sticky top-0 h-[100svh] w-full overflow-hidden"
         }
       >
-        {/* LAYER A: Scroll-Scrubbed 598-Frame Film Canvas */}
+        {/* LAYER A: Scroll-Scrubbed Film Canvas */}
         <canvas
           ref={canvasRef}
           aria-hidden="true"
@@ -368,18 +367,12 @@ export function HeroScrollFilm() {
         <div
           ref={heroCopyRef}
           style={{ willChange: "transform, opacity" }}
-          className={`page-shell absolute inset-0 z-10 flex transform-gpu flex-col justify-center pb-24 pt-20 sm:pb-28 sm:pt-24 ${
-            heroInteractive ? "pointer-events-auto" : "pointer-events-none"
-          }`}
+          className={`page-shell absolute inset-0 z-10 flex transform-gpu flex-col justify-center pb-24 pt-20 sm:pb-28 sm:pt-24 ${heroInteractive ? "pointer-events-auto" : "pointer-events-none"
+            }`}
         >
           <div className="grid items-end gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:gap-12">
             <div className="relative w-full">
-              <div className="mb-4 inline-flex items-center gap-2.5 rounded-full border border-black/15 bg-white/75 px-3.5 py-1.5 backdrop-blur-md dark:border-white/15 dark:bg-black/55">
-                <span className="h-2 w-2 rounded-full bg-[#E30613]" />
-                <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#0A0A0A] dark:text-white/90 sm:text-[11px]">
-                  MIVAAN Digital Solutions
-                </span>
-              </div>
+
 
               <div className="relative">
                 <div
@@ -434,28 +427,6 @@ export function HeroScrollFilm() {
               </div>
             </div>
 
-            <div className="max-w-md rounded-2xl border border-black/10 bg-white/75 p-5 backdrop-blur-md dark:border-white/15 dark:bg-black/55 sm:p-6 lg:mb-3 lg:ml-auto">
-              <p className="text-sm leading-relaxed text-[#18181B] dark:text-[#E4E4E7] sm:text-base">
-                We build high-converting websites, run performance Meta &amp; Google
-                campaigns, and engineer brand systems that turn attention into real
-                pipeline.
-              </p>
-              <div className="mt-5 flex flex-wrap items-center gap-3">
-                <SiteLink
-                  href="/contact"
-                  className="inline-flex items-center gap-2 rounded-full bg-[#E30613] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.12em] text-white transition hover:bg-[#0A0A0A] dark:hover:bg-white dark:hover:text-black"
-                >
-                  Start a Project
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden />
-                </SiteLink>
-                <a
-                  href="#portfolio"
-                  className="inline-flex items-center rounded-full border border-black/20 bg-white/60 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.12em] text-[#0A0A0A] transition hover:border-[#E30613] hover:text-[#E30613] dark:border-white/25 dark:bg-white/5 dark:text-white dark:hover:border-[#E30613]"
-                >
-                  See the Work
-                </a>
-              </div>
-            </div>
           </div>
         </div>
 
@@ -482,11 +453,10 @@ export function HeroScrollFilm() {
                 beatRefs.current[idx] = el;
               }}
               style={{ opacity: 0, visibility: "hidden", willChange: "transform, opacity" }}
-              className={`pointer-events-none absolute z-20 max-w-[520px] transform-gpu text-white [text-shadow:0_2px_24px_rgba(0,0,0,0.65)] ${
-                beat.align === "right"
+              className={`pointer-events-none absolute z-20 max-w-[520px] transform-gpu text-white [text-shadow:0_2px_24px_rgba(0,0,0,0.65)] ${beat.align === "right"
                   ? "inset-x-5 top-20 text-left lg:inset-x-auto lg:bottom-24 lg:right-[clamp(48px,6vw,96px)] lg:top-auto lg:text-right"
                   : "inset-x-5 top-20 text-left lg:bottom-24 lg:left-[clamp(24px,5vw,72px)] lg:right-auto lg:top-auto"
-              }`}
+                }`}
             >
               <span className="block text-[11px] font-bold uppercase tracking-[0.22em] text-[#F9232F]">
                 {beat.code}
@@ -495,9 +465,8 @@ export function HeroScrollFilm() {
                 {beat.title}
               </h2>
               <p
-                className={`mt-3 max-w-[420px] text-sm leading-relaxed text-white/90 sm:text-base ${
-                  beat.align === "right" ? "lg:ml-auto" : ""
-                }`}
+                className={`mt-3 max-w-[420px] text-sm leading-relaxed text-white/90 sm:text-base ${beat.align === "right" ? "lg:ml-auto" : ""
+                  }`}
               >
                 {beat.body}
               </p>
@@ -508,18 +477,16 @@ export function HeroScrollFilm() {
         {!reducedMotion && (
           <div
             aria-hidden="true"
-            className={`pointer-events-none absolute right-[clamp(16px,2.4vw,34px)] top-1/2 z-20 hidden -translate-y-1/2 flex-col gap-2.5 transition-opacity duration-300 lg:flex ${
-              activeBeat >= 0 ? "opacity-100" : "opacity-0"
-            }`}
+            className={`pointer-events-none absolute right-[clamp(16px,2.4vw,34px)] top-1/2 z-20 hidden -translate-y-1/2 flex-col gap-2.5 transition-opacity duration-300 lg:flex ${activeBeat >= 0 ? "opacity-100" : "opacity-0"
+              }`}
           >
             {STORY_BEATS.map((beat, idx) => (
               <span
                 key={beat.code}
-                className={`w-[3px] rounded-full transition-all duration-300 ${
-                  activeBeat === idx
+                className={`w-[3px] rounded-full transition-all duration-300 ${activeBeat === idx
                     ? "h-11 bg-[#E30613]"
                     : "h-6 bg-white/35"
-                }`}
+                  }`}
               />
             ))}
           </div>

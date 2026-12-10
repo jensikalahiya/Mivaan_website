@@ -34,60 +34,6 @@ class FooterStageErrorBoundary extends Component<
   }
 }
 
-/**
- * Computes posed skinned vertex bounds in `obj`'s own local space and grounds `minY` at 0
- * while centering X and Z cleanly around the origin.
- */
-function centerAndGroundSkinnedPose(obj: THREE.Object3D) {
-  obj.updateMatrixWorld(true);
-  let minX = Infinity;
-  let maxX = -Infinity;
-  let minY = Infinity;
-  let maxY = -Infinity;
-  let minZ = Infinity;
-  let maxZ = -Infinity;
-  const tmp = new THREE.Vector3();
-
-  obj.traverse((child) => {
-    if ((child as THREE.SkinnedMesh).isSkinnedMesh) {
-      const skinned = child as THREE.SkinnedMesh;
-      const pos = skinned.geometry.attributes.position;
-      for (let i = 0; i < pos.count; i += 4) {
-        tmp.fromBufferAttribute(pos, i);
-        skinned.applyBoneTransform(i, tmp);
-        tmp.applyMatrix4(skinned.matrixWorld);
-        if (tmp.x < minX) minX = tmp.x;
-        if (tmp.x > maxX) maxX = tmp.x;
-        if (tmp.y < minY) minY = tmp.y;
-        if (tmp.y > maxY) maxY = tmp.y;
-        if (tmp.z < minZ) minZ = tmp.z;
-        if (tmp.z > maxZ) maxZ = tmp.z;
-      }
-    } else if ((child as THREE.Mesh).isMesh) {
-      const mesh = child as THREE.Mesh;
-      const pos = mesh.geometry.attributes.position;
-      for (let i = 0; i < pos.count; i += 4) {
-        tmp.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld);
-        if (tmp.x < minX) minX = tmp.x;
-        if (tmp.x > maxX) maxX = tmp.x;
-        if (tmp.y < minY) minY = tmp.y;
-        if (tmp.y > maxY) maxY = tmp.y;
-        if (tmp.z < minZ) minZ = tmp.z;
-        if (tmp.z > maxZ) maxZ = tmp.z;
-      }
-    }
-  });
-
-  if (Number.isFinite(minX) && Number.isFinite(minY) && Number.isFinite(minZ)) {
-    obj.position.set(
-      -(minX + maxX) * 0.5,
-      -minY,
-      -(minZ + maxZ) * 0.5,
-    );
-    obj.updateMatrixWorld(true);
-  }
-}
-
 function LayingCharacterModel({
   pointerRef,
   reducedMotion,
@@ -100,13 +46,8 @@ function LayingCharacterModel({
   const groupRef = useRef<THREE.Group | null>(null);
   const snappedRef = useRef(false);
 
-  const characterScene = useMemo(() => {
+  const characterWrapper = useMemo(() => {
     const cloned = cloneSkinned(fbxRaw);
-    cloned.scale.setScalar(1.72 / 174.44);
-    cloned.position.set(0, 0, 0);
-    cloned.rotation.set(0, 0, 0);
-    cloned.updateMatrixWorld(true);
-
     const clip =
       fbxRaw.animations?.find((a) => a.duration > 0) ?? fbxRaw.animations?.[0];
     if (clip) {
@@ -117,21 +58,39 @@ function LayingCharacterModel({
       mixer.update(0);
     }
 
-    centerAndGroundSkinnedPose(cloned);
-    return cloned;
+    // Wrap cloned FBX inside a parent Group so cloned stays at identity while wrapper scales & centers cleanly
+    const wrapper = new THREE.Group();
+    wrapper.add(cloned);
+    wrapper.scale.setScalar(0.01);
+    wrapper.updateMatrixWorld(true);
+
+    const box = new THREE.Box3().setFromObject(wrapper);
+    if (!box.isEmpty()) {
+      const center = box.getCenter(new THREE.Vector3());
+      wrapper.position.set(-center.x, -box.min.y, -center.z);
+      wrapper.updateMatrixWorld(true);
+    }
+
+    return wrapper;
   }, [fbxRaw]);
 
   useLayoutEffect(() => {
     const createdMaterials: THREE.Material[] = [];
 
-    characterScene.traverse((obj) => {
+    characterWrapper.traverse((obj) => {
       if (!(obj as THREE.Mesh).isMesh) return;
       const mesh = obj as THREE.Mesh;
+      // Posed skeleton displaces vertices relative to bind-pose boundingSphere
+      mesh.frustumCulled = false;
+
       const srcMat = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
       const map = (srcMat as THREE.MeshPhongMaterial | undefined)?.map ?? null;
       if (map) {
         map.colorSpace = THREE.SRGBColorSpace;
-        map.needsUpdate = true;
+        const img = map.image as HTMLImageElement | undefined;
+        if (img && img.complete && img.naturalWidth > 0) {
+          map.needsUpdate = true;
+        }
       }
       const stdMat = new THREE.MeshStandardMaterial({
         map,
@@ -147,22 +106,22 @@ function LayingCharacterModel({
     return () => {
       createdMaterials.forEach((m) => m.dispose());
     };
-  }, [characterScene]);
+  }, [characterWrapper]);
 
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05);
     const aspect = size.width / Math.max(1, size.height);
     const tanHalfFov = Math.tan(THREE.MathUtils.degToRad(15));
-    const camZ = Math.max(1.42, 1.02 / (tanHalfFov * Math.max(0.5, aspect)));
+    const camZ = Math.max(1.52, 1.04 / (tanHalfFov * Math.max(0.5, aspect)));
     const halfH = camZ * tanHalfFov;
-    const lookY = halfH - 0.01;
+    const lookY = halfH + 0.02;
 
     const px = pointerRef.current.x;
     const py = pointerRef.current.y;
     const breathe = reducedMotion ? 0 : Math.sin(state.clock.elapsedTime * 1.4) * 0.008;
 
     const targetX = px * 0.14;
-    const targetY = lookY + 0.06 + py * 0.04;
+    const targetY = lookY + 0.08 + py * 0.04;
     if (!snappedRef.current) {
       snappedRef.current = true;
       camera.position.set(targetX, targetY, camZ);
@@ -185,7 +144,7 @@ function LayingCharacterModel({
 
   return (
     <group ref={groupRef}>
-      <primitive object={characterScene} />
+      <primitive object={characterWrapper} />
     </group>
   );
 }
@@ -252,7 +211,7 @@ export default function FooterLayingStage({
                   ? "demand"
                   : "always"
             }
-            camera={{ position: [0, 0.42, 1.5], fov: 30, near: 0.05, far: 20 }}
+            camera={{ position: [0, 0.45, 1.6], fov: 30, near: 0.05, far: 25 }}
             gl={{
               antialias: !isLowTier,
               alpha: true,
