@@ -168,7 +168,13 @@ function createFloorGlowTexture(): THREE.CanvasTexture {
  * Detailed 3D smartphone prop seated directly inside the character's right hand grip.
  * Screen faces +Z (toward ear); camera island and MIVAAN emblem face -Z (outward).
  */
-function HandheldMobile({ screenTexture }: { screenTexture: THREE.CanvasTexture }) {
+function HandheldMobile({
+  screenTexture,
+  lightsOn = true,
+}: {
+  screenTexture: THREE.CanvasTexture;
+  lightsOn?: boolean;
+}) {
   const { bodyGeo, islandGeo, screenGeo } = useMemo(() => {
     const body = createRoundedBoxGeometry(0.068, 0.144, 0.0085, 0.011, 0.0012);
     const island = createRoundedBoxGeometry(0.028, 0.032, 0.0028, 0.006, 0.0006);
@@ -197,7 +203,7 @@ function HandheldMobile({ screenTexture }: { screenTexture: THREE.CanvasTexture 
           map={screenTexture}
           emissiveMap={screenTexture}
           emissive="#FFFFFF"
-          emissiveIntensity={0.45}
+          emissiveIntensity={lightsOn ? 0.45 : 0.95}
           roughness={0.18}
           metalness={0.05}
         />
@@ -409,11 +415,13 @@ function ContactPhoneCharacter({
   lowDetail,
   pointerRef,
   pulseSeq,
+  lightsOn,
 }: {
   reducedMotion: boolean;
   lowDetail: boolean;
   pointerRef: React.MutableRefObject<{ x: number; y: number }>;
   pulseSeq: number;
+  lightsOn: boolean;
 }) {
   const fbxRaw = useLoader(FBXLoader, "/assets/models/contact.fbx");
   const rootGroupRef = useRef<THREE.Group | null>(null);
@@ -530,7 +538,7 @@ function ContactPhoneCharacter({
 
         <group ref={phoneAnchorRef}>
           <group position={[0.012, 0.102, 0.04]} rotation={[-0.06, 0.16, 0]}>
-            <HandheldMobile screenTexture={screenTexture} />
+            <HandheldMobile screenTexture={screenTexture} lightsOn={lightsOn} />
             <SignalPulseRings reducedMotion={reducedMotion} boostRef={boostRef} />
           </group>
         </group>
@@ -546,10 +554,14 @@ function ContactPhoneCharacter({
 export default function ContactPhoneStage({
   active = true,
   pulseSignal = 0,
+  lightsOn = true,
+  onCharacterClick,
   className = "relative h-[420px] w-full sm:h-[500px] lg:h-[620px]",
 }: {
   active?: boolean;
   pulseSignal?: number;
+  lightsOn?: boolean;
+  onCharacterClick?: () => void;
   className?: string;
 }) {
   const { isLowTier, prefersReducedMotion } = useDeviceProfile();
@@ -566,7 +578,10 @@ export default function ContactPhoneStage({
   return (
     <ContactStageErrorBoundary>
       <div
-        onClick={() => setClickPulse((n) => n + 1)}
+        onClick={() => {
+          setClickPulse((n) => n + 1);
+          onCharacterClick?.();
+        }}
         onPointerMove={(e) => {
           if (e.pointerType === "touch") return;
           const rect = e.currentTarget.getBoundingClientRect();
@@ -577,7 +592,7 @@ export default function ContactPhoneStage({
           pointerRef.current.x = 0;
           pointerRef.current.y = 0;
         }}
-        title="Move cursor or click to ping signal"
+        title="Click to start brief or ping signal"
         className={`cursor-pointer ${className}`}
       >
         <Canvas
@@ -590,11 +605,18 @@ export default function ContactPhoneStage({
             powerPreference: "high-performance",
           }}
         >
-          <ambientLight intensity={0.9} color="#FFFFFF" />
-          <directionalLight position={[2.5, 5, 4]} intensity={1.95} color="#FFFFFF" />
+          <ambientLight
+            intensity={lightsOn ? 0.95 : 0.44}
+            color={lightsOn ? "#FFFFFF" : "#DCD4E4"}
+          />
+          <directionalLight
+            position={[2.5, 5, 4]}
+            intensity={lightsOn ? 2.05 : 1.15}
+            color={lightsOn ? "#FFF9F2" : "#FFDFC8"}
+          />
           <pointLight
             position={[-2, 2, 2]}
-            intensity={2.2}
+            intensity={lightsOn ? 2.0 : 3.4}
             distance={10}
             color={BRAND_HEX.red600}
           />
@@ -602,7 +624,7 @@ export default function ContactPhoneStage({
             <group rotation={[-Math.PI / 3, 0, 1]}>
               <Lightformer
                 form="rect"
-                intensity={2.2}
+                intensity={lightsOn ? 2.2 : 1.1}
                 color="#FFFFFF"
                 scale={[8, 4, 1]}
                 position={[0, 4, -4]}
@@ -623,6 +645,7 @@ export default function ContactPhoneStage({
               lowDetail={isLowTier}
               pointerRef={pointerRef}
               pulseSeq={pulseSignal + clickPulse}
+              lightsOn={lightsOn}
             />
           </Suspense>
         </Canvas>

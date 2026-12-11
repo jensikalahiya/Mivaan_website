@@ -3,21 +3,22 @@ export interface PortfolioMediaItem {
   num: string;
   title: string;
   image: string;
+  mobileImage?: string;
 }
 
 export const PORTFOLIO_GALLERY: PortfolioMediaItem[] = [
-  { id: "aviva", num: "01", title: "Aviva", image: "/assets/portfolios/aviva-desktop.webp" },
-  { id: "bambam", num: "02", title: "Bambam", image: "/assets/portfolios/bambam-desktop.webp" },
-  { id: "befoed", num: "03", title: "Befoed", image: "/assets/portfolios/befoed-desktop.webp" },
-  { id: "cabnetwork", num: "04", title: "Cab Network", image: "/assets/portfolios/cabnetwork-desktop.webp" },
-  { id: "cochat", num: "05", title: "CoChat", image: "/assets/portfolios/cochat-desktop.webp" },
-  { id: "fixify", num: "06", title: "Fixify", image: "/assets/portfolios/fixify-desktop.webp" },
-  { id: "kratos", num: "07", title: "Kratos", image: "/assets/portfolios/kratos-desktop.webp" },
-  { id: "pavitram", num: "08", title: "Pavitram", image: "/assets/portfolios/pavitram-desktop.webp" },
-  { id: "sainath", num: "09", title: "Sainath", image: "/assets/portfolios/sainath-desktop.webp" },
-  { id: "tyohar", num: "10", title: "Tyohar", image: "/assets/portfolios/tyohar-desktop.webp" },
+  { id: "aviva", num: "01", title: "Aviva", image: "/assets/portfolios/aviva-desktop.webp", mobileImage: "/assets/portfolios/aviva-mobile-300.webp" },
+  { id: "bambam", num: "02", title: "Bambam", image: "/assets/portfolios/bambam-desktop.webp", mobileImage: "/assets/portfolios/bambam-mobile-300.webp" },
+  { id: "befoed", num: "03", title: "Befoed", image: "/assets/portfolios/befoed-desktop.webp", mobileImage: "/assets/portfolios/befoed-mobile-300.webp" },
+  { id: "cabnetwork", num: "04", title: "Cab Network", image: "/assets/portfolios/cabnetwork-desktop.webp", mobileImage: "/assets/portfolios/cabnetwork-mobile-300.webp" },
+  { id: "cochat", num: "05", title: "CoChat", image: "/assets/portfolios/cochat-desktop.webp", mobileImage: "/assets/portfolios/cochat-mobile-300.webp" },
+  { id: "fixify", num: "06", title: "Fixify", image: "/assets/portfolios/fixify-desktop.webp", mobileImage: "/assets/portfolios/fixify-mobile-300.webp" },
+  { id: "kratos", num: "07", title: "Kratos", image: "/assets/portfolios/kratos-desktop.webp", mobileImage: "/assets/portfolios/kratos-mobile-300.webp" },
+  { id: "pavitram", num: "08", title: "Pavitram", image: "/assets/portfolios/pavitram-desktop.webp", mobileImage: "/assets/portfolios/pavitram-mobile-300.webp" },
+  { id: "sainath", num: "09", title: "Sainath", image: "/assets/portfolios/sainath-desktop.webp", mobileImage: "/assets/portfolios/sainath-mobile-300.webp" },
+  { id: "tyohar", num: "10", title: "Tyohar", image: "/assets/portfolios/tyohar-desktop.webp", mobileImage: "/assets/portfolios/tyohar-mobile-300.webp" },
   { id: "vedikvani", num: "11", title: "Vedik Vani", image: "/assets/portfolios/vedikvani-desktop.webp" },
-  { id: "yokredd", num: "12", title: "Yokredd", image: "/assets/portfolios/yokredd-desktop.webp" },
+  { id: "yokredd", num: "12", title: "Yokredd", image: "/assets/portfolios/yokredd-desktop.webp", mobileImage: "/assets/portfolios/yokredd-mobile-300.webp" },
 ];
 
 export interface ProjectItem {

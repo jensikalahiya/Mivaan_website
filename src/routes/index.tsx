@@ -6,6 +6,7 @@ import { ExpertiseSection } from "@/components/site/expertise";
 // Temporarily hidden:
 // import { MethodologyShowcase } from "@/components/site/methodology";
 import { PortfolioSwipeSection } from "@/components/site/PortfolioSwipeSection";
+import { AboutShowcase3D } from "@/components/site/AboutShowcase3D";
 import { ProcessSection } from "@/components/site/process";
 import { Pricing } from "@/components/site/pricing";
 import { FlowerBloomFeature, Marquee } from "@/components/site/sections";
@@ -62,6 +63,7 @@ function Index() {
       <Marquee />
       {/* <MethodologyShowcase /> */}
       <PortfolioSwipeSection />
+      <AboutShowcase3D headingLevel="h2" />
       {/* <ExpertiseSection /> */}
       <ProcessSection />
       <TrustedClients />

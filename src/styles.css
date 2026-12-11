@@ -257,6 +257,228 @@
   }
 }
 
+/* Editorial underline link draw matching sxlvx.de/kontakt */
+.sxl-link {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0% 1px no-repeat;
+  padding-bottom: 2px;
+  transition: background-size 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), color 0.25s ease;
+}
+.sxl-link:hover,
+.sxl-link:focus-visible {
+  background-size: 100% 1px;
+}
+
+/* Cursor-origin radial ink-fill pill button */
+.sxl-pill-opt {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition:
+    background-color 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.35s ease,
+    color 0.35s ease,
+    gap 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.2s ease;
+}
+.sxl-pill-opt::before {
+  content: "";
+  position: absolute;
+  left: var(--x, 50%);
+  top: var(--y, 50%);
+  width: 240%;
+  aspect-ratio: 1 / 1;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(227, 6, 19, 0.14) 0%, rgba(227, 6, 19, 0.04) 55%, transparent 70%);
+  transform: translate(-50%, -50%) scale(0);
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+  z-index: -1;
+}
+.sxl-pill-opt:hover::before {
+  transform: translate(-50%, -50%) scale(1);
+}
+
+/* Ruled notebook lines & Ringbuch 3D diary styles matching sxlvx.de/kontakt */
+@property --rot {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@property --sc {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+@property --sh {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
+.snb-frame {
+  transform: translateX(var(--sh, 0%)) rotate(var(--rot, 0deg)) scale(var(--sc, 1));
+  transform-origin: 55% 50%;
+  transition:
+    --rot 0.75s cubic-bezier(0.16, 1, 0.3, 1),
+    --sc 0.75s cubic-bezier(0.16, 1, 0.3, 1),
+    --sh 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+.snb-stage {
+  --k: calc(100cqw / 1860);
+  --tl: perspective(calc(4600 * var(--k))) rotateX(16deg);
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1860 / 1540;
+  container-type: inline-size;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-mask: linear-gradient(90deg, transparent 0%, #000 11%);
+  mask: linear-gradient(90deg, transparent 0%, #000 11%);
+}
+
+.snb-layer {
+  position: absolute;
+}
+
+.snb-sh {
+  transform-origin: var(--ox) 50%;
+  will-change: transform;
+}
+
+.snb-sh .rf {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+}
+
+.snb-sh .rf-punched {
+  --hr: calc(20 * var(--k));
+  --hx: 6.69%;
+  --hm:
+    radial-gradient(var(--hr) at var(--hx) 8.33%, transparent 95%, #000),
+    radial-gradient(var(--hr) at var(--hx) 19.94%, transparent 95%, #000),
+    radial-gradient(var(--hr) at var(--hx) 31.55%, transparent 95%, #000),
+    radial-gradient(var(--hr) at var(--hx) 68.45%, transparent 95%, #000),
+    radial-gradient(var(--hr) at var(--hx) 80.06%, transparent 95%, #000),
+    radial-gradient(var(--hr) at var(--hx) 91.67%, transparent 95%, #000);
+  -webkit-mask-image: var(--hm);
+  mask-image: var(--hm);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+.snb-sh .rb2 {
+  transform: scaleX(-1);
+  visibility: hidden;
+  --hx: 93.31%;
+}
+
+.snb-sh.is-f .rf1 {
+  visibility: hidden;
+}
+
+.snb-sh.is-f .rb2 {
+  visibility: visible;
+}
+
+.snb-sh .rs {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.34),
+    rgba(0, 0, 0, 0.08) 42%,
+    rgba(255, 255, 255, 0.14)
+  );
+  opacity: 0;
+}
+
+.snb-paper-bg {
+  background:
+    linear-gradient(90deg, rgba(60, 45, 25, 0.1), rgba(60, 45, 25, 0.025) 9%, transparent 22%),
+    repeating-linear-gradient(
+      180deg,
+      transparent 0 calc(68 * var(--k)),
+      rgba(12, 12, 11, 0.11) calc(68 * var(--k)) calc(70 * var(--k))
+    )
+    0 calc(206 * var(--k)) / 100% calc(100% - 260 * var(--k)) no-repeat,
+    linear-gradient(
+      90deg,
+      transparent calc(166 * var(--k)),
+      rgba(201, 185, 154, 0.78) calc(166 * var(--k)) calc(169 * var(--k)),
+      transparent calc(169 * var(--k))
+    ),
+    #f4f0e7;
+  box-shadow:
+    inset 0 0 0 1px rgba(90, 70, 40, 0.1),
+    inset 0 0 calc(60 * var(--k)) rgba(120, 95, 60, 0.08);
+}
+
+.snb-paper-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  opacity: 0.28;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .39 0 0 0 0 .34 1.3 0 0 0 -.5'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")
+    0 0 / 240px 240px;
+}
+
+.snb-vellum-glass {
+  background: linear-gradient(
+    115deg,
+    rgba(255, 255, 255, 0.64),
+    rgba(246, 245, 242, 0.46) 45%,
+    rgba(255, 255, 255, 0.58)
+  );
+  backdrop-filter: blur(calc(7 * var(--k))) saturate(0.88) brightness(1.04);
+  -webkit-backdrop-filter: blur(calc(7 * var(--k))) saturate(0.88) brightness(1.04);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.55),
+    inset 0 0 calc(40 * var(--k)) rgba(255, 255, 255, 0.35);
+}
+
+.snb-vellum-word {
+  position: absolute;
+  left: 52%;
+  top: 50%;
+  white-space: nowrap;
+  transform: translate(-50%, -50%) rotate(-90deg);
+  font-family: var(--font-display);
+  font-weight: 900;
+  text-transform: uppercase;
+  font-size: calc(var(--fs, 280) * var(--k));
+  line-height: 0.8;
+  letter-spacing: -0.02em;
+  color: rgba(12, 12, 11, 0.28);
+}
+
+.rb2 .snb-vellum-word {
+  transform: translate(-50%, -50%) rotate(-90deg) scaleY(-1);
+}
+
+.snb-edge {
+  left: calc(850 * var(--k));
+  top: calc(132 * var(--k));
+  width: calc(944 * var(--k));
+  height: calc(1300 * var(--k));
+  border-radius: calc(10 * var(--k));
+  background: #f6f5f1;
+  transform: var(--tl);
+  transform-origin: calc(-30 * var(--k)) 50%;
+  box-shadow:
+    calc(3 * var(--k)) calc(3 * var(--k)) 0 #f3f1ec,
+    calc(5 * var(--k)) calc(5 * var(--k)) 0 #e7e4de,
+    calc(7 * var(--k)) calc(7 * var(--k)) 0 #f3f1ec,
+    calc(9 * var(--k)) calc(12 * var(--k)) calc(18 * var(--k)) rgba(40, 32, 20, 0.22);
+}
+
 .spider-line {
   fill: none;
   stroke: rgba(10, 10, 10, 0.16);

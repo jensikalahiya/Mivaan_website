@@ -1,7 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect } from "react";
+import { AboutShowcase3D } from "@/components/site/AboutShowcase3D";
+import { TeamScrollCarousel } from "@/components/site/TeamScrollCarousel";
 import { TrustedClients } from "@/components/site/clients";
-import { AboutSection, WhyChooseUs } from "@/components/site/sections";
+import { WhyChooseUs } from "@/components/site/sections";
 import { TestimonialsSection } from "@/components/site/testimonials";
 
 export const Route = createFileRoute("/about")({
@@ -18,8 +20,9 @@ function AboutPage() {
   }, []);
 
   return (
-    <div className="pt-16">
-      <AboutSection headingLevel="h1" />
+    <div className="pt-4 sm:pt-6">
+      <AboutShowcase3D headingLevel="h1" />
+      <TeamScrollCarousel />
       <WhyChooseUs />
       <TrustedClients />
       <TestimonialsSection />
