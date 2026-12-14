@@ -4,6 +4,84 @@ type DecodedFrame =
   | { kind: "bitmap"; img: ImageBitmap }
   | { kind: "element"; img: HTMLImageElement; url: string };
 
+const FRAME_CACHE_NAME = "mivaan-frames-v1";
+const MAX_IN_MEMORY_BLOBS = 600;
+const frameBlobCache = new Map<string, Blob>();
+const inflightBlobFetches = new Map<string, Promise<Blob | null>>();
+
+function storeMemoryBlob(url: string, blob: Blob) {
+  if (frameBlobCache.size >= MAX_IN_MEMORY_BLOBS && !frameBlobCache.has(url)) {
+    const oldestKey = frameBlobCache.keys().next().value;
+    if (oldestKey !== undefined) {
+      frameBlobCache.delete(oldestKey);
+    }
+  }
+  frameBlobCache.set(url, blob);
+}
+
+function isLowBandwidthConnection(): boolean {
+  if (typeof navigator === "undefined") return false;
+  const conn = (
+    navigator as Navigator & {
+      connection?: { saveData?: boolean; effectiveType?: string };
+    }
+  ).connection;
+  if (!conn) return false;
+  return (
+    Boolean(conn.saveData) ||
+    conn.effectiveType === "slow-2g" ||
+    conn.effectiveType === "2g"
+  );
+}
+
+async function fetchFrameBlobCached(url: string): Promise<Blob | null> {
+  const mem = frameBlobCache.get(url);
+  if (mem) return mem;
+
+  const inflight = inflightBlobFetches.get(url);
+  if (inflight) return inflight;
+
+  const task = (async () => {
+    try {
+      if (typeof window !== "undefined" && "caches" in window) {
+        try {
+          const cache = await window.caches.open(FRAME_CACHE_NAME);
+          const cached = await cache.match(url);
+          if (cached && cached.ok) {
+            const blob = await cached.blob();
+            storeMemoryBlob(url, blob);
+            return blob;
+          }
+          const res = await fetch(url, { cache: "force-cache" });
+          if (!res.ok) return null;
+          const clone = res.clone();
+          void cache.put(url, clone).catch(() => {
+            // Ignore quota errors
+          });
+          const blob = await res.blob();
+          storeMemoryBlob(url, blob);
+          return blob;
+        } catch {
+          // Fallback to standard fetch if CacheStorage is restricted
+        }
+      }
+
+      const res = await fetch(url, { cache: "force-cache" });
+      if (!res.ok) return null;
+      const blob = await res.blob();
+      storeMemoryBlob(url, blob);
+      return blob;
+    } catch {
+      return null;
+    } finally {
+      inflightBlobFetches.delete(url);
+    }
+  })();
+
+  inflightBlobFetches.set(url, task);
+  return task;
+}
+
 async function decodeBlob(blob: Blob): Promise<DecodedFrame> {
   if (typeof createImageBitmap === "function") {
     try {
@@ -31,7 +109,7 @@ function releaseFrame(frame: DecodedFrame) {
   }
 }
 
-function buildPriorityOrder(count: number): number[] {
+function buildPriorityOrder(count: number, sparseOnly = false): number[] {
   const seen = new Set<number>();
   const order: number[] = [];
   const push = (idx: number) => {
@@ -44,6 +122,8 @@ function buildPriorityOrder(count: number): number[] {
   push(0);
   for (let i = 0; i < count; i += 16) push(i);
   push(count - 1);
+  if (sparseOnly) return order;
+
   for (let i = 0; i < count; i += 6) push(i);
   for (let i = 0; i < count; i += 2) push(i);
   for (let i = 0; i < count; i++) push(i);
@@ -54,16 +134,19 @@ export interface UseFrameSequenceOptions {
   count: number;
   getUrl: (index: number) => string;
   enabled?: boolean;
+  /** When false, defers full 536-frame background streaming until user scrolls or hero settles. */
+  streamAll?: boolean;
 }
 
 /**
- * Progressively loads a numbered WebP frame sequence into Blob memory and decodes
- * a sliding window around the active scroll playhead for smooth 60fps canvas scrubbing.
+ * Progressively loads a numbered WebP frame sequence into memory + CacheStorage
+ * and decodes a sliding window around the active scroll playhead for smooth 60fps canvas scrubbing.
  */
 export function useFrameSequence({
   count,
   getUrl,
   enabled = true,
+  streamAll = true,
 }: UseFrameSequenceOptions) {
   const blobsRef = useRef<(Blob | null)[]>([]);
   const fetchStartedRef = useRef<Set<number>>(new Set());
@@ -74,6 +157,9 @@ export function useFrameSequence({
   const lastIndexRef = useRef(0);
   const activeCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const lastProgressRef = useRef(0);
+  const wakeWorkersRef = useRef<(() => void) | null>(null);
+  const streamAllRef = useRef(streamAll);
+  streamAllRef.current = streamAll;
 
   const [ready, setReady] = useState(false);
 
@@ -130,8 +216,9 @@ export function useFrameSequence({
       ) {
         return;
       }
-      const blob = blobsRef.current[idx];
+      const blob = blobsRef.current[idx] ?? frameBlobCache.get(getUrl(idx)) ?? null;
       if (!blob) return;
+      blobsRef.current[idx] = blob;
 
       const generation = generationRef.current;
       decodingRef.current.add(idx);
@@ -156,7 +243,7 @@ export function useFrameSequence({
           decodingRef.current.delete(idx);
         });
     },
-    [count, drawIndexToCanvas],
+    [count, drawIndexToCanvas, getUrl],
   );
 
   const manageWindow = useCallback(
@@ -164,6 +251,7 @@ export function useFrameSequence({
       const ahead = 18;
       const behind = 10;
       const keepRadius = 32;
+      let queuedAny = false;
 
       // Prioritize fetching nearby unfetched frames first when user scrubs
       for (let d = 0; d <= 12; d++) {
@@ -171,10 +259,15 @@ export function useFrameSequence({
         const b = center - Math.min(d, 4);
         if (f < count && !blobsRef.current[f] && !fetchStartedRef.current.has(f)) {
           priorityQueueRef.current.unshift(f);
+          queuedAny = true;
         }
         if (b >= 0 && !blobsRef.current[b] && !fetchStartedRef.current.has(b)) {
           priorityQueueRef.current.unshift(b);
+          queuedAny = true;
         }
+      }
+      if (queuedAny) {
+        wakeWorkersRef.current?.();
       }
 
       for (let d = 0; d <= ahead; d++) {
@@ -199,69 +292,141 @@ export function useFrameSequence({
 
     const generation = ++generationRef.current;
     let alive = true;
+    const lowBandwidth = isLowBandwidthConnection();
+    const framesMap = framesRef.current;
+    const decodingSet = decodingRef.current;
+    const fetchStartedSet = fetchStartedRef.current;
+
     blobsRef.current = new Array(count).fill(null);
-    fetchStartedRef.current.clear();
-    priorityQueueRef.current = buildPriorityOrder(count);
+    fetchStartedSet.clear();
+
+    // Hydrate synchronously from L1 in-memory blob cache if revisiting "/"
+    for (let i = 0; i < count; i++) {
+      const memBlob = frameBlobCache.get(getUrl(i));
+      if (memBlob) {
+        blobsRef.current[i] = memBlob;
+        fetchStartedRef.current.add(i);
+      }
+    }
+
+    priorityQueueRef.current = buildPriorityOrder(
+      count,
+      lowBandwidth || !streamAllRef.current,
+    );
 
     const fetchFrame = async (idx: number) => {
-      if (fetchStartedRef.current.has(idx) || blobsRef.current[idx]) return;
-      fetchStartedRef.current.add(idx);
-      try {
-        const res = await fetch(getUrl(idx));
-        if (!res.ok) return;
-        const blob = await res.blob();
-        if (!alive || generationRef.current !== generation) return;
-        blobsRef.current[idx] = blob;
-
+      if (blobsRef.current[idx]) {
         if (idx === 0 && !framesRef.current.has(0)) {
-          const first = await decodeBlob(blob);
+          const first = await decodeBlob(blobsRef.current[idx]!);
           if (!alive || generationRef.current !== generation) {
             releaseFrame(first);
             return;
           }
           framesRef.current.set(0, first);
           setReady(true);
-          if (activeCanvasRef.current) {
-            drawIndexToCanvas(activeCanvasRef.current, lastIndexRef.current);
-          }
-        } else if (Math.abs(idx - lastIndexRef.current) <= 18) {
-          decodeIndex(idx);
         }
-      } catch {
-        // Allow retry if needed
+        return;
       }
+      if (fetchStartedRef.current.has(idx)) return;
+      fetchStartedRef.current.add(idx);
+
+      const blob = await fetchFrameBlobCached(getUrl(idx));
+      if (!blob || !alive || generationRef.current !== generation) {
+        if (!blob) fetchStartedRef.current.delete(idx);
+        return;
+      }
+      blobsRef.current[idx] = blob;
+
+      if (idx === 0 && !framesRef.current.has(0)) {
+        const first = await decodeBlob(blob);
+        if (!alive || generationRef.current !== generation) {
+          releaseFrame(first);
+          return;
+        }
+        framesRef.current.set(0, first);
+        setReady(true);
+        if (activeCanvasRef.current) {
+          drawIndexToCanvas(activeCanvasRef.current, lastIndexRef.current);
+        }
+      } else if (Math.abs(idx - lastIndexRef.current) <= 18) {
+        decodeIndex(idx);
+      }
+    };
+
+    let workersRunning = false;
+    let initialGraceTimer: number | null = null;
+
+    const drainQueue = async () => {
+      if (workersRunning || !alive || generationRef.current !== generation) return;
+      workersRunning = true;
+      const concurrency = lowBandwidth ? 2 : streamAllRef.current ? 5 : 2;
+      try {
+        const workers = Array.from({ length: Math.min(concurrency, count) }, async () => {
+          while (alive && generationRef.current === generation) {
+            let nextIdx: number | undefined;
+            while (priorityQueueRef.current.length > 0) {
+              const candidate = priorityQueueRef.current.shift()!;
+              if (!fetchStartedRef.current.has(candidate) && !blobsRef.current[candidate]) {
+                nextIdx = candidate;
+                break;
+              }
+            }
+            if (nextIdx === undefined) break;
+            await fetchFrame(nextIdx);
+          }
+        });
+        await Promise.all(workers);
+      } finally {
+        workersRunning = false;
+      }
+    };
+
+    wakeWorkersRef.current = () => {
+      if (streamAllRef.current && !lowBandwidth && priorityQueueRef.current.length === 0) {
+        priorityQueueRef.current = buildPriorityOrder(count, false);
+      }
+      void drainQueue();
     };
 
     void (async () => {
       await fetchFrame(0);
-      const workers = Array.from({ length: Math.min(6, count) }, async () => {
-        while (alive && generationRef.current === generation) {
-          let nextIdx: number | undefined;
-          while (priorityQueueRef.current.length > 0) {
-            const candidate = priorityQueueRef.current.shift()!;
-            if (!fetchStartedRef.current.has(candidate) && !blobsRef.current[candidate]) {
-              nextIdx = candidate;
-              break;
-            }
-          }
-          if (nextIdx === undefined) break;
-          await fetchFrame(nextIdx);
+      if (!alive || generationRef.current !== generation) return;
+
+      // Give Hero 3D models & initial video clean bandwidth before streaming keyframe skeleton
+      initialGraceTimer = window.setTimeout(() => {
+        if (alive && generationRef.current === generation) {
+          void drainQueue();
         }
-      });
-      await Promise.all(workers);
+      }, streamAllRef.current ? 150 : 900);
     })();
 
     return () => {
       alive = false;
+      if (initialGraceTimer !== null) window.clearTimeout(initialGraceTimer);
+      wakeWorkersRef.current = null;
       if (generationRef.current === generation) generationRef.current += 1;
-      framesRef.current.forEach(releaseFrame);
-      framesRef.current.clear();
-      decodingRef.current.clear();
+      framesMap.forEach(releaseFrame);
+      framesMap.clear();
+      decodingSet.clear();
       blobsRef.current = [];
-      fetchStartedRef.current.clear();
+      fetchStartedSet.clear();
       priorityQueueRef.current = [];
     };
   }, [count, decodeIndex, drawIndexToCanvas, enabled, getUrl]);
+
+  // Promote deferred queue to full 536-frame streaming once streamAll turns true
+  useEffect(() => {
+    if (!enabled || !streamAll || isLowBandwidthConnection()) return;
+    const fullOrder = buildPriorityOrder(count, false);
+    const queuedSet = new Set(priorityQueueRef.current);
+    for (const idx of fullOrder) {
+      if (!blobsRef.current[idx] && !fetchStartedRef.current.has(idx) && !queuedSet.has(idx)) {
+        priorityQueueRef.current.push(idx);
+        queuedSet.add(idx);
+      }
+    }
+    wakeWorkersRef.current?.();
+  }, [count, enabled, streamAll]);
 
   const draw = useCallback(
     (canvas: HTMLCanvasElement | null, progress: number) => {

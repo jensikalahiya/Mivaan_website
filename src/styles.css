@@ -601,13 +601,55 @@
   );
 }
 
+.hero-stroke-ghost-on-dark {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255, 59, 40, 0.3);
+}
+
+.hero-ember-on-dark {
+  background-image: linear-gradient(
+    115deg,
+    #7c0000 0%,
+    #e30613 22%,
+    #ff3b28 38%,
+    #ffffff 50%,
+    #f9232f 64%,
+    #e30613 84%,
+    #ff3b28 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
 .hero-emboss-text {
   text-shadow:
     0 1px 0 rgba(255, 255, 255, 0.55),
     0 14px 38px rgba(10, 10, 10, 0.18);
 }
 
-.dark .hero-emboss-text {
+.dark .hero-stroke-ghost-on-dark {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255, 59, 40, 0.3);
+}
+
+.hero-ember-on-dark {
+  background-image: linear-gradient(
+    115deg,
+    #7c0000 0%,
+    #e30613 22%,
+    #ff3b28 38%,
+    #ffffff 50%,
+    #f9232f 64%,
+    #e30613 84%,
+    #ff3b28 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.hero-emboss-text {
   text-shadow:
     0 1px 0 rgba(255, 255, 255, 0.16),
     0 18px 46px rgba(227, 6, 19, 0.28);

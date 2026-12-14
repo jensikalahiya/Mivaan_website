@@ -351,7 +351,7 @@ export function Marquee() {
     "SEO & Analytics",
   ];
   return (
-    <div className="relative overflow-hidden border-y border-black/10 bg-white py-6 transition-colors duration-300 dark:border-white/10 dark:bg-black">
+    <div className="relative overflow-hidden bg-white py-6 transition-colors duration-300 dark:bg-black">
       <div className="flex w-max animate-marquee gap-16">
         {[...items, ...items, ...items].map((t, i) => (
           <div key={i} className="flex items-center gap-16 font-display text-2xl text-[#0A0A0A]/80 dark:text-white/70 md:text-3xl">
@@ -665,7 +665,7 @@ export function AboutSection({ headingLevel = "h2" }: { headingLevel?: "h1" | "h
     "Social growth systems",
   ];
   return (
-    <section id="about" className="relative bg-white py-16 grain transition-colors duration-300 dark:bg-[#0A0A0A] md:py-28">
+    <section id="about" className="relative bg-white py-16 grain transition-colors duration-300 dark:bg-black md:py-28">
       <div className="page-shell">
         <div className="grid gap-10 items-end lg:grid-cols-[1.05fr_0.95fr] lg:gap-20">
           <Reveal>
@@ -1117,7 +1117,20 @@ export function FlowerBloomFeature() {
     };
 
     video.pause();
-    video.preload = "auto";
+    video.preload = "none";
+
+    const preloadIo = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        preloadIo.disconnect();
+        video.preload = motionQuery.matches ? "metadata" : "auto";
+        if (video.readyState === 0) {
+          video.load();
+        }
+      },
+      { rootMargin: "1000px 0px" },
+    );
+    preloadIo.observe(section);
 
     void Promise.all([import("gsap"), import("gsap/ScrollTrigger")]).then(
       ([gsapModule, scrollTriggerModule]) => {
@@ -1139,6 +1152,7 @@ export function FlowerBloomFeature() {
 
     return () => {
       cancelled = true;
+      preloadIo.disconnect();
       video.removeEventListener("loadedmetadata", handleMetadata);
       video.removeEventListener("seeked", handleSeeked);
       window.removeEventListener("resize", handleResize);
@@ -1167,7 +1181,7 @@ export function FlowerBloomFeature() {
           src="/flower-bloom.mp4"
           muted
           playsInline
-          preload="auto"
+          preload="none"
           disablePictureInPicture
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 h-full w-full object-contain opacity-95"

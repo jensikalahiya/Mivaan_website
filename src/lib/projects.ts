@@ -48,8 +48,8 @@ export const PROJECTS: ProjectItem[] = [
     summary:
       "Built for patient enquiries with clear service paths, practitioner credibility, and fast mobile booking journeys.",
     tags: ["Website Design", "SEO Architecture", "Lead Flow"],
-    primaryImage: "/website-design-3D.png",
-    secondaryImage: "/website-design.png",
+    primaryImage: "/assets/portfolios/aviva-desktop.webp",
+    secondaryImage: "/assets/portfolios/bambam-desktop.webp",
     folderBg:
       "linear-gradient(145deg, #E30613 0%, #B1050F 55%, #78040A 100%)",
     tabBg: "#E30613",
@@ -65,8 +65,8 @@ export const PROJECTS: ProjectItem[] = [
     summary:
       "Designed for property leads with offer-first copy, interactive floor-plan highlights, and zero-friction contact actions.",
     tags: ["Landing Page", "Conversion Copy", "Lead Capture"],
-    primaryImage: "/landing-page-design-3D.png",
-    secondaryImage: "/landing-page-design.png",
+    primaryImage: "/assets/portfolios/befoed-desktop.webp",
+    secondaryImage: "/assets/portfolios/cabnetwork-desktop.webp",
     folderBg:
       "linear-gradient(145deg, #CA0511 0%, #98040D 58%, #620309 100%)",
     tabBg: "#CA0511",
@@ -82,8 +82,8 @@ export const PROJECTS: ProjectItem[] = [
     summary:
       "Reusable campaign creatives, editorial post templates, and high-contrast promotional assets built for daily velocity.",
     tags: ["Brand System", "Ad Creatives", "Social Kits"],
-    primaryImage: "/graphic-design-3D.png",
-    secondaryImage: "/graphic-design.png",
+    primaryImage: "/assets/portfolios/cochat-desktop.webp",
+    secondaryImage: "/assets/portfolios/fixify-desktop.webp",
     folderBg:
       "linear-gradient(145deg, #E81622 0%, #B60610 55%, #72040B 100%)",
     tabBg: "#E81622",
@@ -99,8 +99,8 @@ export const PROJECTS: ProjectItem[] = [
     summary:
       "Structured audience testing, thumb-stopping campaign visuals, and a multi-step retargeting funnel engineered for ROAS.",
     tags: ["Meta Ads", "Funnel Strategy", "Retargeting"],
-    primaryImage: "/Digital-marketing-3D.png",
-    secondaryImage: "/digital-marketing.png",
+    primaryImage: "/assets/portfolios/kratos-desktop.webp",
+    secondaryImage: "/assets/portfolios/pavitram-desktop.webp",
     folderBg:
       "linear-gradient(145deg, #BE0611 0%, #8E040C 58%, #560308 100%)",
     tabBg: "#BE0611",
@@ -116,8 +116,8 @@ export const PROJECTS: ProjectItem[] = [
     summary:
       "Storefront UX and product-page conversion upgrades paired with paid acquisition and dynamic retargeting.",
     tags: ["Storefront UX", "Paid Traffic", "CRO"],
-    primaryImage: "/social-media-management-3D.png",
-    secondaryImage: "/social-media-management.png",
+    primaryImage: "/assets/portfolios/sainath-desktop.webp",
+    secondaryImage: "/assets/portfolios/tyohar-desktop.webp",
     folderBg:
       "linear-gradient(145deg, #E30613 0%, #A8050E 58%, #6C0309 100%)",
     tabBg: "#E30613",
@@ -133,8 +133,8 @@ export const PROJECTS: ProjectItem[] = [
     summary:
       "A sharper brand positioning, conversion-focused website, and repeatable enquiry pipeline built for predictable monthly leads.",
     tags: ["Positioning", "Website", "Growth Ops"],
-    primaryImage: "/hero-growth-pulse-3d.png",
-    secondaryImage: "/hero-growth-reactor-3d.png",
+    primaryImage: "/assets/portfolios/vedikvani-desktop.webp",
+    secondaryImage: "/assets/portfolios/yokredd-desktop.webp",
     folderBg:
       "linear-gradient(145deg, #D40612 0%, #9C040E 58%, #600309 100%)",
     tabBg: "#D40612",

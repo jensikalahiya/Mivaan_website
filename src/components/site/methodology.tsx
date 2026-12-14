@@ -8,7 +8,7 @@ interface MethodologyStep {
   headline: string;
   description: string;
   highlights: string[];
-  bg: string;
+  bgClass: string;
   portraitImage: string;
   topImage: string;
   bottomImage: string;
@@ -22,7 +22,7 @@ const STEPS: MethodologyStep[] = [
     description:
       "Our team listens carefully to your goals, audience, and bottlenecks, placing your business priorities at the center of our thinking to define solutions that truly fit.",
     highlights: ["Discovery Workshop", "Offer & Audience Audit", "Conversion Goals"],
-    bg: "#7C0000",
+    bgClass: "bg-white dark:bg-[#0A0A0A]",
     portraitImage: "/Digital-marketing-3D.png",
     topImage: "/website-design.png",
     bottomImage: "/landing-page-design.png",
@@ -34,7 +34,7 @@ const STEPS: MethodologyStep[] = [
     description:
       "We analyze your challenges, competitors, and funnel leaks to uncover the highest-leverage opportunities—combining creative positioning with measurable acquisition strategy.",
     highlights: ["Funnel Architecture", "Competitor Mapping", "Channel Strategy"],
-    bg: "#AE0000",
+    bgClass: "bg-[#F7F7F7] dark:bg-[#111111]",
     portraitImage: "/landing-page-design-3D.png",
     topImage: "/digital-marketing.png",
     bottomImage: "/graphic-design.png",
@@ -46,7 +46,7 @@ const STEPS: MethodologyStep[] = [
     description:
       "Our team crafts and ships the exact blend of websites, landing pages, ad creatives, and campaigns your brand needs—built with speed, clarity, and editorial discipline.",
     highlights: ["Web & Landing Pages", "Meta & Google Ads", "Brand Visuals"],
-    bg: "#C00000",
+    bgClass: "bg-[#EFEFEF] dark:bg-[#161616]",
     portraitImage: "/website-design-3D.png",
     topImage: "/social-media-management.png",
     bottomImage: "/hero-growth-pulse-3d.png",
@@ -58,7 +58,7 @@ const STEPS: MethodologyStep[] = [
     description:
       "Once your system is live, we empower your team, monitor campaign signals, refine creative performance, and handle ongoing optimization so momentum keeps compounding.",
     highlights: ["Performance Tracking", "Creative Iteration", "Dedicated Support"],
-    bg: "#DC1818",
+    bgClass: "bg-[#E8E8E8] dark:bg-[#1C1C1C]",
     portraitImage: "/social-media-management-3D.png",
     topImage: "/hero-growth-reactor-3d.png",
     bottomImage: "/graphic-design-3D.png",
@@ -416,13 +416,12 @@ export function MethodologyShowcase() {
               ref={(el) => {
                 panelRefs.current[i] = el;
               }}
-              className="absolute inset-0 flex h-full w-full transform-gpu shadow-[-20px_0_50px_rgba(0,0,0,0.55)] [contain:layout_paint] will-change-transform"
-              style={{ backgroundColor: step.bg }}
+              className={`absolute inset-0 flex h-full w-full transform-gpu transition-colors duration-300 shadow-[-20px_0_50px_rgba(0,0,0,0.12)] dark:shadow-[-20px_0_50px_rgba(0,0,0,0.55)] [contain:layout_paint] will-change-transform ${step.bgClass}`}
             >
               {/* Left edge highlight */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-y-0 left-0 w-px bg-white/25"
+                className="pointer-events-none absolute inset-y-0 left-0 w-px bg-black/10 dark:bg-white/25"
               />
 
               {/* Clickable Vertical Spine */}
@@ -430,10 +429,10 @@ export function MethodologyShowcase() {
                 type="button"
                 onClick={() => jumpToStep(isOpen ? i - 1 : i)}
                 aria-label={`${isOpen ? "Collapse" : "Open"} stage ${step.num}: ${step.title}`}
-                className="group relative flex h-full shrink-0 cursor-pointer flex-col items-center justify-between border-r border-white/15 py-10 text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
+                className="group relative flex h-full shrink-0 cursor-pointer flex-col items-center justify-between border-r border-black/10 py-10 text-[#0A0A0A] focus:outline-none focus-visible:ring-2 focus-visible:ring-black/50 dark:border-white/15 dark:text-white dark:focus-visible:ring-white/80"
                 style={{ width: "var(--spine-w)" }}
               >
-                <div className="flex h-12 w-12 items-center justify-center rounded-full border border-white/20 bg-black/15 transition-transform duration-300 group-hover:scale-105">
+                <div className="flex h-12 w-12 items-center justify-center rounded-full border border-black/15 bg-black/[0.04] transition-transform duration-300 group-hover:scale-105 dark:border-white/20 dark:bg-black/15">
                   <img
                     src={LOGO_ASSETS.mark}
                     alt=""
@@ -444,7 +443,7 @@ export function MethodologyShowcase() {
 
                 <div className="flex flex-1 items-center justify-center overflow-hidden">
                   <span
-                    className={`-rotate-90 whitespace-nowrap font-display text-2xl tracking-wide transition-opacity duration-300 xl:text-[1.85rem] ${isOpen ? "text-white opacity-100" : "text-white/65 opacity-80 group-hover:opacity-100"
+                    className={`-rotate-90 whitespace-nowrap font-display text-2xl tracking-wide transition-opacity duration-300 xl:text-[1.85rem] ${isOpen ? "text-[#0A0A0A] opacity-100 dark:text-white" : "text-[#0A0A0A]/65 opacity-80 group-hover:opacity-100 dark:text-white/65"
                       }`}
                   >
                     {step.title}
@@ -452,7 +451,7 @@ export function MethodologyShowcase() {
                 </div>
 
                 <span
-                  className={`font-display text-4xl leading-none transition-opacity duration-300 xl:text-5xl ${isOpen ? "text-white opacity-100" : "text-white/55 opacity-75 group-hover:opacity-100"
+                  className={`font-display text-4xl leading-none transition-opacity duration-300 xl:text-5xl ${isOpen ? "text-[#0A0A0A] opacity-100 dark:text-white" : "text-[#0A0A0A]/55 opacity-75 group-hover:opacity-100 dark:text-white/55"
                     }`}
                 >
                   {step.num}
@@ -469,15 +468,15 @@ export function MethodologyShowcase() {
                 <div className="grid w-full items-center gap-8 xl:grid-cols-[0.95fr_1.05fr] xl:gap-12">
                   {/* Text column */}
                   <div className="max-w-lg">
-                    <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/20 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.22em] text-white/90">
+                    <span className="inline-flex items-center gap-2 rounded-full border border-black/15 bg-black/[0.04] px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.22em] text-[#0A0A0A]/80 dark:border-white/25 dark:bg-black/20 dark:text-white/90">
                       Stage {step.num} · {step.title}
                     </span>
 
-                    <h3 className="font-display mt-6 text-[clamp(2rem,3.3vw,3.4rem)] leading-[1.02] text-white text-balance">
+                    <h3 className="font-display mt-6 text-[clamp(2rem,3.3vw,3.4rem)] leading-[1.02] text-[#0A0A0A] text-balance dark:text-white">
                       {step.headline}
                     </h3>
 
-                    <p className="mt-6 text-sm leading-relaxed text-white/90 xl:text-base">
+                    <p className="mt-6 text-sm leading-relaxed text-neutral-700 dark:text-white/90 xl:text-base">
                       {step.description}
                     </p>
 
@@ -485,7 +484,7 @@ export function MethodologyShowcase() {
                       {step.highlights.map((item) => (
                         <span
                           key={item}
-                          className="border border-white/30 bg-black/15 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.09em] text-white"
+                          className="border border-black/15 bg-black/[0.04] px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.09em] text-[#0A0A0A] dark:border-white/30 dark:bg-black/15 dark:text-white"
                         >
                           {item}
                         </span>
@@ -497,7 +496,7 @@ export function MethodologyShowcase() {
                         <button
                           type="button"
                           onClick={() => jumpToStep(i + 1)}
-                          className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-black transition-transform duration-300 hover:scale-[1.03]"
+                          className="inline-flex items-center gap-2 rounded-full bg-[#0A0A0A] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-white transition-transform duration-300 hover:scale-[1.03] dark:bg-white dark:text-black"
                         >
                           Next stage {STEPS[i + 1].num}
                           <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
@@ -505,7 +504,7 @@ export function MethodologyShowcase() {
                       ) : (
                         <SiteLink
                           href="/contact"
-                          className="inline-flex items-center gap-2 rounded-full bg-black px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-white transition-transform duration-300 hover:scale-[1.03]"
+                          className="inline-flex items-center gap-2 rounded-full bg-[#E30613] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-white transition-transform duration-300 hover:scale-[1.03]"
                         >
                           Start your project
                           <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
@@ -520,6 +519,7 @@ export function MethodologyShowcase() {
                       <img
                         src={step.portraitImage}
                         alt={`${step.title} primary visual`}
+                        loading="lazy"
                         decoding="async"
                         className="h-full w-full object-cover"
                       />
@@ -531,6 +531,7 @@ export function MethodologyShowcase() {
                         <img
                           src={step.topImage}
                           alt={`${step.title} secondary visual`}
+                          loading="lazy"
                           decoding="async"
                           className="h-full w-full object-cover"
                         />
@@ -540,6 +541,7 @@ export function MethodologyShowcase() {
                         <img
                           src={step.bottomImage}
                           alt={`${step.title} detail visual`}
+                          loading="lazy"
                           decoding="async"
                           className="h-full w-full object-cover"
                         />
@@ -569,37 +571,36 @@ export function MethodologyShowcase() {
             <span className="italic text-[#E30613]">digital growth.</span>
           </h2>
 
-          <div className="mt-8 overflow-hidden rounded-2xl border border-white/15">
+          <div className="mt-8 overflow-hidden rounded-2xl border border-black/10 dark:border-white/15">
             {STEPS.map((step, i) => {
               const isOpen = mobileOpen === i;
               return (
                 <div
                   key={step.num}
-                  style={{ backgroundColor: step.bg }}
-                  className="border-b border-white/15 last:border-b-0"
+                  className={`border-b border-black/10 transition-colors duration-300 last:border-b-0 dark:border-white/15 ${step.bgClass}`}
                 >
                   <button
                     type="button"
                     aria-expanded={isOpen}
                     onClick={() => setMobileOpen(i)}
-                    className="flex w-full items-center justify-between gap-4 px-5 py-5 text-left text-white"
+                    className="flex w-full items-center justify-between gap-4 px-5 py-5 text-left text-[#0A0A0A] dark:text-white"
                   >
                     <div className="flex items-center gap-4">
                       <span
-                        className={`font-display text-2xl ${isOpen ? "text-white" : "text-white/60"
+                        className={`font-display text-2xl ${isOpen ? "text-[#0A0A0A] dark:text-white" : "text-[#0A0A0A]/60 dark:text-white/60"
                           }`}
                       >
                         {step.num}
                       </span>
                       <span
-                        className={`font-display text-xl sm:text-2xl ${isOpen ? "text-white" : "text-white/75"
+                        className={`font-display text-xl sm:text-2xl ${isOpen ? "text-[#0A0A0A] dark:text-white" : "text-[#0A0A0A]/75 dark:text-white/75"
                           }`}
                       >
                         {step.title}
                       </span>
                     </div>
                     <ArrowUpRight
-                      className={`h-5 w-5 shrink-0 transition-transform duration-300 ${isOpen ? "rotate-90 text-white" : "text-white/60"
+                      className={`h-5 w-5 shrink-0 transition-transform duration-300 ${isOpen ? "rotate-90 text-[#0A0A0A] dark:text-white" : "text-[#0A0A0A]/60 dark:text-white/60"
                         }`}
                       aria-hidden
                     />
@@ -611,17 +612,17 @@ export function MethodologyShowcase() {
                   >
                     <div className="overflow-hidden">
                       <div className="px-5 pb-6 pt-1">
-                        <h3 className="font-display text-2xl text-white">
+                        <h3 className="font-display text-2xl text-[#0A0A0A] dark:text-white">
                           {step.headline}
                         </h3>
-                        <p className="mt-3 text-sm leading-relaxed text-white/90">
+                        <p className="mt-3 text-sm leading-relaxed text-neutral-700 dark:text-white/90">
                           {step.description}
                         </p>
                         <div className="mt-5 flex flex-wrap gap-2">
                           {step.highlights.map((item) => (
                             <span
                               key={item}
-                              className="border border-white/30 bg-black/15 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.09em] text-white"
+                              className="border border-black/15 bg-black/[0.04] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.09em] text-[#0A0A0A] dark:border-white/30 dark:bg-black/15 dark:text-white"
                             >
                               {item}
                             </span>

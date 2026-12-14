@@ -1,47 +1,82 @@
 import { ArrowUpRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { SiteLink } from "@/components/site/chrome";
-import { PORTFOLIO_GALLERY } from "@/lib/projects";
 
 interface ShowcaseCard {
   num: string;
   label: string;
   caption: string;
   image: string;
+  alt: string;
+  width: number;
+  height: number;
 }
 
-const RIBBON_CAPTIONS: Record<string, string> = {
-  aviva: "Conversion-led digital flagship crafted for high-intent customer trust.",
-  bambam: "Bold visual storytelling paired with fast-loading campaign architecture.",
-  cabnetwork: "Service-first mobility platform built for effortless bookings.",
-  cochat: "Product positioning and crisp interactive UI for modern SaaS teams.",
-  fixify: "Streamlined customer acquisition experience for on-demand services.",
-  kratos: "High-impact performance storefront engineered for measurable ROAS.",
-  pavitram: "Elevated brand presence uniting heritage storytelling with modern UX.",
-};
-
-const RIBBON_ORDER = [
-  "aviva",
-  "bambam",
-  "cabnetwork",
-  "cochat",
-  "fixify",
-  "kratos",
-  "pavitram",
-] as const;
-
-const RIBBON_CARDS: ShowcaseCard[] = RIBBON_ORDER.map((id, idx) => {
-  const item = PORTFOLIO_GALLERY.find((entry) => entry.id === id) ?? PORTFOLIO_GALLERY[idx];
-  return {
-    num: String(idx + 1).padStart(2, "0"),
-    label: item.title,
-    caption: RIBBON_CAPTIONS[item.id] ?? `${item.title} digital flagship showcase.`,
-    image: item.mobileImage ?? item.image,
-  };
-});
-
-const FEATURE_PORTFOLIO =
-  PORTFOLIO_GALLERY.find((entry) => entry.id === "tyohar") ?? PORTFOLIO_GALLERY[9];
+const RIBBON_CARDS: ShowcaseCard[] = [
+  {
+    num: "01",
+    label: "Creative Assembly",
+    caption: "Live exhibition hall where design leaders connect in motion.",
+    image: "/assets/offforum-about/01-forum-venue.webp",
+    alt: "OFFF Montreal creative festival hall with projected typography",
+    width: 1200,
+    height: 675,
+  },
+  {
+    num: "02",
+    label: "Typography Workshop",
+    caption: "Hands-on brand craft sessions dissecting identity and form.",
+    image: "/assets/offforum-about/02-forum-workshop.webp",
+    alt: "Designer presenting typography slide to workshop tables",
+    width: 1200,
+    height: 800,
+  },
+  {
+    num: "03",
+    label: "Editorial Lens",
+    caption: "Unfiltered close-up direction with bold crimson highlights.",
+    image: "/assets/offforum-about/03-about-hero.webp",
+    alt: "Close-up editorial portrait wearing crimson lenses under studio lighting",
+    width: 1200,
+    height: 797,
+  },
+  {
+    num: "04",
+    label: "Storefront Type",
+    caption: "Architectural lettering spanning street-level glass installations.",
+    image: "/assets/offforum-about/04-forum-window.webp",
+    alt: "Architectural glass storefront featuring large FORUM typography",
+    width: 1200,
+    height: 960,
+  },
+  {
+    num: "05",
+    label: "Rooftop Sessions",
+    caption: "Open-air soundscapes uniting visual artists after hours.",
+    image: "/assets/offforum-about/05-forum-dj.webp",
+    alt: "Rooftop DJ performing on Pioneer decks at sunset",
+    width: 1200,
+    height: 800,
+  },
+  {
+    num: "06",
+    label: "Keynote Stage",
+    caption: "International studios sharing craft, systems, and direction.",
+    image: "/assets/offforum-about/06-forum-stage.webp",
+    alt: "Speakers on stage beside giant projected studio lineup typography",
+    width: 1200,
+    height: 800,
+  },
+  {
+    num: "07",
+    label: "Material Craft",
+    caption: "Tactile engraved acrylic detailing meets editorial utility.",
+    image: "/assets/offforum-about/07-forum-menu.webp",
+    alt: "Clear engraved acrylic menu leaning beside warm wood paneling",
+    width: 1200,
+    height: 1800,
+  },
+];
 
 const ABOUT_PILLARS = [
   {
@@ -68,13 +103,6 @@ const ABOUT_PILLARS = [
   },
 ] as const;
 
-const METRICS = [
-  { to: 120, suffix: "+", label: "Projects Shipped" },
-  { to: 32, suffix: "", label: "Brands Scaled" },
-  { to: 4, suffix: "x", label: "Avg. ROAS Lift" },
-  { to: 98, suffix: "%", label: "Client Retention" },
-] as const;
-
 /**
  * Symmetric bell-curve weight matching the offforum.com/about diagonal ribbon ease
  * so cards swell prominently in the center and taper into crisp slivers at both ends.
@@ -82,41 +110,6 @@ const METRICS = [
 function bellWeight(p: number): number {
   const s = Math.sin(Math.max(0, Math.min(1, p)) * Math.PI);
   return Math.max(0.055, Math.pow(s, 1.85));
-}
-
-function Counter({ to, suffix = "" }: { to: number; suffix?: string }) {
-  const ref = useRef<HTMLSpanElement | null>(null);
-  const [val, setVal] = useState(0);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      ([e]) => {
-        if (!e.isIntersecting) return;
-        io.disconnect();
-        const start = performance.now();
-        const dur = 1500;
-        const tick = (t: number) => {
-          const p = Math.min(1, (t - start) / dur);
-          const eased = 1 - Math.pow(1 - p, 3);
-          setVal(Math.round(eased * to));
-          if (p < 1) requestAnimationFrame(tick);
-        };
-        requestAnimationFrame(tick);
-      },
-      { threshold: 0.35 },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, [to]);
-
-  return (
-    <span ref={ref}>
-      {val}
-      {suffix}
-    </span>
-  );
 }
 
 /**
@@ -132,19 +125,16 @@ export function AboutShowcase3D({ headingLevel = "h2" }: { headingLevel?: "h1" |
   const ribbonStageRef = useRef<HTMLDivElement | null>(null);
   const cardRefs = useRef<Array<HTMLDivElement | null>>([]);
   const innerRefs = useRef<Array<HTMLDivElement | null>>([]);
-  const metaRefs = useRef<Array<HTMLDivElement | null>>([]);
-  const parallaxWrapRef = useRef<HTMLDivElement | null>(null);
-  const parallaxImgRef = useRef<HTMLImageElement | null>(null);
 
   const animStateRef = useRef({
     idle: 0,
     scrollW: 0,
+    prevScrollP: 0,
     direction: 1,
-    pointerX: 0,
-    pointerY: 0,
     inView: true,
-    paused: false,
   });
+
+  const bellEaseRef = useRef<(t: number) => number>(bellWeight);
 
   const [focusedIndex, setFocusedIndex] = useState(3);
   const focusedIndexRef = useRef(3);
@@ -170,15 +160,16 @@ export function AboutShowcase3D({ headingLevel = "h2" }: { headingLevel?: "h1" |
       const stageH = stage.clientHeight;
       if (stageW <= 0 || stageH <= 0) return;
 
-      const { idle, scrollW, pointerX, pointerY } = animStateRef.current;
+      const { idle, scrollW } = animStateRef.current;
       const count = RIBBON_CARDS.length;
-      const cardBaseRatio = 1 / 3;
+      const cardBaseRatio = 5 / 12;
+      const easeFn = bellEaseRef.current;
 
       const items = RIBBON_CARDS.map((_, i) => {
         const base = (i + 0.5) / count;
-        const raw = base + (6 / 7) * (idle + scrollW);
+        const raw = base + ((count - 1) / count) * (idle + scrollW);
         const p = ((raw % 1) + 1) % 1;
-        const w = bellWeight(p);
+        const w = Math.max(0, easeFn(p));
         return { i, p, w };
       });
 
@@ -190,7 +181,7 @@ export function AboutShowcase3D({ headingLevel = "h2" }: { headingLevel?: "h1" |
       let peakW = -1;
 
       for (const item of items) {
-        const { i, p, w } = item;
+        const { i, w } = item;
         if (w > peakW) {
           peakW = w;
           peakIdx = i;
@@ -199,27 +190,21 @@ export function AboutShowcase3D({ headingLevel = "h2" }: { headingLevel?: "h1" |
         const share = w / sumW;
         const scale = share / cardBaseRatio;
         const x = cumShare * stageW;
-        const y = -cumShare * stageH + ((share * stageW * 1.25) / 3) * cumShare;
-
-        // 3D spatial depth & perspective angle along the arc
-        const z = (w - 0.32) * 110;
-        const rotY = (0.5 - p) * 26 + pointerX * 5.5;
-        const rotX = (p - 0.5) * -8 + pointerY * 3.5;
+        // aspect-4/5 => height = width * 1.25; step diagonally bottom-left to top-right
+        const cardH = share * stageW * 1.25;
+        const y = -cumShare * stageH + (cardH / 3) * cumShare;
 
         const cardEl = cardRefs.current[i];
         const innerEl = innerRefs.current[i];
-        const metaEl = metaRefs.current[i];
 
         if (cardEl) {
-          cardEl.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, ${z.toFixed(1)}px) rotateY(${rotY.toFixed(2)}deg) rotateX(${rotX.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
-          cardEl.style.zIndex = String(10 + Math.round(w * 45));
+          cardEl.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${scale.toFixed(5)})`;
+          cardEl.style.opacity = scale < 0.002 ? "0" : "1";
         }
         if (innerEl) {
-          innerEl.style.transform = "scale(1)";
-        }
-        if (metaEl) {
-          const metaAlpha = Math.max(0, Math.min(1, (w - 0.52) * 2.2));
-          metaEl.style.opacity = metaAlpha.toFixed(3);
+          // Inverse optical counter-zoom matching offforum.com/about
+          const innerScale = 1 + (1 - scale) * 0.7;
+          innerEl.style.transform = `scale(${innerScale.toFixed(5)})`;
         }
 
         cumShare += share;
@@ -245,84 +230,80 @@ export function AboutShowcase3D({ headingLevel = "h2" }: { headingLevel?: "h1" |
     let cleanupGsap: (() => void) | null = null;
     let tickerFn: (() => void) | null = null;
 
-    void Promise.all([import("gsap"), import("gsap/ScrollTrigger")]).then(
-      ([gsapModule, stModule]) => {
-        if (cancelled) return;
-        const gsap = gsapModule.gsap;
-        const ScrollTrigger = stModule.ScrollTrigger;
-        gsap.registerPlugin(ScrollTrigger);
+    void Promise.all([
+      import("gsap"),
+      import("gsap/ScrollTrigger"),
+      import("gsap/CustomEase"),
+    ]).then(([gsapModule, stModule, ceModule]) => {
+      if (cancelled) return;
+      const gsap = gsapModule.gsap;
+      const ScrollTrigger = stModule.ScrollTrigger;
+      const CustomEase = ceModule.CustomEase;
+      gsap.registerPlugin(ScrollTrigger, CustomEase);
 
-        const ctx = gsap.context(() => {
-          // Drop-in "About" title badge matching offforum.com/about
-          if (badgeRef.current) {
-            gsap.fromTo(
-              badgeRef.current,
-              { yPercent: -100, opacity: 0 },
-              {
-                yPercent: 0,
-                opacity: 1,
-                duration: 0.8,
-                ease: "power3.inOut",
-                scrollTrigger: {
-                  trigger: section,
-                  start: "top 85%",
-                  once: true,
-                },
+      bellEaseRef.current = CustomEase.create(
+        "aboutRibbonBell",
+        "M0,0 C0.5,0.4 0.4,1 0.5,1 0.6,1 0.5,0.4 1,0",
+      );
+      layoutRibbon();
+
+      const ctx = gsap.context(() => {
+        // Drop-in "About" title badge matching offforum.com/about
+        if (badgeRef.current) {
+          gsap.fromTo(
+            badgeRef.current,
+            { yPercent: -100, opacity: 0 },
+            {
+              yPercent: 0,
+              opacity: 1,
+              duration: 0.8,
+              ease: "power3.inOut",
+              scrollTrigger: {
+                trigger: section,
+                start: "top 85%",
+                once: true,
               },
-            );
-          }
-
-          // ScrollTrigger scrub driving the 7-card 3D diagonal ribbon
-          ScrollTrigger.create({
-            trigger: section,
-            endTrigger: stage,
-            start: "top bottom",
-            end: "bottom top",
-            scrub: true,
-            onUpdate: (self) => {
-              animStateRef.current.scrollW = self.progress * 1.15;
-              if (self.direction !== 0) {
-                animStateRef.current.direction = self.direction;
-              }
-              layoutRibbon();
             },
-          });
+          );
+        }
 
-          // Editorial feature image scroll parallax (scale 1.09 + yPercent scrub)
-          if (parallaxWrapRef.current && parallaxImgRef.current) {
-            gsap.fromTo(
-              parallaxImgRef.current,
-              { scale: 1.09, yPercent: -4 },
-              {
-                scale: 1.09,
-                yPercent: 4,
-                ease: "none",
-                scrollTrigger: {
-                  trigger: parallaxWrapRef.current,
-                  start: "top bottom",
-                  end: "bottom top",
-                  scrub: true,
-                },
-              },
-            );
-          }
-
-          // Subtle continuous idle drift synchronized with last scroll direction
-          tickerFn = () => {
+        // ScrollTrigger scrub driving forward & reverse diagonal chain
+        ScrollTrigger.create({
+          trigger: section,
+          endTrigger: stage,
+          start: headingLevel === "h1" ? "top top" : "top bottom",
+          end: "bottom top",
+          scrub: true,
+          invalidateOnRefresh: true,
+          onUpdate: (self) => {
             const st = animStateRef.current;
-            if (!st.inView || st.paused) return;
-            st.idle += 0.00052 * st.direction;
+            const delta = self.progress - st.prevScrollP;
+            if (delta > 0.0001) {
+              st.direction = 1;
+            } else if (delta < -0.0001) {
+              st.direction = -1;
+            }
+            st.prevScrollP = self.progress;
+            st.scrollW = self.progress;
             layoutRibbon();
-          };
-          gsap.ticker.add(tickerFn);
-        }, section);
+          },
+        });
 
-        cleanupGsap = () => {
-          if (tickerFn) gsap.ticker.remove(tickerFn);
-          ctx.revert();
+        // Continuous ambient drift matching last scroll direction (+1 forward / -1 reverse)
+        tickerFn = () => {
+          const st = animStateRef.current;
+          if (!st.inView) return;
+          st.idle += 0.00085 * st.direction;
+          layoutRibbon();
         };
-      },
-    );
+        gsap.ticker.add(tickerFn);
+      }, section);
+
+      cleanupGsap = () => {
+        if (tickerFn) gsap.ticker.remove(tickerFn);
+        ctx.revert();
+      };
+    });
 
     window.addEventListener("resize", layoutRibbon, { passive: true });
 
@@ -332,22 +313,7 @@ export function AboutShowcase3D({ headingLevel = "h2" }: { headingLevel?: "h1" |
       io.disconnect();
       cleanupGsap?.();
     };
-  }, []);
-
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType === "touch") return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-    const ny = -(((e.clientY - rect.top) / rect.height) * 2 - 1);
-    animStateRef.current.pointerX = Math.max(-1, Math.min(1, nx));
-    animStateRef.current.pointerY = Math.max(-1, Math.min(1, ny));
-  };
-
-  const handlePointerLeave = () => {
-    animStateRef.current.pointerX = 0;
-    animStateRef.current.pointerY = 0;
-    animStateRef.current.paused = false;
-  };
+  }, [headingLevel]);
 
   const activeCard = RIBBON_CARDS[focusedIndex] ?? RIBBON_CARDS[3];
 
@@ -355,7 +321,7 @@ export function AboutShowcase3D({ headingLevel = "h2" }: { headingLevel?: "h1" |
     <section
       id="about"
       ref={sectionRef}
-      className="relative overflow-x-clip bg-white py-16 text-[#0A0A0A] transition-colors duration-300 dark:bg-[#050507] dark:text-white md:py-24"
+      className="relative overflow-x-clip bg-white py-16 text-[#0A0A0A] transition-colors duration-300 dark:bg-black dark:text-white md:py-24"
     >
       {/* Subtle Theme-Locked Ambient Glow */}
       <div
@@ -387,22 +353,11 @@ export function AboutShowcase3D({ headingLevel = "h2" }: { headingLevel?: "h1" |
             performance media.
           </Heading>
 
-          {/* 3D Spatial Diagonal Image Ribbon (pulled cleanly up behind headline bottom) */}
-          <div
-            onPointerMove={handlePointerMove}
-            onPointerLeave={handlePointerLeave}
-            onPointerEnter={() => {
-              animStateRef.current.paused = true;
-            }}
-            className="relative z-0 mt-6 sm:-mt-4 md:-mt-10 lg:-mt-20 xl:-mt-28"
-          >
+          {/* Diagonal Edge-to-Edge Scroll Image Chain matching offforum.com/about */}
+          <div className="relative z-0 mt-6 sm:-mt-8 md:-mt-16 lg:-mt-28 xl:-mt-36">
             <div
               ref={ribbonStageRef}
-              className="relative aspect-[11/10] w-full sm:aspect-[16/11] lg:aspect-[11/9]"
-              style={{
-                perspective: "1450px",
-                transformStyle: "preserve-3d",
-              }}
+              className="relative aspect-[11/10] w-full"
             >
               {RIBBON_CARDS.map((card, idx) => (
                 <div
@@ -410,46 +365,23 @@ export function AboutShowcase3D({ headingLevel = "h2" }: { headingLevel?: "h1" |
                   ref={(el) => {
                     cardRefs.current[idx] = el;
                   }}
-                  className="group absolute bottom-0 left-0 aspect-[3/4.2] w-4/12 origin-bottom-left overflow-hidden rounded-xl border border-black/15 bg-[#FAFAFA] shadow-[0_26px_65px_-26px_rgba(10,10,10,0.28)] will-change-transform dark:border-white/15 dark:bg-[#0D0D10] dark:shadow-[0_28px_70px_-24px_rgba(0,0,0,0.85)]"
-                  style={{ transformStyle: "preserve-3d" }}
+                  className="absolute bottom-0 left-0 aspect-[4/5] w-5/12 origin-bottom-left overflow-hidden bg-[#FAFAFA] will-change-transform dark:bg-[#0D0D10]"
                 >
                   <div
                     ref={(el) => {
                       innerRefs.current[idx] = el;
                     }}
-                    className="relative h-full w-full origin-top will-change-transform"
+                    className="relative h-full w-full origin-center will-change-transform"
                   >
                     <img
                       src={card.image}
-                      alt={`${card.label} mobile portfolio showcase`}
-                      width={300}
-                      height={649}
-                      loading="eager"
+                      alt={card.alt}
+                      width={card.width}
+                      height={card.height}
+                      loading={headingLevel === "h1" ? "eager" : "lazy"}
                       decoding="async"
-                      className="block h-auto w-full"
+                      className="block h-full w-full object-cover"
                     />
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0A0A0A]/80 via-[#0A0A0A]/15 to-transparent"
-                    />
-                  </div>
-
-                  {/* Theme Crimson Accent Hairline & Focused Card Badge */}
-                  <div
-                    ref={(el) => {
-                      metaRefs.current[idx] = el;
-                    }}
-                    className="pointer-events-none absolute inset-x-0 bottom-0 p-3 text-white transition-opacity sm:p-5"
-                  >
-                    <div className="mb-2 h-[2px] w-8 bg-[#E30613]" />
-                    <div className="flex items-baseline justify-between gap-2">
-                      <span className="font-display text-sm uppercase tracking-tight sm:text-xl">
-                        {card.label}
-                      </span>
-                      <span className="text-[10px] font-bold tracking-[0.2em] text-[#F9232F] sm:text-xs">
-                        {card.num}
-                      </span>
-                    </div>
                   </div>
                 </div>
               ))}

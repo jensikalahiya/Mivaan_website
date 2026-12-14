@@ -1,5 +1,6 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
 import type { PortfolioSwipeCommand } from "@/components/three/PortfolioSwipeStage";
+import { StageLoader } from "@/components/ui/StageLoader";
 import { PORTFOLIO_GALLERY } from "@/lib/projects";
 
 const PortfolioSwipeStage = lazy(
@@ -47,7 +48,7 @@ export function PortfolioSwipeSection() {
     <section
       id="portfolio"
       ref={sectionRef}
-      className="relative overflow-hidden bg-white transition-colors duration-300 dark:bg-[#070709]"
+      className="relative overflow-hidden bg-white transition-colors duration-300 dark:bg-black"
     >
       {/* Subtle architectural vertical grid columns */}
       <div
@@ -73,7 +74,14 @@ export function PortfolioSwipeSection() {
 
         <div className="relative z-10">
           {stageMounted ? (
-            <Suspense fallback={<div className="h-[86svh] min-h-[580px] w-full" />}>
+            <Suspense
+              fallback={
+                <StageLoader
+                  label="Loading 3D portfolio"
+                  className="h-[86svh] min-h-[580px] w-full"
+                />
+              }
+            >
               <PortfolioSwipeStage
                 active={inView}
                 items={PORTFOLIO_GALLERY}

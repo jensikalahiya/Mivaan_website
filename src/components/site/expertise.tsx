@@ -102,7 +102,7 @@ export function ExpertiseSection({ headingLevel = "h2" }: { headingLevel?: "h1" 
   return (
     <section
       id="expertise"
-      className="relative overflow-hidden bg-white py-20 text-[#0A0A0A] transition-colors duration-300 dark:bg-[#0A0A0A] dark:text-white md:py-28"
+      className="relative overflow-hidden bg-white py-20 text-[#0A0A0A] transition-colors duration-300 dark:bg-black dark:text-white md:py-28"
     >
       <div className="page-shell relative z-10">
         {/* Section Intro */}
@@ -249,7 +249,7 @@ export function ExpertiseSection({ headingLevel = "h2" }: { headingLevel?: "h1" 
 
       {/* Bottom Keyword Marquee (#mots-expertise) */}
       <div
-        className="relative z-10 mt-14 overflow-hidden border-y border-black/10 bg-[#FAFAFA] py-5 transition-colors duration-300 dark:border-white/10 dark:bg-black md:mt-20"
+        className="relative z-10 mt-14 overflow-hidden py-5 md:mt-20"
         style={{
           maskImage:
             "linear-gradient(90deg, rgba(0,0,0,0) 2%, rgba(0,0,0,1) 14%, rgba(0,0,0,1) 86%, rgba(0,0,0,0) 98%)",

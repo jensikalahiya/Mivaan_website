@@ -1,5 +1,6 @@
 import { ArrowRight, Check, Star } from "lucide-react";
 import { Suspense, lazy, useEffect, useRef, useState } from "react";
+import { StageLoader } from "@/components/ui/StageLoader";
 import { Reveal, SiteLink } from "./chrome";
 
 const PricingCardsStage = lazy(
@@ -363,10 +364,19 @@ export function Pricing({ headingLevel = "h2" }: { headingLevel?: "h1" | "h2" })
 
         <div className="mx-auto mt-12 grid max-w-7xl items-center gap-8 py-4 md:mt-16 xl:grid-cols-[270px_1fr] xl:gap-8 xl:py-8">
           <div className="mx-auto w-full max-w-xs xl:sticky xl:top-28 xl:max-w-none">
-            {stageMounted && (
-              <Suspense fallback={null}>
+            {stageMounted ? (
+              <Suspense
+                fallback={
+                  <StageLoader
+                    label="Loading 3D host"
+                    className="h-[400px] w-full lg:h-[580px]"
+                  />
+                }
+              >
                 <PricingCardsStage active={inView} />
               </Suspense>
+            ) : (
+              <div className="h-[400px] w-full lg:h-[580px]" />
             )}
           </div>
 

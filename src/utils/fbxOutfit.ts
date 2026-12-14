@@ -1,6 +1,36 @@
 import * as THREE from "three";
 import { BRAND_HEX } from "@/styles/theme";
 
+const bodyColorCache = new WeakMap<THREE.BufferGeometry, Float32Array>();
+
+function getBodyVertexColors(sourceGeo: THREE.BufferGeometry): Float32Array {
+  const cached = bodyColorCache.get(sourceGeo);
+  if (cached) return cached;
+
+  const posAttr = sourceGeo.attributes.position;
+  const colors = new Float32Array(posAttr.count * 3);
+  const pantsCol = new THREE.Color("#18181D");
+  const teeCol = new THREE.Color("#25252B");
+  const skinCol = new THREE.Color("#E2B49A");
+
+  for (let i = 0; i < posAttr.count; i++) {
+    const vx = posAttr.getX(i);
+    const vy = posAttr.getY(i);
+    let c = skinCol;
+    if (vy < 88 && Math.abs(vx) < 28) {
+      c = pantsCol;
+    } else if (vy >= 88 && vy < 146 && Math.abs(vx) < 22) {
+      c = teeCol;
+    }
+    colors[i * 3] = c.r;
+    colors[i * 3 + 1] = c.g;
+    colors[i * 3 + 2] = c.b;
+  }
+
+  bodyColorCache.set(sourceGeo, colors);
+  return colors;
+}
+
 /**
  * Applies stylized brand-aligned PBR materials and bind-pose vertex trouser
  * coloring to Random_Agent Mixamo FBX characters whose external diffuse PNGs
@@ -65,26 +95,8 @@ export function applyCharacterOutfitMaterials(
       createdMaterials.push(mat);
     } else if (mesh.name.includes("Body")) {
       // Paint tailored trousers below Y=88cm, inner tee on upper torso, skin on face/neck/hands
+      const colors = getBodyVertexColors(mesh.geometry);
       const geo = mesh.geometry.clone();
-      const posAttr = geo.attributes.position;
-      const colors = new Float32Array(posAttr.count * 3);
-      const pantsCol = new THREE.Color("#18181D");
-      const teeCol = new THREE.Color("#25252B");
-      const skinCol = new THREE.Color("#E2B49A");
-
-      for (let i = 0; i < posAttr.count; i++) {
-        const vx = posAttr.getX(i);
-        const vy = posAttr.getY(i);
-        let c = skinCol;
-        if (vy < 88 && Math.abs(vx) < 28) {
-          c = pantsCol;
-        } else if (vy >= 88 && vy < 146 && Math.abs(vx) < 22) {
-          c = teeCol;
-        }
-        colors[i * 3] = c.r;
-        colors[i * 3 + 1] = c.g;
-        colors[i * 3 + 2] = c.b;
-      }
       geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
       mesh.geometry = geo;
       clonedGeometries.push(geo);

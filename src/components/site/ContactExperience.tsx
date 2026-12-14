@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { StudioNotebook } from "@/components/site/StudioNotebook";
+import { StageLoader } from "@/components/ui/StageLoader";
 
 const ContactPhoneStage = lazy(() => import("@/components/three/ContactPhoneStage"));
 
@@ -407,7 +408,14 @@ export function ContactExperience() {
             >
               {/* Center Seam: 3D Contact Character with Smartphone in Hand */}
               <div className="relative z-10 mx-auto w-full max-w-[300px] sm:max-w-[380px] lg:max-w-none">
-                <Suspense fallback={<div className="h-[245px] w-full sm:h-[360px] lg:h-[78svh]" />}>
+                <Suspense
+                  fallback={
+                    <StageLoader
+                      label="Loading 3D studio"
+                      className="h-[245px] w-full sm:h-[360px] lg:h-[78svh]"
+                    />
+                  }
+                >
                   <ContactPhoneStage
                     active={heroInView}
                     pulseSignal={pulseSignal}

@@ -10,14 +10,14 @@ import {
 import { ArrowUpRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-function FolderCornerFillet({ color }: { color: string }) {
+function FolderCornerFillet({ className }: { className?: string }) {
   return (
     <svg
       aria-hidden="true"
       viewBox="0 0 26 26"
-      className="h-[26px] w-[26px] shrink-0 rotate-180"
+      className={`h-[26px] w-[26px] shrink-0 rotate-180 fill-current ${className ?? ""}`}
     >
-      <path d="M 26 0 L 0 0 C 14.365 0 26 11.635 26 26 Z" fill={color} />
+      <path d="M 26 0 L 0 0 C 14.365 0 26 11.635 26 26 Z" />
     </svg>
   );
 }
@@ -26,10 +26,12 @@ function ProjectFolderCard({
   project,
   onSelect,
   compact = false,
+  eagerImages = false,
 }: {
   project: ProjectItem;
   onSelect: (project: ProjectItem) => void;
   compact?: boolean;
+  eagerImages?: boolean;
 }) {
   return (
     <article
@@ -60,6 +62,7 @@ function ProjectFolderCard({
           <img
             src={project.secondaryImage}
             alt=""
+            loading={eagerImages ? "eager" : "lazy"}
             decoding="async"
             className="h-full w-full object-cover opacity-85"
           />
@@ -70,6 +73,7 @@ function ProjectFolderCard({
           <img
             src={project.primaryImage}
             alt=""
+            loading={eagerImages ? "eager" : "lazy"}
             decoding="async"
             className="h-full w-full object-cover"
           />
@@ -81,32 +85,26 @@ function ProjectFolderCard({
       <div className="pointer-events-none absolute inset-0 z-10 flex flex-col">
         {/* Top tab row */}
         <div className="flex w-full items-end pt-2">
-          <div
-            className="relative flex h-[44px] w-[48%] items-center gap-2.5 rounded-tl-[22px] rounded-tr-[22px] px-5 sm:w-[38%] sm:px-7 lg:h-[52px] lg:w-[33%] lg:rounded-tl-[30px] lg:rounded-tr-[30px]"
-            style={{ backgroundColor: project.tabBg }}
-          >
-            <span className="font-display text-xs tracking-[0.18em] text-white/90 sm:text-sm">
+          <div className="relative flex h-[44px] w-[48%] items-center gap-2.5 rounded-tl-[22px] rounded-tr-[22px] border-l border-t border-black/10 bg-white px-5 transition-colors duration-300 dark:border-white/15 dark:bg-[#111111] sm:w-[38%] sm:px-7 lg:h-[52px] lg:w-[33%] lg:rounded-tl-[30px] lg:rounded-tr-[30px]">
+            <span className="font-display text-xs tracking-[0.18em] text-[#E30613] dark:text-[#F9232F] sm:text-sm">
               {project.num}
             </span>
-            <span className="h-1 w-1 rounded-full bg-white/60" />
-            <span className="truncate text-[10px] font-bold uppercase tracking-[0.18em] text-white/85 sm:text-xs">
+            <span className="h-1 w-1 rounded-full bg-black/30 dark:bg-white/60" />
+            <span className="truncate text-[10px] font-bold uppercase tracking-[0.18em] text-[#0A0A0A]/80 dark:text-white/85 sm:text-xs">
               {project.client}
             </span>
           </div>
           <div className="-ml-px mb-0 flex items-end">
-            <FolderCornerFillet color={project.folderFill} />
+            <FolderCornerFillet className="text-white transition-colors duration-300 dark:text-[#111111]" />
           </div>
         </div>
 
-        {/* Folder front face (solid gradient, zero runtime backdrop-blur for 60fps 3D scroll) */}
-        <div
-          className="relative flex-1 overflow-hidden rounded-b-[24px] rounded-tr-[24px] border border-white/20 shadow-[0_-14px_36px_-12px_rgba(0,0,0,0.85)] lg:rounded-b-[32px] lg:rounded-tr-[32px]"
-          style={{ background: project.folderBg }}
-        >
-          <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-white/45 via-white/20 to-transparent" />
+        {/* Folder front face (solid theme surface, zero runtime backdrop-blur for 60fps 3D scroll) */}
+        <div className="relative flex-1 overflow-hidden rounded-b-[24px] rounded-tr-[24px] border border-black/10 bg-gradient-to-br from-white via-[#F7F7F7] to-[#EFEFEF] shadow-[0_-14px_36px_-12px_rgba(0,0,0,0.12)] transition-colors duration-300 dark:border-white/15 dark:bg-gradient-to-br dark:from-[#141414] dark:via-[#0E0E0E] dark:to-[#080808] dark:shadow-[0_-14px_36px_-12px_rgba(0,0,0,0.85)] lg:rounded-b-[32px] lg:rounded-tr-[32px]">
+          <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-black/10 via-black/5 to-transparent dark:from-white/35 dark:via-white/15 dark:to-transparent" />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_90%_90%,rgba(0,0,0,0.38),transparent_55%)]"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_90%_90%,rgba(0,0,0,0.04),transparent_55%)] dark:bg-[radial-gradient(circle_at_90%_90%,rgba(227,6,19,0.12),transparent_55%)]"
           />
         </div>
       </div>
@@ -119,30 +117,47 @@ function ProjectFolderCard({
             : "px-8 pb-10 pt-[92px] lg:px-14 lg:pb-12 lg:pt-[108px]"
         }`}
       >
-        <div className="max-w-2xl">
-          <h3
-            className={`font-display text-white text-balance transition-transform duration-300 group-hover:translate-x-1 ${
-              compact
-                ? "text-2xl sm:text-4xl"
-                : "text-3xl lg:text-5xl xl:text-[3.35rem]"
-            }`}
-          >
-            {project.title}
-          </h3>
+        <div className="grid items-center gap-6 lg:grid-cols-[1.1fr_0.9fr] lg:gap-10">
+          <div className="max-w-2xl">
+            <h3
+              className={`font-display text-[#0A0A0A] text-balance transition-transform duration-300 group-hover:translate-x-1 dark:text-white ${
+                compact
+                  ? "text-2xl sm:text-4xl"
+                  : "text-3xl lg:text-5xl xl:text-[3.35rem]"
+              }`}
+            >
+              {project.title}
+            </h3>
 
-          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-white/90 sm:mt-5 sm:text-sm">
-            <span className="font-medium">{project.client}</span>
-            <span aria-hidden className="h-3.5 w-px bg-white/40" />
-            <span className="text-white/85">{project.period}</span>
-            <span aria-hidden className="h-3.5 w-px bg-white/40" />
-            <span className="rounded-full bg-black/25 px-3 py-0.5 text-[11px] font-medium uppercase tracking-[0.12em] text-white/95">
-              {project.metric}
-            </span>
+            <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-neutral-700 dark:text-white/90 sm:mt-5 sm:text-sm">
+              <span className="font-medium text-[#0A0A0A] dark:text-white">{project.client}</span>
+              <span aria-hidden className="h-3.5 w-px bg-black/20 dark:bg-white/40" />
+              <span className="text-neutral-600 dark:text-white/85">{project.period}</span>
+              <span aria-hidden className="h-3.5 w-px bg-black/20 dark:bg-white/40" />
+              <span className="rounded-full bg-black/[0.06] px-3 py-0.5 text-[11px] font-medium uppercase tracking-[0.12em] text-[#0A0A0A] dark:bg-white/10 dark:text-white/95">
+                {project.metric}
+              </span>
+            </div>
+
+            <p className="mt-4 max-w-xl text-sm leading-relaxed text-neutral-600 dark:text-white/85 sm:text-base">
+              {project.summary}
+            </p>
           </div>
 
-          <p className="mt-4 max-w-xl text-sm leading-relaxed text-white/85 sm:text-base">
-            {project.summary}
-          </p>
+          {!compact && (
+            <div className="hidden lg:block">
+              <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-black/10 bg-black/5 shadow-xl transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-1 group-hover:scale-[1.015] dark:border-white/15 dark:bg-black/40">
+                <img
+                  src={project.primaryImage}
+                  alt={`${project.title} preview`}
+                  loading={eagerImages ? "eager" : "lazy"}
+                  decoding="async"
+                  className="h-full w-full object-cover object-top"
+                />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent" />
+              </div>
+            </div>
+          )}
         </div>
 
         <div className="mt-8 flex flex-wrap items-end justify-between gap-4">
@@ -150,14 +165,14 @@ function ProjectFolderCard({
             {project.tags.map((tag) => (
               <span
                 key={tag}
-                className="border border-white/30 bg-black/15 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.09em] text-white sm:px-3.5 sm:py-2 sm:text-xs"
+                className="border border-black/15 bg-black/[0.04] px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.09em] text-[#0A0A0A] dark:border-white/25 dark:bg-white/[0.06] dark:text-white sm:px-3.5 sm:py-2 sm:text-xs"
               >
                 {tag}
               </span>
             ))}
           </div>
 
-          <span className="inline-flex items-center gap-3 border border-white/35 bg-black/25 px-4 py-2.5 text-xs font-medium text-white transition-colors duration-300 group-hover:border-white group-hover:bg-white group-hover:text-black sm:px-5 sm:py-3 sm:text-sm">
+          <span className="inline-flex items-center gap-3 border border-black/20 bg-black/[0.04] px-4 py-2.5 text-xs font-medium text-[#0A0A0A] transition-colors duration-300 group-hover:border-[#0A0A0A] group-hover:bg-[#0A0A0A] group-hover:text-white dark:border-white/35 dark:bg-white/[0.06] dark:text-white dark:group-hover:border-white dark:group-hover:bg-white dark:group-hover:text-black sm:px-5 sm:py-3 sm:text-sm">
             View project
             <ArrowUpRight
               className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
@@ -441,6 +456,7 @@ export function ProjectsShowcase({ headingLevel = "h2" }: { headingLevel?: "h1" 
                 <ProjectFolderCard
                   project={project}
                   onSelect={setSelectedProject}
+                  eagerImages={index < 2}
                 />
               </div>
             ))}
@@ -448,12 +464,13 @@ export function ProjectsShowcase({ headingLevel = "h2" }: { headingLevel?: "h1" 
 
           {/* Mobile / Tablet: vertical stack of folder cards */}
           <div className="mt-10 grid gap-6 lg:hidden">
-            {PROJECTS.map((project) => (
+            {PROJECTS.map((project, index) => (
               <ProjectFolderCard
                 key={project.id}
                 project={project}
                 onSelect={setSelectedProject}
                 compact
+                eagerImages={index < 2}
               />
             ))}
           </div>
@@ -483,7 +500,7 @@ export function ProjectsShowcase({ headingLevel = "h2" }: { headingLevel?: "h1" 
                 <img
                   src={selectedProject.primaryImage}
                   alt={selectedProject.title}
-                  className="h-full w-full object-cover"
+                  className="h-full w-full object-cover object-top"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent" />
                 <div className="absolute left-6 top-5 flex items-center gap-2 rounded-full border border-[#E30613]/40 bg-black/85 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-[#F9232F]">

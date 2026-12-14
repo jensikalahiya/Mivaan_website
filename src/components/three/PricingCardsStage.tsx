@@ -1,5 +1,5 @@
 import { Environment, Lightformer } from "@react-three/drei";
-import { Canvas, useFrame, useLoader } from "@react-three/fiber";
+import { Canvas, useFrame } from "@react-three/fiber";
 import {
   Component,
   Suspense,
@@ -11,9 +11,10 @@ import {
   useState,
 } from "react";
 import * as THREE from "three";
-import { FBXLoader } from "three/examples/jsm/loaders/FBXLoader.js";
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
+import { StageLoader } from "@/components/ui/StageLoader";
 import { useDeviceProfile } from "@/hooks/useDeviceProfile";
+import { useCachedFBXList } from "@/lib/modelCache";
 import { BRAND_HEX } from "@/styles/theme";
 import { applyCharacterOutfitMaterials } from "@/utils/fbxOutfit";
 
@@ -157,19 +158,23 @@ function CashBundle({
  * 2) Smoothly crossfades into celebratory jump (`joyful.fbx`, happy to pay!),
  * 3) Loops seamlessly back (or triggers joyful celebration immediately on click).
  */
+const PRICING_MODEL_URLS = [
+  "/assets/models/count.fbx",
+  "/assets/models/joyful.fbx",
+] as const;
+
 function CardsHostCharacter({
   reducedMotion,
   pointerRef,
   celebrateCount,
+  onReady,
 }: {
   reducedMotion: boolean;
   pointerRef: React.MutableRefObject<{ x: number; y: number }>;
   celebrateCount: number;
+  onReady?: () => void;
 }) {
-  const [countRaw, joyfulRaw] = useLoader(FBXLoader, [
-    "/assets/models/count.fbx",
-    "/assets/models/joyful.fbx",
-  ]);
+  const [countRaw, joyfulRaw] = useCachedFBXList(PRICING_MODEL_URLS);
   const rootGroupRef = useRef<THREE.Group | null>(null);
   const leftCashRef = useRef<THREE.Group | null>(null);
   const rightCashRef = useRef<THREE.Group | null>(null);
@@ -178,6 +183,8 @@ function CardsHostCharacter({
     right: THREE.Object3D | null;
   }>({ left: null, right: null });
   const mixerRef = useRef<THREE.AnimationMixer | null>(null);
+  const onReadyRef = useRef(onReady);
+  onReadyRef.current = onReady;
   const actionsRef = useRef<{
     cards: THREE.AnimationAction | null;
     joyful: THREE.AnimationAction | null;
@@ -267,6 +274,7 @@ function CardsHostCharacter({
     };
 
     mixer.addEventListener("finished", onFinished);
+    onReadyRef.current?.();
 
     return () => {
       mixer.removeEventListener("finished", onFinished);
@@ -357,6 +365,7 @@ function CardsHostCharacter({
 export default function PricingCardsStage({ active = true }: { active?: boolean }) {
   const { isLowTier, prefersReducedMotion } = useDeviceProfile();
   const [hiddenTab, setHiddenTab] = useState(false);
+  const [ready, setReady] = useState(false);
   const [celebrateCount, setCelebrateCount] = useState(0);
   const pointerRef = useRef({ x: 0, y: 0 });
 
@@ -382,6 +391,12 @@ export default function PricingCardsStage({ active = true }: { active?: boolean 
         }}
         className="relative h-[400px] w-full cursor-pointer lg:h-[580px]"
       >
+        {!ready && (
+          <StageLoader
+            label="Loading 3D host"
+            className="pointer-events-none absolute inset-0 z-10"
+          />
+        )}
         <Canvas
           dpr={isLowTier ? 1 : [1, 1.25]}
           frameloop={
@@ -430,6 +445,7 @@ export default function PricingCardsStage({ active = true }: { active?: boolean 
               reducedMotion={prefersReducedMotion}
               pointerRef={pointerRef}
               celebrateCount={celebrateCount}
+              onReady={() => setReady(true)}
             />
           </Suspense>
         </Canvas>

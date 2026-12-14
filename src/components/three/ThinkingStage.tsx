@@ -1,5 +1,5 @@
 import { Environment, Lightformer } from "@react-three/drei";
-import { Canvas, useFrame, useLoader } from "@react-three/fiber";
+import { Canvas, useFrame } from "@react-three/fiber";
 import {
   Component,
   Suspense,
@@ -11,9 +11,9 @@ import {
   useState,
 } from "react";
 import * as THREE from "three";
-import { FBXLoader } from "three/examples/jsm/loaders/FBXLoader.js";
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { useDeviceProfile } from "@/hooks/useDeviceProfile";
+import { useCachedFBX } from "@/lib/modelCache";
 import { BRAND_HEX } from "@/styles/theme";
 import { applyCharacterOutfitMaterials } from "@/utils/fbxOutfit";
 
@@ -45,7 +45,7 @@ function ThinkingCharacter({
   reducedMotion: boolean;
   pointerRef: React.MutableRefObject<{ x: number; y: number }>;
 }) {
-  const fbxRaw = useLoader(FBXLoader, "/assets/models/thinking.fbx");
+  const fbxRaw = useCachedFBX("/assets/models/thinking.fbx");
   const groupRef = useRef<THREE.Group | null>(null);
   const mixerRef = useRef<THREE.AnimationMixer | null>(null);
 

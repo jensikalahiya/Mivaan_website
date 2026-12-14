@@ -1,5 +1,5 @@
 import { Environment, Lightformer } from "@react-three/drei";
-import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import {
   Component,
   Suspense,
@@ -12,9 +12,9 @@ import {
   useState,
 } from "react";
 import * as THREE from "three";
-import { FBXLoader } from "three/examples/jsm/loaders/FBXLoader.js";
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { useDeviceProfile } from "@/hooks/useDeviceProfile";
+import { useCachedFBX } from "@/lib/modelCache";
 import { BRAND_HEX } from "@/styles/theme";
 
 class FooterStageErrorBoundary extends Component<
@@ -41,7 +41,7 @@ function LayingCharacterModel({
   pointerRef: MutableRefObject<{ x: number; y: number }>;
   reducedMotion: boolean;
 }) {
-  const fbxRaw = useLoader(FBXLoader, "/assets/models/laying.fbx");
+  const fbxRaw = useCachedFBX("/assets/models/laying.fbx");
   const { camera, size } = useThree();
   const groupRef = useRef<THREE.Group | null>(null);
   const snappedRef = useRef(false);

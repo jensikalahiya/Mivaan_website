@@ -11,11 +11,9 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { Suspense, lazy, useEffect, useRef, useState, type ReactNode } from "react";
+import { StageLoader } from "@/components/ui/StageLoader";
 import { useTheme } from "@/lib/theme-context";
 
-const FooterLayingStage = lazy(
-  () => import("@/components/three/FooterLayingStage"),
-);
 const ContactPhoneStage = lazy(
   () => import("@/components/three/ContactPhoneStage"),
 );
@@ -367,7 +365,7 @@ export function Contact({ headingLevel = "h2" }: { headingLevel?: "h1" | "h2" })
     <section
       id="contact"
       ref={sectionRef}
-      className="relative overflow-hidden bg-white py-16 transition-colors duration-300 dark:bg-[#0A0A0A] md:py-28"
+      className="relative overflow-hidden bg-white py-16 transition-colors duration-300 dark:bg-black md:py-28"
     >
       <div
         aria-hidden
@@ -427,10 +425,19 @@ export function Contact({ headingLevel = "h2" }: { headingLevel?: "h1" | "h2" })
           </div>
 
           <div className="mx-auto w-full max-w-xs lg:max-w-none">
-            {stageMounted && (
-              <Suspense fallback={null}>
+            {stageMounted ? (
+              <Suspense
+                fallback={
+                  <StageLoader
+                    label="Loading 3D studio"
+                    className="h-[420px] w-full sm:h-[500px] lg:h-[620px]"
+                  />
+                }
+              >
                 <ContactPhoneStage active={inView} />
               </Suspense>
+            ) : (
+              <div className="h-[420px] w-full sm:h-[500px] lg:h-[620px]" />
             )}
           </div>
 
@@ -557,7 +564,7 @@ export function Footer() {
   ];
 
   return (
-    <footer className="relative overflow-hidden border-t border-black/10 bg-white pb-24 pt-14 transition-colors duration-300 dark:border-white/10 dark:bg-black md:pb-28 md:pt-20">
+    <footer className="relative overflow-hidden bg-white pb-24 pt-14 transition-colors duration-300 dark:bg-black md:pb-28 md:pt-20">
       <div className="page-shell">
 
         <div className="grid gap-12 border-b border-black/10 pb-12 dark:border-white/10 sm:grid-cols-2 lg:grid-cols-[1.45fr_0.8fr_1.45fr_0.7fr] lg:gap-12">

@@ -1,5 +1,5 @@
 import { Environment, Lightformer } from "@react-three/drei";
-import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import {
   Component,
   Suspense,
@@ -12,10 +12,12 @@ import {
   useState,
 } from "react";
 import * as THREE from "three";
-import { FBXLoader } from "three/examples/jsm/loaders/FBXLoader.js";
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
+import { StageLoader } from "@/components/ui/StageLoader";
 import { useDeviceProfile } from "@/hooks/useDeviceProfile";
+import { useCachedFBXList } from "@/lib/modelCache";
 import { BRAND_HEX } from "@/styles/theme";
+import { createHandsOnWaistClip, stabilizeClipHipsXZ } from "@/utils/fbxClips";
 import { applyCharacterOutfitMaterials } from "@/utils/fbxOutfit";
 
 export interface PushScrollState {
@@ -210,37 +212,55 @@ function StudioWorkstationDesk({
   );
 }
 
+const PUSH_PHASE_END = 0.62;
+const DUST_PHASE_START = 0.68;
+
 /**
- * Loads /assets/models/push.fbx, reads live left/right hand bone world positions
- * every frame so the desk edge locks cleanly against his palms with zero clipping
- * or snap-back, while a steady camera watches him push the desk into frame center.
+ * Loads `/assets/models/Model.fbx`, `/assets/models/push.fbx`, and `/assets/models/Standing Greeting.fbx`:
+ *  - Scroll `0.00 -> 0.62`: `Model.fbx` pushes `StudioWorkstationDesk` left -> center
+ *    with `Middle1` palms locked flush against the desk's left edge.
+ *  - Scroll `0.62 -> 1.00`: Desk stays planted at settled center while `Model.fbx`
+ *    straightens up, turns toward viewer, and briskly dusts off both hands.
  */
+const PUSH_MODEL_URLS = [
+  "/assets/models/Model.fbx",
+  "/assets/models/push.fbx",
+  "/assets/models/Standing Greeting.fbx",
+] as const;
+
 function PushCharacterAndDesk({
   scrollRef,
-  lowDetail,
+  onReady,
 }: {
   scrollRef: MutableRefObject<PushScrollState>;
-  lowDetail: boolean;
+  onReady?: () => void;
 }) {
-  const fbxRaw = useLoader(FBXLoader, "/assets/models/push.fbx");
+  const [modelRaw, pushRaw, standRaw] = useCachedFBXList(PUSH_MODEL_URLS);
   const monitorTexture = useMemo(() => createDeskMonitorTexture(), []);
 
   const stageRef = useRef<THREE.Group | null>(null);
   const rigRef = useRef<THREE.Group | null>(null);
   const deskRef = useRef<THREE.Group | null>(null);
   const mixerRef = useRef<THREE.AnimationMixer | null>(null);
+  const pushActionRef = useRef<THREE.AnimationAction | null>(null);
+  const dustActionRef = useRef<THREE.AnimationAction | null>(null);
   const handBonesRef = useRef<{
     left: THREE.Object3D | null;
     right: THREE.Object3D | null;
   }>({ left: null, right: null });
-  const clipDurationRef = useRef(2.6);
-  const currentTimeRef = useRef(0);
+
+  const pushDurationRef = useRef(2.58);
+  const dustDurationRef = useRef(2.04);
+  const dustTriggeredRef = useRef(false);
+  // Precomputed forward reach at end of push so desk position is deterministic even on rapid scroll jumps
+  const pushEndOffsetRef = useRef({ palmZ: 1.38, hipsZ: 0.7 });
   const smoothProgressRef = useRef(0);
+  const onReadyRef = useRef(onReady);
+  onReadyRef.current = onReady;
   const { camera, size } = useThree();
 
   const characterScene = useMemo(() => {
-    const cloned = cloneSkinned(fbxRaw);
-    // Normalize in standalone local space before React mounts under stageRef/rigRef
+    const cloned = cloneSkinned(modelRaw);
     cloned.scale.setScalar(1);
     cloned.position.set(0, 0, 0);
     cloned.rotation.set(0, 0, 0);
@@ -256,7 +276,7 @@ function PushCharacterAndDesk({
     cloned.position.set(0, -scaledBox.min.y, 0);
     cloned.updateMatrixWorld(true);
     return cloned;
-  }, [fbxRaw]);
+  }, [modelRaw]);
 
   useEffect(() => {
     return () => {
@@ -270,39 +290,106 @@ function PushCharacterAndDesk({
       BRAND_HEX.red800,
     );
 
-    let leftPalm: THREE.Object3D | null = null;
-    let rightPalm: THREE.Object3D | null = null;
-    let leftWrist: THREE.Object3D | null = null;
-    let rightWrist: THREE.Object3D | null = null;
+    const found: {
+      leftPalm: THREE.Object3D | null;
+      rightPalm: THREE.Object3D | null;
+      leftWrist: THREE.Object3D | null;
+      rightWrist: THREE.Object3D | null;
+      hips: THREE.Object3D | null;
+    } = {
+      leftPalm: null,
+      rightPalm: null,
+      leftWrist: null,
+      rightWrist: null,
+      hips: null,
+    };
 
     characterScene.traverse((obj) => {
-      if (/lefthandmiddle1$/i.test(obj.name)) leftPalm = obj;
-      if (/righthandmiddle1$/i.test(obj.name)) rightPalm = obj;
-      if (/lefthand$/i.test(obj.name)) leftWrist = obj;
-      if (/righthand$/i.test(obj.name)) rightWrist = obj;
+      if (/lefthandmiddle1$/i.test(obj.name)) found.leftPalm = obj;
+      if (/righthandmiddle1$/i.test(obj.name)) found.rightPalm = obj;
+      if (/lefthand$/i.test(obj.name)) found.leftWrist = obj;
+      if (/righthand$/i.test(obj.name)) found.rightWrist = obj;
+      if (/hips$/i.test(obj.name)) found.hips = obj;
     });
-    handBonesRef.current = {
-      left: leftPalm ?? leftWrist,
-      right: rightPalm ?? rightWrist,
-    };
+
+    const palmL = found.leftPalm ?? found.leftWrist;
+    const palmR = found.rightPalm ?? found.rightWrist;
+    const hipsNode = found.hips;
+    handBonesRef.current = { left: palmL, right: palmR };
 
     const mixer = new THREE.AnimationMixer(characterScene);
     mixerRef.current = mixer;
 
-    const clip = fbxRaw.animations?.[0];
-    if (clip) {
-      clipDurationRef.current = Math.max(0.2, clip.duration);
-      const action = mixer.clipAction(clip);
-      action.play();
-      mixer.setTime(0);
+    const rawPushClip =
+      pushRaw.animations?.find((a) => a.duration > 0.1) ?? pushRaw.animations?.[0];
+    const rawStandClip =
+      standRaw.animations?.find((a) => a.duration > 0.1) ?? standRaw.animations?.[0];
+
+    let pushAction: THREE.AnimationAction | null = null;
+    let dustAction: THREE.AnimationAction | null = null;
+
+    if (rawPushClip) {
+      const stablePush = stabilizeClipHipsXZ(rawPushClip, "deskPushClip", true);
+      pushDurationRef.current = Math.max(0.2, stablePush.duration);
+      pushAction = mixer.clipAction(stablePush);
+      pushAction.play();
+      pushAction.paused = true;
+      pushAction.setEffectiveWeight(1);
+
+      // Measure exact push end-of-stride palm & hips forward (+Z) reach in `rigRef` local space
+      pushAction.time = pushDurationRef.current * 0.7;
+      mixer.update(0);
+      const measureParent = rigRef.current ?? characterScene;
+      measureParent.updateMatrixWorld(true);
+      const lVec = new THREE.Vector3();
+      const rVec = new THREE.Vector3();
+      const hVec = new THREE.Vector3();
+      if (palmL) {
+        palmL.getWorldPosition(lVec);
+        measureParent.worldToLocal(lVec);
+      }
+      if (palmR) {
+        palmR.getWorldPosition(rVec);
+        measureParent.worldToLocal(rVec);
+      }
+      if (hipsNode) {
+        hipsNode.getWorldPosition(hVec);
+        measureParent.worldToLocal(hVec);
+      }
+      pushEndOffsetRef.current = {
+        palmZ: Math.max(lVec.z, rVec.z),
+        hipsZ: hVec.z,
+      };
     }
+
+    if (rawStandClip) {
+      const waistClip = createHandsOnWaistClip(rawStandClip, characterScene, "handsOnWaist");
+      dustDurationRef.current = Math.max(0.2, waistClip.duration);
+      dustAction = mixer.clipAction(waistClip);
+      dustAction.setLoop(THREE.LoopOnce, 1);
+      dustAction.clampWhenFinished = true;
+      dustAction.play();
+      dustAction.paused = true;
+      dustAction.setEffectiveWeight(0);
+    }
+
+    pushActionRef.current = pushAction;
+    dustActionRef.current = dustAction;
+
+    if (pushAction) {
+      pushAction.time = 0;
+    }
+    mixer.update(0);
+    onReadyRef.current?.();
 
     return () => {
       mixer.stopAllAction();
       mixerRef.current = null;
+      pushActionRef.current = null;
+      dustActionRef.current = null;
       disposeOutfit();
     };
-  }, [characterScene, fbxRaw]);
+  }, [characterScene, pushRaw, standRaw]);
 
   const tmpVecL = useMemo(() => new THREE.Vector3(), []);
   const tmpVecR = useMemo(() => new THREE.Vector3(), []);
@@ -317,68 +404,108 @@ function PushCharacterAndDesk({
     );
     const p = smoothProgressRef.current;
 
-    // 1. Scrub ONLY the continuous forward-push stride [0 .. 0.70] so Mixamo doesn't snap back
+    const pushT = THREE.MathUtils.clamp(p / PUSH_PHASE_END, 0, 1);
+    const turnT = THREE.MathUtils.smoothstep(p, PUSH_PHASE_END, DUST_PHASE_START + 0.04);
+
+    // 1. Scrub Push stride during Push phase, then play continuous real-time two-hand dusting after table settles
     if (mixerRef.current) {
-      const desiredTime = p * clipDurationRef.current * 0.7;
-      currentTimeRef.current = THREE.MathUtils.lerp(
-        currentTimeRef.current,
-        desiredTime,
-        Math.min(1, dt * 10),
-      );
-      mixerRef.current.setTime(currentTimeRef.current);
+      if (pushActionRef.current) {
+        pushActionRef.current.setEffectiveWeight(1 - turnT);
+        pushActionRef.current.time = pushT * pushDurationRef.current * 0.7;
+      }
+      if (dustActionRef.current) {
+        dustActionRef.current.setEffectiveWeight(turnT);
+        if (turnT > 0.02) {
+          if (!dustTriggeredRef.current) {
+            dustTriggeredRef.current = true;
+            dustActionRef.current.reset();
+            dustActionRef.current.time = 0;
+          }
+          dustActionRef.current.paused = false;
+          mixerRef.current.update(dt * 0.95);
+        } else {
+          dustTriggeredRef.current = false;
+          dustActionRef.current.paused = true;
+          dustActionRef.current.time = 0;
+          mixerRef.current.update(0);
+        }
+      } else {
+        mixerRef.current.update(0);
+      }
     }
 
     const aspect = size.width / Math.max(1, size.height);
     const wideFactor = Math.min(1, Math.max(0, (aspect - 0.65) / 0.85));
+    const startX = THREE.MathUtils.lerp(-1.25, -1.72, wideFactor);
+    const endX = THREE.MathUtils.lerp(-1.12, -0.92, wideFactor);
+    const settledHipsX = endX + pushEndOffsetRef.current.hipsZ - 0.18;
 
-    // 2. Slide character smoothly left -> center across stage
+    // 2. Slide character right during Push, then release step-back & pivot toward camera to dust hands
     if (rigRef.current) {
-      const startX = THREE.MathUtils.lerp(-1.25, -1.72, wideFactor);
-      const endX = THREE.MathUtils.lerp(-1.12, -0.92, wideFactor);
-      rigRef.current.position.x = THREE.MathUtils.lerp(startX, endX, p);
+      const pushSlideX = THREE.MathUtils.lerp(startX, endX, pushT);
+      rigRef.current.position.x = THREE.MathUtils.lerp(pushSlideX, settledHipsX, turnT);
+      rigRef.current.rotation.y = THREE.MathUtils.lerp(Math.PI / 2, 0.36, turnT);
     }
 
-    // 3. Flush stage world matrices then lock desk edge cleanly against pushing palms
+    // 3. Keep desk flush against pushing palms while pushing, then swipe right & disappear once push stops
     if (stageRef.current) {
       stageRef.current.updateMatrixWorld(true);
     }
     if (deskRef.current && stageRef.current) {
-      const { left, right } = handBonesRef.current;
-      let palmX = (rigRef.current?.position.x ?? -1.2) + 0.85;
-      if (left && right) {
-        left.getWorldPosition(tmpVecL);
-        right.getWorldPosition(tmpVecR);
-        stageRef.current.worldToLocal(tmpVecL);
-        stageRef.current.worldToLocal(tmpVecR);
-        palmX = Math.max(tmpVecL.x, tmpVecR.x);
+      const settledDeskX = endX + pushEndOffsetRef.current.palmZ + 0.76;
+      const swipeT = THREE.MathUtils.clamp(
+        (p - PUSH_PHASE_END) / 0.24,
+        0,
+        1,
+      );
+      const swipeEase = swipeT * swipeT;
+      const swipeOffRightX = settledDeskX + THREE.MathUtils.lerp(4.6, 6.8, wideFactor);
+
+      if (p <= PUSH_PHASE_END) {
+        deskRef.current.visible = true;
+        const { left, right } = handBonesRef.current;
+        let palmX = (rigRef.current?.position.x ?? -1.2) + 0.85;
+        if (left && right) {
+          left.getWorldPosition(tmpVecL);
+          right.getWorldPosition(tmpVecR);
+          stageRef.current.worldToLocal(tmpVecL);
+          stageRef.current.worldToLocal(tmpVecR);
+          palmX = Math.max(tmpVecL.x, tmpVecR.x);
+        }
+        deskRef.current.position.x = palmX + 0.76;
+      } else {
+        deskRef.current.position.x = THREE.MathUtils.lerp(
+          settledDeskX,
+          swipeOffRightX,
+          swipeEase,
+        );
+        deskRef.current.visible = swipeT < 0.99;
       }
-      // Desk half-width is 0.75; +0.76 seats the left edge flush against Middle1 palms
-      deskRef.current.position.x = palmX + 0.76;
       deskRef.current.updateMatrixWorld(true);
     }
 
-    // 4. Keep camera distance responsive to viewport aspect so full character + desk fit on every display
+    // 4. Keep camera distance responsive to viewport aspect so full character + desk fit cleanly
     const { pointerX, pointerY } = scrollRef.current;
     const tanHalfFov = Math.tan(THREE.MathUtils.degToRad(21));
     const requiredHalfW = THREE.MathUtils.lerp(1.98, 2.2, wideFactor);
     const camX = 0.06 + pointerX * 0.22;
-    const camY = 0.56 + pointerY * 0.14;
+    const camY = 0.52 + pointerY * 0.14;
     const camZ = Math.max(4.45, requiredHalfW / (tanHalfFov * Math.max(0.35, aspect)));
 
     camera.position.x = THREE.MathUtils.lerp(camera.position.x, camX, dt * 3.5);
     camera.position.y = THREE.MathUtils.lerp(camera.position.y, camY, dt * 3.5);
     camera.position.z = THREE.MathUtils.lerp(camera.position.z, camZ, dt * 3.5);
-    camera.lookAt(0.05, 0.15, 0);
+    camera.lookAt(0.05, 0.24, 0);
   });
 
   return (
-    <group ref={stageRef} position={[0, -0.92, 0]}>
-      {/* Character facing +X pushing the desk */}
+    <group ref={stageRef} position={[0, -1.04, 0]}>
+      {/* Character facing +X pushing desk, then turning toward camera to dust hands off */}
       <group ref={rigRef} position={[-1.95, 0, 0]} rotation={[0, Math.PI / 2, 0]}>
         <primitive object={characterScene} />
       </group>
 
-      {/* Studio Workstation Desk locked cleanly to his pushing palms */}
+      {/* Studio Workstation Desk locked cleanly to pushing palms then anchored in frame center */}
       <group ref={deskRef} position={[-0.35, 0, 0]}>
         <StudioWorkstationDesk monitorTexture={monitorTexture} />
       </group>
@@ -404,8 +531,9 @@ export default function PushDeskStage({
   scrollRef: MutableRefObject<PushScrollState>;
   active: boolean;
 }) {
-  const { isMobile, isLowTier, prefersReducedMotion } = useDeviceProfile();
+  const { isLowTier, prefersReducedMotion } = useDeviceProfile();
   const [hiddenTab, setHiddenTab] = useState(false);
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     const onVisibility = () => setHiddenTab(document.visibilityState === "hidden");
@@ -419,6 +547,12 @@ export default function PushDeskStage({
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-[2] overflow-hidden"
       >
+        {!ready && (
+          <StageLoader
+            label="Loading 3D studio"
+            className="pointer-events-none absolute inset-0 z-10"
+          />
+        )}
         <Canvas
           shadows
           dpr={[1, 1.5]}
@@ -472,7 +606,7 @@ export default function PushDeskStage({
           <Suspense fallback={null}>
             <PushCharacterAndDesk
               scrollRef={scrollRef}
-              lowDetail={isMobile || isLowTier}
+              onReady={() => setReady(true)}
             />
           </Suspense>
         </Canvas>

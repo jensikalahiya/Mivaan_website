@@ -1,5 +1,5 @@
 import { Environment, Lightformer } from "@react-three/drei";
-import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import {
   Component,
   Suspense,
@@ -12,10 +12,11 @@ import {
   useState,
 } from "react";
 import * as THREE from "three";
-import { FBXLoader } from "three/examples/jsm/loaders/FBXLoader.js";
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
+import { StageLoader } from "@/components/ui/StageLoader";
 import type { PortfolioMediaItem } from "@/lib/projects";
 import { useDeviceProfile } from "@/hooks/useDeviceProfile";
+import { loadCachedImage, useCachedFBX } from "@/lib/modelCache";
 import { BRAND_HEX } from "@/styles/theme";
 import { applyCharacterOutfitMaterials } from "@/utils/fbxOutfit";
 
@@ -66,17 +67,20 @@ function createCurvedCardGeometry(
 }
 
 /**
- * Loads raw high-res /assets/portfolios/*.webp textures cleanly with zero border stroke.
+ * Loads /assets/portfolios/*.webp textures cleanly with cached image decode and adaptive resolution.
  */
-function createFramedPortfolioTexture(item: PortfolioMediaItem): THREE.CanvasTexture {
+function createFramedPortfolioTexture(
+  item: PortfolioMediaItem,
+  lowDetail: boolean,
+): { texture: THREE.CanvasTexture; dispose: () => void } {
   const canvas = document.createElement("canvas");
-  canvas.width = 768;
-  canvas.height = 480;
+  canvas.width = lowDetail ? 512 : 768;
+  canvas.height = lowDetail ? 320 : 480;
   const ctx = canvas.getContext("2d");
 
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = 4;
+  texture.anisotropy = lowDetail ? 1 : 4;
 
   if (ctx) {
     ctx.fillStyle = "#141418";
@@ -84,25 +88,33 @@ function createFramedPortfolioTexture(item: PortfolioMediaItem): THREE.CanvasTex
     texture.needsUpdate = true;
   }
 
+  let cancelled = false;
+  const src = lowDetail ? (item.mobileImage ?? item.image) : item.image;
+
   if (typeof window !== "undefined") {
-    const img = new Image();
-    img.crossOrigin = "anonymous";
-    img.onload = () => {
-      if (!ctx || img.naturalWidth <= 0) return;
-      const w = canvas.width;
-      const h = canvas.height;
-      const scale = Math.max(w / img.naturalWidth, h / img.naturalHeight);
-      const dw = img.naturalWidth * scale;
-      const dh = img.naturalHeight * scale;
-      const dx = (w - dw) * 0.5;
-      ctx.clearRect(0, 0, w, h);
-      ctx.drawImage(img, dx, 0, dw, dh);
-      texture.needsUpdate = true;
-    };
-    img.src = item.image;
+    void loadCachedImage(src)
+      .then((img) => {
+        if (cancelled || !ctx || img.naturalWidth <= 0) return;
+        const w = canvas.width;
+        const h = canvas.height;
+        const scale = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+        const dw = img.naturalWidth * scale;
+        const dh = img.naturalHeight * scale;
+        const dx = (w - dw) * 0.5;
+        ctx.clearRect(0, 0, w, h);
+        ctx.drawImage(img, dx, 0, dw, dh);
+        texture.needsUpdate = true;
+      })
+      .catch(() => {});
   }
 
-  return texture;
+  return {
+    texture,
+    dispose: () => {
+      cancelled = true;
+      texture.dispose();
+    },
+  };
 }
 
 /**
@@ -120,6 +132,7 @@ function ExecutiveWipeCarousel({
   pointerRef,
   dragDeltaRef,
   onSelectCard,
+  onReady,
 }: {
   items: PortfolioMediaItem[];
   command: PortfolioSwipeCommand;
@@ -128,8 +141,11 @@ function ExecutiveWipeCarousel({
   pointerRef: MutableRefObject<{ x: number; y: number }>;
   dragDeltaRef: MutableRefObject<number>;
   onSelectCard: (index: number) => void;
+  onReady?: () => void;
 }) {
-  const fbxRaw = useLoader(FBXLoader, "/assets/models/wipe.fbx");
+  const fbxRaw = useCachedFBX("/assets/models/wipe.fbx");
+  const onReadyRef = useRef(onReady);
+  onReadyRef.current = onReady;
 
   const characterRef = useRef<THREE.Group | null>(null);
   const cardRefs = useRef<Array<THREE.Mesh | null>>([]);
@@ -155,17 +171,21 @@ function ExecutiveWipeCarousel({
 
   const characterScene = useMemo(() => cloneSkinned(fbxRaw), [fbxRaw]);
   const curvedGeo = useMemo(() => createCurvedCardGeometry(0.64, 0.4, 1.5, 24), []);
+  const cardTextureHandles = useMemo(
+    () => items.map((item) => createFramedPortfolioTexture(item, lowDetail)),
+    [items, lowDetail],
+  );
   const cardTextures = useMemo(
-    () => items.map((item) => createFramedPortfolioTexture(item)),
-    [items],
+    () => cardTextureHandles.map((h) => h.texture),
+    [cardTextureHandles],
   );
 
   useEffect(() => {
     return () => {
       curvedGeo.dispose();
-      cardTextures.forEach((t) => t.dispose());
+      cardTextureHandles.forEach((h) => h.dispose());
     };
-  }, [curvedGeo, cardTextures]);
+  }, [curvedGeo, cardTextureHandles]);
 
   useLayoutEffect(() => {
     // 1.48x thigh-up portrait framing so head overlaps "Selected Work." at top 17%
@@ -201,6 +221,7 @@ function ExecutiveWipeCarousel({
       if (reducedMotion) action.paused = true;
       actionRef.current = action;
     }
+    onReadyRef.current?.();
 
     return () => {
       mixer.stopAllAction();
@@ -369,6 +390,7 @@ export default function PortfolioSwipeStage({
 }) {
   const { isMobile, isLowTier, prefersReducedMotion } = useDeviceProfile();
   const [hiddenTab, setHiddenTab] = useState(false);
+  const [ready, setReady] = useState(false);
   const pointerRef = useRef({ x: 0, y: 0 });
   const dragDeltaRef = useRef(0);
   const draggingRef = useRef(false);
@@ -411,6 +433,12 @@ export default function PortfolioSwipeStage({
         }}
         className="relative z-10 h-[86svh] min-h-[580px] w-full cursor-grab select-none active:cursor-grabbing"
       >
+        {!ready && (
+          <StageLoader
+            label="Loading 3D portfolio"
+            className="pointer-events-none absolute inset-0 z-10"
+          />
+        )}
         <Canvas
           dpr={lowDetail ? 1 : [1, 1.3]}
           frameloop={
@@ -463,6 +491,7 @@ export default function PortfolioSwipeStage({
               pointerRef={pointerRef}
               dragDeltaRef={dragDeltaRef}
               onSelectCard={onSelectCard}
+              onReady={() => setReady(true)}
             />
           </Suspense>
         </Canvas>

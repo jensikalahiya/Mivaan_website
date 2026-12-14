@@ -1,5 +1,5 @@
-import { Environment, Lightformer, useGLTF } from "@react-three/drei";
-import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
+import { Environment, Lightformer } from "@react-three/drei";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import {
   Component,
   Suspense,
@@ -12,9 +12,10 @@ import {
   useState,
 } from "react";
 import * as THREE from "three";
-import { FBXLoader } from "three/examples/jsm/loaders/FBXLoader.js";
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
+import { StageLoader } from "@/components/ui/StageLoader";
 import { useDeviceProfile } from "@/hooks/useDeviceProfile";
+import { useCachedFBX, useCachedGLTF } from "@/lib/modelCache";
 import { BRAND_HEX } from "@/styles/theme";
 import { applyCharacterOutfitMaterials } from "@/utils/fbxOutfit";
 
@@ -52,15 +53,19 @@ function ClapAndChairRig({
   playCount,
   lowDetail,
   onBeatChange,
+  onReady,
 }: {
   interactionRef: MutableRefObject<ClapInteractionState>;
   triggered: boolean;
   playCount: number;
   lowDetail: boolean;
   onBeatChange: (beat: 0 | 1 | 2) => void;
+  onReady?: () => void;
 }) {
-  const fbxRaw = useLoader(FBXLoader, "/assets/models/clap.fbx");
-  const chairGltf = useGLTF("/assets/models/office_chair.glb");
+  const fbxRaw = useCachedFBX("/assets/models/clap.fbx");
+  const chairGltf = useCachedGLTF("/assets/models/office_chair.glb");
+  const onReadyRef = useRef(onReady);
+  onReadyRef.current = onReady;
 
   const stageRef = useRef<THREE.Group | null>(null);
   const haloRef = useRef<THREE.Mesh | null>(null);
@@ -132,6 +137,7 @@ function ClapAndChairRig({
       mixer.update(0);
       actionRef.current = action;
     }
+    onReadyRef.current?.();
 
     return () => {
       mixer.stopAllAction();
@@ -277,6 +283,7 @@ export default function ClapChairStage({
 }) {
   const { isMobile, isLowTier, prefersReducedMotion } = useDeviceProfile();
   const [hiddenTab, setHiddenTab] = useState(false);
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     const onVisibility = () => setHiddenTab(document.visibilityState === "hidden");
@@ -290,6 +297,12 @@ export default function ClapChairStage({
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-[2] overflow-hidden"
       >
+        {!ready && (
+          <StageLoader
+            label="Loading 3D stage"
+            className="pointer-events-none absolute inset-0 z-10"
+          />
+        )}
         <Canvas
           shadows
           dpr={[1, 1.5]}
@@ -347,6 +360,7 @@ export default function ClapChairStage({
               playCount={playCount}
               lowDetail={isMobile || isLowTier}
               onBeatChange={onBeatChange}
+              onReady={() => setReady(true)}
             />
           </Suspense>
         </Canvas>

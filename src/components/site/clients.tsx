@@ -111,7 +111,7 @@ export function TrustedClients() {
     <section
       id="clients"
       ref={sectionRef}
-      className="relative overflow-hidden border-y border-black/10 bg-white py-20 transition-colors duration-300 dark:border-white/10 dark:bg-black md:py-32"
+      className="relative overflow-hidden bg-white py-20 transition-colors duration-300 dark:bg-black md:py-32"
     >
       <div className="page-shell relative z-10 text-center">
 

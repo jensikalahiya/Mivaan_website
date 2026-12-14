@@ -1,5 +1,5 @@
 import { Environment, Lightformer } from "@react-three/drei";
-import { Canvas, useFrame, useLoader } from "@react-three/fiber";
+import { Canvas, useFrame } from "@react-three/fiber";
 import {
   Component,
   Suspense,
@@ -11,9 +11,10 @@ import {
   useState,
 } from "react";
 import * as THREE from "three";
-import { FBXLoader } from "three/examples/jsm/loaders/FBXLoader.js";
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
+import { StageLoader } from "@/components/ui/StageLoader";
 import { useDeviceProfile } from "@/hooks/useDeviceProfile";
+import { useCachedFBX } from "@/lib/modelCache";
 import { BRAND_HEX } from "@/styles/theme";
 import { applyCharacterOutfitMaterials } from "@/utils/fbxOutfit";
 
@@ -416,14 +417,18 @@ function ContactPhoneCharacter({
   pointerRef,
   pulseSeq,
   lightsOn,
+  onReady,
 }: {
   reducedMotion: boolean;
   lowDetail: boolean;
   pointerRef: React.MutableRefObject<{ x: number; y: number }>;
   pulseSeq: number;
   lightsOn: boolean;
+  onReady?: () => void;
 }) {
-  const fbxRaw = useLoader(FBXLoader, "/assets/models/contact.fbx");
+  const fbxRaw = useCachedFBX("/assets/models/contact.fbx");
+  const onReadyRef = useRef(onReady);
+  onReadyRef.current = onReady;
   const rootGroupRef = useRef<THREE.Group | null>(null);
   const phoneAnchorRef = useRef<THREE.Group | null>(null);
   const rightHandBoneRef = useRef<THREE.Object3D | null>(null);
@@ -479,6 +484,7 @@ function ContactPhoneCharacter({
         action.paused = true;
       }
     }
+    onReadyRef.current?.();
 
     return () => {
       mixer.stopAllAction();
@@ -566,6 +572,7 @@ export default function ContactPhoneStage({
 }) {
   const { isLowTier, prefersReducedMotion } = useDeviceProfile();
   const [hiddenTab, setHiddenTab] = useState(false);
+  const [ready, setReady] = useState(false);
   const [clickPulse, setClickPulse] = useState(0);
   const pointerRef = useRef({ x: 0, y: 0 });
 
@@ -583,7 +590,7 @@ export default function ContactPhoneStage({
           onCharacterClick?.();
         }}
         onPointerMove={(e) => {
-          if (e.pointerType === "touch") return;
+          if (e.pointerType !== "touch") return;
           const rect = e.currentTarget.getBoundingClientRect();
           pointerRef.current.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
           pointerRef.current.y = -(((e.clientY - rect.top) / rect.height) * 2 - 1);
@@ -595,6 +602,12 @@ export default function ContactPhoneStage({
         title="Click to start brief or ping signal"
         className={`cursor-pointer ${className}`}
       >
+        {!ready && (
+          <StageLoader
+            label="Loading 3D studio"
+            className="pointer-events-none absolute inset-0 z-10"
+          />
+        )}
         <Canvas
           dpr={isLowTier ? 1 : [1, 1.35]}
           frameloop={hiddenTab || !active ? "never" : prefersReducedMotion ? "demand" : "always"}
@@ -646,6 +659,7 @@ export default function ContactPhoneStage({
               pointerRef={pointerRef}
               pulseSeq={pulseSignal + clickPulse}
               lightsOn={lightsOn}
+              onReady={() => setReady(true)}
             />
           </Suspense>
         </Canvas>

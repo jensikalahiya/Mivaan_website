@@ -270,7 +270,7 @@ export function TeamScrollCarousel() {
       id="team"
       ref={sectionRef}
       aria-label="MIVAAN Leadership & Team"
-      className="relative border-t border-black/10 bg-[#FAFAFA] text-[#0A0A0A] transition-colors duration-300 dark:border-white/10 dark:bg-[#050507] dark:text-white md:h-[225vh]"
+      className="relative bg-white text-[#0A0A0A] transition-colors duration-300 dark:bg-black dark:text-white md:h-[225vh]"
     >
       <div className="py-16 md:sticky md:top-0 md:flex md:min-h-screen md:flex-col md:justify-center md:overflow-hidden md:py-16">
         {/* Header Bar */}
@@ -374,7 +374,7 @@ export function TeamScrollCarousel() {
                   alt={`${member.name} — ${member.role}`}
                   width={900}
                   height={1200}
-                  loading="eager"
+                  loading={idx < 3 ? "eager" : "lazy"}
                   decoding="async"
                   draggable={false}
                   className="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.03]"

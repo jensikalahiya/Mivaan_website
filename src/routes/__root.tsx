@@ -5,11 +5,12 @@ import {
   createRootRouteWithContext,
   useRouter,
 } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { Suspense, useEffect } from "react";
 
 // Temporarily hidden:
 // import { BrandIntroOverlay } from "../components/site/BrandIntroOverlay";
 import { Footer, Nav } from "../components/site/chrome";
+import { PageRouteFallback } from "../components/ui/StageLoader";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { ThemeProvider } from "../lib/theme";
 
@@ -92,7 +93,9 @@ function RootComponent() {
           <Nav />
           <main className="flex-1">
             {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-            <Outlet />
+            <Suspense fallback={<PageRouteFallback />}>
+              <Outlet />
+            </Suspense>
           </main>
           <Footer />
         </div>
