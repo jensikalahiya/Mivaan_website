@@ -26,7 +26,7 @@
 .studio-location svg { color:var(--red); width:1.3em; margin-right:.6em; }
 .studio-message h1 { font:900 min(4vw,8.7svh)/.97 'DM Sans',Arial,sans-serif; letter-spacing:-.074em; text-transform:none; }
 .studio-message h1 span { display:inline-block; position:relative; font-size:1.18em; color:var(--red); }
-.studio-message h1 svg { position:absolute; width:94%; left:12%; bottom:-.22em; }
+.studio-message h1 svg { position:absolute; width:100%; height:.22em; left:0; bottom:-.32em; overflow:visible; }
 .studio-description { margin:5svh 0 3.8svh 1vw; font-size:min(1.4vw,3.1svh); line-height:1.43; font-weight:600; letter-spacing:-.035em; }
 .studio-actions { display:flex; margin-left:1vw; align-items:center; }
 .studio-actions :is(button,a) { display:inline-flex; align-items:center; justify-content:center; border:1.5px solid var(--red); border-radius:99px; padding:0 1.4em; height:3.25em; font-size:clamp(12px,.96vw,19px); font-weight:800; letter-spacing:-.035em; text-decoration:none; transition:transform .2s; }
@@ -141,6 +141,13 @@
 .studio-heading span { color:var(--red); }
 .studio-manifesto .studio-card + div { align-self:center; }
 .studio-card p { font-size:min(1.25vw,2.5svh); line-height:1.5; }
+.studio-service-overview { padding:clamp(12px,1.3vw,26px); box-shadow:0 12px 36px #4523240d; }
+.studio-service-overview ul { list-style:none; padding:0; margin:0; }
+.studio-service-overview li { display:flex; align-items:center; gap:14px; padding:1.1svh 0; }
+.studio-service-overview li+li { border-top:1px solid #e9e1e2; }
+.studio-service-indicator { width:3px; height:2.8em; flex:none; border-radius:3px; background:#e30613; }
+.studio-service-overview strong { display:block; color:#292b37; font-size:clamp(14px,1.35vw,25px); line-height:1.2; font-weight:800; letter-spacing:-.025em; }
+.studio-service-overview p { color:#635d65; font-size:clamp(11px,.92vw,17px); line-height:1.35; margin:3px 0 0; }
 @media(max-width:950px), (max-aspect-ratio:1/1) {
   .studio-manifesto { left:5%; width:90%; top:80px; bottom:51%; }
   .studio-manifesto .studio-heading { font-size:4svh; }
@@ -148,6 +155,11 @@
   .studio-card { padding:1.4svh; }
   .studio-card p { font-size:min(3.5vw,1.65svh); line-height:1.35; }
   .studio-manifesto .studio-card + div { display:none; }
+  .studio-service-overview { padding:7px 12px; }
+  .studio-service-overview li { padding:.55svh 0; gap:9px; }
+  .studio-service-overview strong { font-size:clamp(12px,1.8svh,16px); }
+  .studio-service-overview p { font-size:clamp(10px,1.45svh,13px); line-height:1.2; margin:2px 0 0; }
+  .studio-service-indicator { height:1.65em; }
 }
 @media(max-height:620px) and (orientation:landscape) {
   .studio-manifesto { width:49%; bottom:0; }

@@ -1,21 +1,22 @@
 
 
-import { ArrowRight, Play, MapPin, Zap, Monitor, BarChart3, Layers } from "lucide-react";
+import { ArrowRight, Play, MapPin, MessageCircle, Monitor, BarChart3, Layers } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { LegacyFrameJourney, openingGlobeScale, openingGlobeCenterY } from "./LegacyFrameJourney";
 import { LegacyEarth } from "./LegacyEarth";
 
 const services = [
-  [Zap, "Brand Strategy", "Position. Differentiate. Grow."],
-  [Monitor, "Website Development", "Modern. Fast. Scalable."],
-  [BarChart3, "Digital Marketing", "Reach. Engage. Convert."],
-  [Layers, "Design & Creative", "Ideas that get noticed."],
+  [BarChart3, "Digital Marketing", "Google & Meta campaigns"],
+  [Monitor, "Website Design", "Websites & landing pages"],
+  [Layers, "Graphic Design", "Campaign-ready visuals"],
+  [MessageCircle, "Social Media", "Content & management"],
 ] as const;
 
 interface StoryBeat {
   code: string;
   title: string;
   body: string;
+  summary: string;
   align: "left" | "right";
   start: number;
   end: number;
@@ -23,34 +24,47 @@ interface StoryBeat {
 
 const STORY_BEATS: StoryBeat[] = [
   {
-    code: "01 // The problem",
-    title: "Customers can't choose you if they can't find you.",
-    body: "Most ambitious businesses do great work, yet stay invisible behind slow sites, weak positioning, and scattered ads.",
+    code: "01 / 05 — Our services",
+    title: "Digital Marketing",
+    summary: "Campaigns, ads & lead generation",
+    body: "Reach the right people with Google and Meta campaigns, targeted promotions and measurable lead-generation funnels.",
     align: "left",
     start: 0.405,
-    end: 0.57,
+    end: 0.55,
   },
   {
-    code: "02 // Step 1 · Get found",
-    title: "We build digital experiences that convert.",
-    body: "Fast, conversion-engineered websites and landing pages crafted to show up first and turn visitors into qualified inquiries.",
+    code: "02 / 05 — Our services",
+    title: "Website Design",
+    summary: "Responsive, fast & SEO-ready websites",
+    body: "Build a credible online presence with responsive websites, intuitive navigation and performance-focused design.",
     align: "right",
-    start: 0.58,
-    end: 0.66,
+    start: 0.555,
+    end: 0.625,
   },
   {
-    code: "03 // Step 2 · Get seen",
-    title: "We put your brand in front of real buyers.",
-    body: "Targeted Meta & Google campaigns paired with scroll-stopping creative, delivered directly to the audiences ready to buy.",
+    code: "03 / 05 — Our services",
+    title: "Landing Page Design",
+    summary: "Focused pages that convert",
+    body: "Turn campaign clicks into enquiries with clear offers, conversion-focused copy and streamlined lead capture.",
     align: "left",
-    start: 0.725,
+    start: 0.63,
+    end: 0.71,
+  },
+  {
+    code: "04 / 05 — Our services",
+    title: "Graphic Design",
+    summary: "Brand visuals & campaign creatives",
+    body: "Make every brand touchpoint recognizable with ad creatives, social graphics and sales materials built around your identity.",
+    align: "right",
+    start: 0.715,
     end: 0.77,
   },
   {
-    code: "04 // Step 3 · Scale up",
-    title: "Then your growth compounds on repeat.",
-    body: "Sharp funnel architecture, creative testing, and transparent reporting keep leads flowing while you run your business.",
-    align: "right",
+    code: "05 / 05 — Our services",
+    title: "Social Media Management",
+    summary: "Content, publishing & reporting",
+    body: "Stay visible and consistent with content planning, reels, community management and performance reporting.",
+    align: "left",
     start: 0.775,
     end: 0.825,
   },
@@ -232,7 +246,7 @@ export function HeroScrollFilm({ onContact }: { onContact: () => void }) {
             0.56,
           );
 
-          // 7. Four alternating story captions synchronized to the 4 film chapters
+          // 7. Five alternating service captions synchronized to the film
           STORY_BEATS.forEach((beat, idx) => {
             const el = beatRefs.current[idx];
             if (!el) return;
@@ -326,16 +340,16 @@ export function HeroScrollFilm({ onContact }: { onContact: () => void }) {
         <div ref={heroCopyRef} className="studio-intro" inert={!heroInteractive}>
           <div className="studio-layout">
             <div className="studio-message">
-              <p className="studio-kicker">Independent minds. Extraordinary impact.</p>
-              <h1>Small Business.<br />Big Main Character<br />
-                <span>Energy.
-                  <svg aria-hidden="true" viewBox="0 0 300 27" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round"><path d="M4 18 Q150 -8 296 18" /></svg>
+              <p className="studio-kicker">Digital Marketing Agency in Surat</p>
+              <h1>Marketing that<br />turns attention into<br />
+                <span>qualified leads.
+                  <svg aria-hidden="true" viewBox="0 0 300 27" preserveAspectRatio="none" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round"><path d="M4 18 Q150 -8 296 18" /></svg>
                 </span>
               </h1>
-              <p className="studio-description">We build brands, websites and marketing<br /> that make people stop. And choose you.</p>
+              <p className="studio-description">We build campaign funnels, landing pages, social content and websites for qualified leads and measurable growth.</p>
               <div className="studio-actions">
-                <button type="button" onClick={onContact}>Make Your Next Big Move <ArrowRight /></button>
-                <a href="#work"><Play /> Watch Our Work</a>
+                <button type="button" onClick={onContact}>Get a Quote <ArrowRight /></button>
+                <a href="#services"><Play /> See Growth Services</a>
               </div>
             </div>
             <p className="studio-location"><MapPin /> Surat, India · Working everywhere</p>
@@ -358,28 +372,25 @@ export function HeroScrollFilm({ onContact }: { onContact: () => void }) {
         </div>
         <span className="studio-earth-credit">Google Earth</span>
 
-        {/* LAYER E: Manifesto Revealed as Headline Is Pushed Off, Then Fades as Earth Merges */}
+        {/* LAYER E: Services overview during the opening globe transition */}
         <div
           ref={manifestoWrapRef}
           style={{ opacity: 0, willChange: "transform, opacity" }}
           className="studio-manifesto pointer-events-none absolute z-50 flex flex-col justify-center"
         >
           <div className="w-full">
-            <p className="studio-kicker">Our philosophy</p>
-            <h2 className="studio-heading">Manifesto<span>.</span></h2>
+            <h2 className="studio-heading">Our Services<span>.</span></h2>
 
             <div className="mt-4 flex flex-col space-y-4">
-              <div className="studio-card space-y-4 rounded-2xl border border-black/10 bg-white/80 p-6 backdrop-blur-sm dark:border-white/10 dark:bg-black/50 sm:p-8">
-                <p className="border-l-2 border-[#E30613] pl-5 text-lg italic leading-relaxed text-[#0A0A0A] dark:text-white sm:pl-6 sm:text-xl md:text-2xl">
-                  We don&apos;t do advertising. We identify a goal, sort through
-                  the possibilities and find ways. With heart and mind, we see the
-                  people behind the audience, form messages and pour them into
-                  stories and experiences.
-                </p>
-                <p className="pl-5 text-base italic leading-relaxed text-neutral-600 dark:text-white/60 sm:pl-6 sm:text-lg md:text-xl">
-                  Strategy, creative direction, performance media, and web systems —
-                  engineered under one roof to compound trust.
-                </p>
+              <div className="studio-card studio-service-overview rounded-2xl border border-black/10 bg-white/80 backdrop-blur-sm">
+                <ul>
+                  {STORY_BEATS.map(beat => (
+                    <li key={beat.title}>
+                      <span className="studio-service-indicator" aria-hidden="true" />
+                      <div><strong>{beat.title}</strong><p>{beat.summary}</p></div>
+                    </li>
+                  ))}
+                </ul>
               </div>
 
               <div className="hidden items-center space-x-3 text-xs font-bold uppercase tracking-[0.22em] text-[#0A0A0A]/70 dark:text-white/70 lg:flex">
@@ -406,7 +417,7 @@ export function HeroScrollFilm({ onContact }: { onContact: () => void }) {
           </div>
         )}
 
-        {/* LAYER F: 4 Alternating Story Captions Over the Scrubbed Frames */}
+        {/* LAYER F: Five service captions over the scrubbed frames */}
         {!reducedMotion &&
           STORY_BEATS.map((beat, idx) => (
             <div
@@ -439,7 +450,7 @@ export function HeroScrollFilm({ onContact }: { onContact: () => void }) {
             </div>
           ))}
 
-        {/* Right-Side 4-Chapter Progress Bars */}
+        {/* Right-Side Service Progress Bars */}
         {!reducedMotion && (
           <div
             aria-hidden="true"
