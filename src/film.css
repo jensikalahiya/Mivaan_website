@@ -1,0 +1,108 @@
+@font-face {
+  font-family: "Futura Now Headline";
+  src: url("/futura/FuturaNowHeadline.ttf") format("truetype");
+  font-display: swap;
+  font-style: normal;
+  font-weight: 400;
+}
+
+@font-face {
+  font-family: "Futura Now Headline";
+  src: url("/futura/FuturaNowHeadlineMedium.ttf") format("truetype");
+  font-display: swap;
+  font-style: normal;
+  font-weight: 500;
+}
+
+@font-face {
+  font-family: "Futura Now Headline";
+  src: url("/futura/FuturaNowHeadlineBold.ttf") format("truetype");
+  font-display: swap;
+  font-style: normal;
+  font-weight: 700;
+}
+
+@font-face {
+  font-family: "Futura Now Headline";
+  src: url("/futura/FuturaNowHeadlineBlack.ttf") format("truetype");
+  font-display: swap;
+  font-style: normal;
+  font-weight: 900;
+}
+@utility font-display {
+  font-family: var(--font-display);
+  font-weight: 900;
+  letter-spacing: 0;
+  line-height: 0.95;
+}
+
+@utility text-balance { text-wrap: balance; }
+
+@utility page-shell {
+  width: 100%;
+  max-width: none;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 5vw, 6rem);
+}
+@keyframes scroll-dot {
+  0% { transform: translateY(0); opacity: 1; }
+  60% { transform: translateY(14px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 0; }
+}
+.animate-scroll-dot { animation: scroll-dot 1.8s ease-in-out infinite; }
+.hero-stroke-ghost {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(227, 6, 19, 0.24);
+}
+
+@keyframes jungle-title-zoom {
+  0% {
+    opacity: 0;
+    transform: scale3d(0.84, 0.84, 1);
+  }
+  100% {
+    opacity: 1;
+    transform: scale3d(1, 1, 1);
+  }
+}
+
+
+.jungle-title-zoom {
+  transform-origin: left center;
+  will-change: transform, opacity;
+  animation: jungle-title-zoom 1.15s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-ember-text {
+  background-image: linear-gradient(
+    115deg,
+    #0a0a0a 0%,
+    #7c0000 18%,
+    #e30613 36%,
+    #ff3b28 50%,
+    #98040d 66%,
+    #e30613 86%,
+    #ff3b28 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-kinetic-gradient,
+  .hero-mask-rise,
+  .hero-drop-reveal,
+  .jungle-title-zoom,
+  .hero-ember-text {
+    animation: none;
+  }
+}
+
+.film-type-2-25rem { font-size: clamp(2.25rem,min(7.4vw,10.5svh),6.8rem); }
+.film-type-2-65rem { font-size: clamp(2.65rem,min(9.2vw,13svh),8.6rem); }
+.film-type-3-25rem { font-size: clamp(3.25rem,8.5vw,7.5rem); }
+.film-type-1-75rem { font-size: clamp(1.75rem,3.8vw,3.75rem); }
+.film-type-2-4rem { font-size: clamp(2.4rem,6.8vw,6.75rem); }
+.film-type-1-85rem { font-size: clamp(1.85rem,4.1vw,3.9rem); }

@@ -1,0 +1,19 @@
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap');
+@layer theme, legacy, base, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "./style.css" layer(legacy);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@import "./film.css";
+@source "./components";
+@custom-variant dark (&:is(.dark *));
+@layer base {
+  .opening { isolation: isolate; --font-display: "Futura Now Headline", sans-serif; }
+  .opening :where(h1,h2,p,button) { margin: 0; padding: 0; font: inherit; color: inherit; }
+  .opening * { border-style: solid; border-width: 0; }
+  .opening img { display: block; }
+}
+
+/* The decorative Three.js canvas must never capture page clicks. */
+.global-3d-stage * { pointer-events: none !important; }
+.opening { position: relative; z-index: 1; }
+main { overflow-x: clip; }
