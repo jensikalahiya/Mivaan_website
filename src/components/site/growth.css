@@ -189,7 +189,13 @@
  .about-stat-copy { gap:3px; }
 }
 @media(max-width:760px) {
- .about-story-visual { --mascot-area:clamp(270px,40svh,360px); }
+ .about-story-visual { --mascot-area:clamp(295px,43svh,375px); }
+ .about-story-halo { top:calc((var(--mascot-area) - 64px) * .5); }
+ .about-story-orbit { top:calc((var(--mascot-area) - 64px) * .5); }
+ .about-story-orbit-inner { top:calc((var(--mascot-area) - 64px) * .5); }
+ .about-story-mascot { height:calc(var(--mascot-area) - 72px); top:8px; }
+ .about-story-podium { top:calc(var(--mascot-area) - 82px); }
+ .about-story-location { top:calc(var(--mascot-area) - 54px); left:50%; transform:translateX(-50%); white-space:nowrap; }
 }
 @media(max-width:350px) {
  .about-story-stats strong { padding-right:0; }

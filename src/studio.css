@@ -125,7 +125,7 @@
 @media (prefers-reduced-motion:no-preference) {
 
   .film-active { z-index:2; }
-  .film-active + #push-desk { margin-top:-100svh; }
+  .film-active + #push-desk { margin-top:-100dvh; }
 }
 .studio-earth { overflow:hidden; background:radial-gradient(circle at 35% 28%,#45739b33,transparent 48%,#071423b3 92%),url('/textures/earth.jpg') 69% center / 200% 100% no-repeat; }
 .studio-earth canvas { width:100% !important; height:100% !important; display:block; filter:brightness(1.08) contrast(.92) saturate(1.04); }
@@ -193,16 +193,17 @@
 }
 .film-active > div:first-child { background:radial-gradient(ellipse at 69% 57%,#ffe2dc,transparent 43%),linear-gradient(140deg,#fffafa,#faf6f6 66%,#faeded 75%,#fffafa); }
 .film-upscaled { filter:url(#film-detail); }
+.film-beat-caption {
+  padding:clamp(16px,2vw,24px) clamp(18px,2.4vw,28px);
+  border-radius:18px;
+  background:rgba(18,19,26,.44);
+  border:1px solid rgba(255,255,255,.16);
+  backdrop-filter:blur(8px);
+  box-shadow:0 12px 32px rgba(0,0,0,.22);
+}
 .film-final-caption { text-shadow:0 1px 4px #0006; }
 .film-final-caption-title { font-size:clamp(2.5rem,6vw,4.25rem); line-height:.96; }
-.film-final-caption::before {
-  content:"";
-  position:absolute;
-  z-index:-1;
-  inset:-40% -45%;
-  background:radial-gradient(ellipse,#090b12cc 12%,#090b1299 42%,transparent 72%);
-}
-.film-final-caption > span { color:#ff9097; text-transform:uppercase; }
+.film-final-caption > span { color:#ff3b47; text-transform:uppercase; }
 .flight-guide {
   visibility:hidden;
   position:absolute;

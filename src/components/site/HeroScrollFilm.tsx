@@ -29,7 +29,7 @@ const STORY_BEATS: StoryBeat[] = [
     code: "01 / 05 — Our services",
     title: "Digital Marketing",
     summary: "Campaigns, ads & lead generation",
-    body: "Reach the right people with Google and Meta campaigns, targeted promotions and measurable lead-generation funnels.",
+    body: "Reach the right audience with strategic Google and Meta campaigns, measurable funnels and lead generation.",
     align: "left",
     start: 0.405,
     end: 0.55,
@@ -39,7 +39,7 @@ const STORY_BEATS: StoryBeat[] = [
     code: "02 / 05 — Our services",
     title: "Website Design",
     summary: "Responsive, fast & SEO-ready websites",
-    body: "Build a credible online presence with responsive websites, intuitive navigation and performance-focused design.",
+    body: "Fast, responsive websites built for clarity, credibility and customer action, with CMS-ready and SEO-friendly structure.",
     align: "right",
     start: 0.555,
     end: 0.625,
@@ -49,7 +49,7 @@ const STORY_BEATS: StoryBeat[] = [
     code: "03 / 05 — Our services",
     title: "Landing Page Design",
     summary: "Focused pages that convert",
-    body: "Turn campaign clicks into enquiries with clear offers, conversion-focused copy and streamlined lead capture.",
+    body: "Convert campaign traffic into enquiries with focused offers, compelling copy and streamlined lead capture.",
     align: "left",
     start: 0.63,
     end: 0.71,
@@ -59,7 +59,7 @@ const STORY_BEATS: StoryBeat[] = [
     code: "04 / 05 — Our services",
     title: "Graphic Design",
     summary: "Brand visuals & campaign creatives",
-    body: "Make every brand touchpoint recognizable with ad creatives, social graphics and sales materials built around your identity.",
+    body: "Create consistent, memorable brand visuals for every campaign, conversation and customer touchpoint.",
     align: "right",
     start: 0.715,
     end: 0.77,
@@ -69,7 +69,7 @@ const STORY_BEATS: StoryBeat[] = [
     code: "05 / 05 — Our services",
     title: "Social Media Management",
     summary: "Content, publishing & reporting",
-    body: "Stay visible and consistent with content planning, reels, community management and performance reporting.",
+    body: "Stay visible and consistent with a reliable content system, community management, reels and performance reporting.",
     align: "left",
     start: 0.775,
     end: 0.825,
@@ -313,8 +313,8 @@ export function HeroScrollFilm({ onContact }: { onContact: () => void }) {
       <div ref={stageRef}
         className={
           reducedMotion
-            ? "relative min-h-[100svh] w-full overflow-hidden"
-            : "sticky top-0 h-[100svh] w-full overflow-hidden"
+            ? "relative min-h-[100dvh] w-full overflow-hidden"
+            : "sticky top-0 h-[100dvh] w-full overflow-hidden"
         }
       >
         {/* Original scroll-scrubbed image sequence, retained at source quality. */}
@@ -447,17 +447,17 @@ export function HeroScrollFilm({ onContact }: { onContact: () => void }) {
                 visibility: "hidden",
                 willChange: "transform, opacity",
               }}
-              className={`${idx === STORY_BEATS.length - 1 ? "film-final-caption left-[clamp(24px,5vw,72px)] right-6 top-[clamp(112px,16svh,150px)] bottom-auto lg:right-auto lg:top-[clamp(132px,24svh,240px)]" : ""} pointer-events-none absolute z-20 max-w-[520px] transform-gpu text-white [text-shadow:0_2px_24px_rgba(0,0,0,0.65)] ${idx === STORY_BEATS.length - 1
+              className={`film-beat-caption ${idx === STORY_BEATS.length - 1 ? "film-final-caption left-[clamp(24px,5vw,72px)] right-6 top-[clamp(112px,16svh,150px)] bottom-auto lg:right-auto lg:top-[clamp(132px,24svh,240px)]" : ""} pointer-events-none absolute z-20 max-w-[520px] transform-gpu text-white [text-shadow:0_2px_24px_rgba(0,0,0,0.75)] ${idx === STORY_BEATS.length - 1
                   ? "text-left"
                   : beat.align === "right"
                   ? "inset-x-5 top-24 text-left lg:inset-x-auto lg:bottom-24 lg:right-[clamp(48px,6vw,96px)] lg:top-auto lg:text-right"
                   : "inset-x-5 top-24 text-left lg:bottom-24 lg:left-[clamp(24px,5vw,72px)] lg:right-auto lg:top-auto"
                 }`}
             >
-              <span className="block text-xs font-bold uppercase tracking-[0.22em] text-[#F9232F]">
+              <span className="block text-xs font-bold uppercase tracking-[0.22em] text-[#ff3b47]">
                 {beat.code}
               </span>
-              <h2 className={`font-display mt-2.5 ${idx === STORY_BEATS.length - 1 ? "film-final-caption-title" : "film-type-1-75rem"} leading-[1.03] text-white text-balance`}>
+              <h2 className="font-display mt-2.5 film-type-1-75rem leading-[1.03] text-white text-balance">
                 {beat.title}
               </h2>
               <p
