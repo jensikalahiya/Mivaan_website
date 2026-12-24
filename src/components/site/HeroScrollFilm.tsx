@@ -191,8 +191,12 @@ export function HeroScrollFilm({ onContact }: { onContact: () => void }) {
           tl.to(".studio-rider, .studio-seat-shadow", {
             autoAlpha: 0, y: -18, duration: 0.052, ease: "power1.inOut",
           }, 0.09);
-          tl.to(art, { "--studio-halo": 0, duration: 0.065, ease: "power1.inOut" }, 0.1);
-          tl.to(intro, { "--studio-ribbons": 0, duration: 0.11, ease: "power1.inOut" }, 0.105);
+          tl.fromTo(art, { "--studio-halo": 1 }, {
+            "--studio-halo": 0, duration: 0.065, ease: "power1.inOut",
+          }, 0.1);
+          tl.fromTo(intro, { "--studio-ribbons": 1 }, {
+            "--studio-ribbons": 0, duration: 0.11, ease: "power1.inOut",
+          }, 0.105);
           // Keep the independent globe visible through the approach; the
           // entire intro dissolves into the credited archive at the handoff.
           tl.fromTo(art, { x: 0, y: 0, scale: 1, transformOrigin: () => `${earth.offsetLeft + earth.offsetWidth / 2}px ${earth.offsetTop + earth.offsetHeight / 2}px` }, {
@@ -354,10 +358,13 @@ export function HeroScrollFilm({ onContact }: { onContact: () => void }) {
             </div>
             <p className="studio-location"><MapPin /> Surat, India · Working everywhere</p>
             <div className="studio-art">
-              <LegacyEarth progress={guideProgress} active={globeActive} reducedMotion={reducedMotion} />
+              <LegacyEarth active={globeActive} />
               <span className="studio-seat-shadow" aria-hidden="true" />
               <div className="studio-rider" role="img" aria-label="MIVAAN mascot sitting on Earth with a laptop">
-                <img src="/images/mivaan-seated.png" alt="" />
+                <picture>
+                  {globeActive && <source media="(prefers-reduced-motion: no-preference)" srcSet="/images/mivaan-seated.gif" />}
+                  <img src="/images/mivaan-seated.png" alt="" />
+                </picture>
               </div>
             </div>
           </div>
@@ -430,7 +437,9 @@ export function HeroScrollFilm({ onContact }: { onContact: () => void }) {
                 visibility: "hidden",
                 willChange: "transform, opacity",
               }}
-              className={`${idx === STORY_BEATS.length - 1 ? "film-final-caption" : ""} pointer-events-none absolute z-20 max-w-[520px] transform-gpu text-white [text-shadow:0_2px_24px_rgba(0,0,0,0.65)] ${beat.align === "right"
+              className={`${idx === STORY_BEATS.length - 1 ? "film-final-caption left-[clamp(24px,5vw,72px)] right-6 top-[clamp(112px,16svh,150px)] bottom-auto lg:right-auto lg:top-[clamp(132px,24svh,240px)]" : ""} pointer-events-none absolute z-20 max-w-[520px] transform-gpu text-white [text-shadow:0_2px_24px_rgba(0,0,0,0.65)] ${idx === STORY_BEATS.length - 1
+                  ? "text-left"
+                  : beat.align === "right"
                   ? "inset-x-5 top-24 text-left lg:inset-x-auto lg:bottom-24 lg:right-[clamp(48px,6vw,96px)] lg:top-auto lg:text-right"
                   : "inset-x-5 top-24 text-left lg:bottom-24 lg:left-[clamp(24px,5vw,72px)] lg:right-auto lg:top-auto"
                 }`}
@@ -438,7 +447,7 @@ export function HeroScrollFilm({ onContact }: { onContact: () => void }) {
               <span className="block text-xs font-bold uppercase tracking-[0.22em] text-[#F9232F]">
                 {beat.code}
               </span>
-              <h2 className="font-display mt-2.5 film-type-1-75rem leading-[1.03] text-white text-balance">
+              <h2 className={`font-display mt-2.5 ${idx === STORY_BEATS.length - 1 ? "film-final-caption-title" : "film-type-1-75rem"} leading-[1.03] text-white text-balance`}>
                 {beat.title}
               </h2>
               <p

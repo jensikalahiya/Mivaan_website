@@ -19,7 +19,7 @@ const smooth = (x: number) => { const t = Math.max(0, Math.min(1, x)); return t 
 // Keep the original story timing: globe, India, city, company, doors, office,
 // phone call and white handoff. Each position is reversible on scroll.
 const KEYFRAMES = [
-  [0, 1], [.30, 1], [.335, 6], [.37, 13], [.405, 23],
+  [0, 3], [.30, 3], [.335, 6], [.37, 13], [.405, 23],
   [.435, 32], [.47, 50], [.505, 75], [.535, 90], [.545, 104], [.555, 105],
   [.562, 112], [.585, 125], [.615, 150], [.64, 185], [.662, 230], [.68, 245], [.71, 270],
   [.725, 285], [.77, 330], [.825, 385], [.872, 430], [.888, 435], [.902, 441],
@@ -138,6 +138,7 @@ export function LegacyFrameJourney({ progress, active }: { progress: RefObject<n
       const dy = deskPush > 0 ? Math.max(height-dh, baseY-128*cover*deskPush) : baseY;
       const globe = index <= GLOBE_RADII.length;
       ctx.clearRect(0, 0, width, height);
+      canvas.style.filter = globe ? "brightness(1.08) contrast(.92) saturate(1.04)" : "none";
       if (!globe) {
         ctx.fillStyle = "#fafafa";
         ctx.fillRect(0, 0, width, height);
