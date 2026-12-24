@@ -126,7 +126,7 @@ function Services({onContact}){
  return <section className="ls-section ls-services" id="services">
  <div className="ls-service-track" ref={trackRef}><div className="ls-service-stage" ref={stageRef}>
  <div className="ls-heading ls-service-heading">
-  <div><p className="ls-kicker">Our services</p><h2>Five disciplines.<br />{" "}<em>One growth system.</em></h2></div>
+  <div><p className="ls-kicker">Our services</p><h2>Five disciplines. <em>One growth system.</em></h2></div>
   <p className="ls-intro">Scroll to explore all five services, or select the one your business needs.</p>
  </div>
  <div className="ls-service-grid" ref={gridRef}>
@@ -308,7 +308,7 @@ function Portfolio({onContact}){
  </section>;
 }
 function WhyChoose(){
- return <section className="ls-section ls-why" id="why-us">{heading("Why choose us","More than good-looking work.","A smarter growth strategy.","A focused team, a connected process and a clear plan from first conversation to ongoing optimization.")}<div className="ls-reasons">{reasons.map(([t,Icon,d])=><article key={t}><Icon size={29}/><h3>{t}</h3><p>{d}</p></article>)}</div></section>;
+ return <section className="ls-section ls-why" id="why-us">{heading("Why choose us","Smart strategy.","Real results.","A focused team, a connected process and a clear plan from first conversation to ongoing optimization.")}<div className="ls-reasons">{reasons.map(([t,Icon,d],i)=><article key={t}><div className="ls-reason-top"><span className="ls-reason-icon"><Icon size={24} strokeWidth={2}/></span><span className="ls-reason-num">0{i+1}</span></div><h3>{t}</h3><p>{d}</p></article>)}</div></section>;
 }
 export function Pricing({onContact,standalone=false}){
  const [period,setPeriod]=useState("Monthly");
@@ -321,9 +321,34 @@ export function Pricing({onContact,standalone=false}){
  <div className="ls-inline-cta"><p>Need something tailored to your business?</p><button className="ls-text-link" onClick={()=>onContact("Custom plan")}>Ask for a custom plan <ArrowRight size={17}/></button>{!standalone&&<a className="ls-text-link" href="/pricing">Full pricing page <ArrowUpRight size={16}/></a>}</div>
  </section>;
 }
+const processIcons=[Target,Layers,Rocket,TrendingUp];
+const faqIcons=[Sparkles,Store,Layers,Wallet,Rocket];
 function ProcessFaq(){
- return <><section className="ls-section ls-process" id="process">{heading("Our process","From idea to","measurable growth.","A close collaboration with clear milestones and communication.")}<div className="ls-process-grid">{process.map(([t,d],i)=><article key={t}><span className="ls-process-number">0{i+1}</span><h3>{t}</h3><p>{d}</p></article>)}</div></section>
- <section className="ls-section ls-faq" id="faq">{heading("Frequently asked questions","Good questions.","Clear answers.","What to know before we start.")}<div>{faq.map(([q,a])=><details key={q}><summary>{q}<Plus size={19}/></summary><p>{a}</p></details>)}</div></section></>;
+ const faqRef=useRef(null);
+ const [faqInView,setFaqInView]=useState(false);
+ const [openFaq,setOpenFaq]=useState(-1);
+ useEffect(()=>{
+  const el=faqRef.current;
+  if(!el||!("IntersectionObserver" in window))return;
+  const obs=new IntersectionObserver(([entry])=>{
+   if(entry.isIntersecting){
+    setFaqInView(true);
+    setOpenFaq(prev=>prev===-1?0:prev);
+   }
+  },{threshold:.3});
+  obs.observe(el);
+  return()=>obs.disconnect();
+ },[]);
+ return <><section className="ls-section ls-process" id="process">{heading("Our process","From idea to","measurable growth.","A close collaboration with clear milestones and communication.")}<div className="ls-process-grid">{process.map(([t,d],i)=>{const Icon=processIcons[i];return <article key={t}><div className="ls-process-node"><span>0{i+1}</span></div><div className="ls-process-card"><span className="ls-process-step"><Icon size={15} strokeWidth={2.2}/> Step 0{i+1}</span><h3>{t}</h3><p>{d}</p></div></article>;})}</div></section>
+ <section ref={faqRef} className={"ls-section ls-faq"+(faqInView?" is-blooming":"")} id="faq">
+  <svg className="ls-faq-bloom" viewBox="0 0 400 400" fill="none" aria-hidden="true">
+   {Array.from({length:8},(_,i)=><ellipse key={i} cx="200" cy="105" rx="34" ry="88" transform={`rotate(${i*45} 200 200)`} fill="url(#petalGrad)" />)}
+   <circle cx="200" cy="200" r="26" fill="#e30613" fillOpacity="0.18"/>
+   <defs><radialGradient id="petalGrad" cx="50%" cy="30%" r="70%"><stop offset="0%" stopColor="#ff4d5e" stopOpacity="0.22"/><stop offset="100%" stopColor="#ffd6dc" stopOpacity="0.04"/></radialGradient></defs>
+  </svg>
+  <div className="ls-faq-side">{heading("Frequently asked questions",<>Good questions.<br/></>,"Clear answers.","What to know before we start.")}<div className="ls-faq-note"><div className="ls-faq-mascot" aria-hidden="true"><span className="ls-faq-qbubble">?</span><img src="/images/mivaan-faq-welcome.png" alt="" loading="lazy" decoding="async"/></div><div className="ls-faq-note-copy"><strong>Still have questions?</strong><p>Reach out and we’ll help you pick the right starting point.</p><a className="ls-faq-ask" href="#contact"><MessageCircle size={15}/> Ask us <ArrowRight size={15}/></a></div></div></div>
+  <div className="ls-faq-list">{faq.map(([q,a],i)=>{const Icon=faqIcons[i];const isOpen=openFaq===i;return <details key={q} open={isOpen}><summary onClick={e=>{e.preventDefault();setOpenFaq(isOpen?-1:i);}}><span className="ls-faq-q"><span className="ls-faq-item-icon" aria-hidden="true"><Icon size={17} strokeWidth={2}/></span><span className="ls-faq-num">0{i+1}</span><span>{q}</span></span><span className="ls-faq-toggle" aria-hidden="true">{isOpen?<Minus size={17}/>:<Plus size={17}/>}</span></summary><p>{a}</p></details>;})}</div>
+ </section></>;
 }
 export function QuoteForm({initial=""}){
  const [prepared,setPrepared]=useState(false);
@@ -333,7 +358,7 @@ export function QuoteForm({initial=""}){
  <label>Service or package<select name="service" defaultValue={initial||"Multiple services"}>{initial&&!choices.includes(initial)&&<option>{initial}</option>}{choices.map(c=><option key={c}>{c}</option>)}</select></label><label>Project details<textarea name="project" rows={4} placeholder="Tell us what you want to achieve…" required/></label><button type="submit" className="ls-btn">Prepare inquiry email <ArrowRight size={18}/></button><p className="ls-form-note" role="status">{prepared?"Your email app should open with the prepared brief. Send it there to reach MIVAAN.":"Opens your email app with your brief. No information is stored by this website."}</p></form>;
 }
 export function ContactSection(){
- return <section className="ls-section ls-contact" id="contact">{heading("Contact MIVAAN","Let's discuss","your next move.","Tell us about your goals and timeline. Our team will work with you to identify the best starting point.")}<div className="ls-contact-grid"><div className="ls-contact-info"><div><Mail/><section><h3>Email</h3><a href={"mailto:"+email}>{email}</a></section></div><div><Phone/><section><h3>Mobile</h3><a href="tel:+919712962862">+91 97129 62862</a><a href="tel:+919067853260">+91 90678 53260</a></section></div><div><MapPin/><section><h3>Studio</h3><a href={maps} target="_blank" rel="noreferrer">{address}</a></section></div><div><Clock/><section><h3>Hours</h3><p>Mon–Fri · 9 AM–6 PM IST</p></section></div></div><div className="ls-contact-form"><QuoteForm/></div></div></section>;
+ return <section className="ls-section ls-contact" id="contact">{heading("Contact MIVAAN","Let's discuss","your next move.","Tell us about your goals and timeline. Our team will work with you to identify the best starting point.")}<div className="ls-contact-grid"><div className="ls-contact-info"><div className="ls-contact-badge"><span/>Surat Studio · Replies within 24h</div><div className="ls-contact-row"><span className="ls-contact-icon"><Mail size={19}/></span><section><h3>Email</h3><a href={"mailto:"+email}>{email}</a></section></div><div className="ls-contact-row"><span className="ls-contact-icon"><Phone size={19}/></span><section><h3>Mobile</h3><a href="tel:+919712962862">+91 97129 62862</a><a href="tel:+919067853260">+91 90678 53260</a></section></div><div className="ls-contact-row"><span className="ls-contact-icon"><MapPin size={19}/></span><section><h3>Studio</h3><a href={maps} target="_blank" rel="noreferrer">{address}</a></section></div><div className="ls-contact-row"><span className="ls-contact-icon"><Clock size={19}/></span><section><h3>Hours</h3><p>Mon–Fri · 9 AM–6 PM IST</p></section></div></div><div className="ls-contact-form"><QuoteForm/></div></div></section>;
 }
 export function SiteFooter({pricingPage=false}){
  const home=pricingPage?"/":"";

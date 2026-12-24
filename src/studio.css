@@ -135,7 +135,7 @@
 @media(max-width:600px) { .studio-earth-credit { bottom:7px; right:16px; } }
 .film-active > div:has(canvas[data-frame="1"],canvas[data-frame="2"]) .studio-earth-credit, #home:not(.film-active) .studio-earth-credit { visibility:visible; }
 .studio-manifesto { left:7.6%; top:10%; bottom:6%; width:42%; }
-.studio-services-kicker { display:inline-flex; align-items:center; gap:10px; margin:0 0 1.5svh; padding:6px 14px 6px 10px; border-radius:999px; background:#ffe6ea; color:#d60015; font-size:clamp(11px,.85vw,15px); font-weight:800; letter-spacing:.06em; text-transform:uppercase; }
+.studio-services-kicker { display:inline-flex; align-items:center; gap:10px; margin:0 0 1.5svh; padding:6px 14px 6px 10px; border-radius:999px; color:#d60015; font-size:clamp(11px,.85vw,15px); font-weight:800; letter-spacing:.06em; text-transform:uppercase; }
 .studio-services-kicker::before { content:""; width:22px; height:3px; border-radius:3px; background:#e30613; }
 .studio-manifesto .studio-heading {
   font:900 min(4.15vw,8svh)/.99 "DM Sans",Arial,sans-serif;

@@ -23,9 +23,9 @@
 .about-story-copy { grid-area:copy; align-self:center; min-width:0; }
 .about-story-kicker { display:flex; align-items:center; gap:10px; font:800 12px/1.4 "DM Sans",Arial,sans-serif; text-transform:uppercase; letter-spacing:.15em; color:#d60015; margin:0 0 16px!important; }
 .about-story-kicker span { width:24px; height:2px; background:#d60015; }
-#about-heading { font:850 clamp(43px,4.6vw,86px)/.99 "DM Sans",Arial,sans-serif; letter-spacing:-.065em; margin:0; color:#252631; }
+#about-heading { font:850 clamp(36px,3.8vw,68px)/1.02 "DM Sans",Arial,sans-serif; letter-spacing:-.055em; margin:0; color:#252631; }
 #about-heading em { color:#d60015; font-style:normal; }
-.about-story-intro { max-width:640px; color:#59545b; line-height:1.55!important; font-size:clamp(15px,1.08vw,20px)!important; margin:19px 0 23px!important; }
+.about-story-intro { max-width:640px; color:#59545b; line-height:1.6!important; font-size:clamp(15px,1.08vw,18px)!important; margin:19px 0 23px!important; }
 .about-story-values { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
 .about-story-values article {
   display:flex; flex-direction:column; align-items:flex-start; gap:10px; padding:17px 18px 18px;
