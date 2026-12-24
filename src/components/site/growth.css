@@ -189,13 +189,13 @@
  .about-stat-copy { gap:3px; }
 }
 @media(max-width:760px) {
- .about-story-visual { --mascot-area:clamp(295px,43svh,375px); }
- .about-story-halo { top:calc((var(--mascot-area) - 64px) * .5); }
- .about-story-orbit { top:calc((var(--mascot-area) - 64px) * .5); }
- .about-story-orbit-inner { top:calc((var(--mascot-area) - 64px) * .5); }
- .about-story-mascot { height:calc(var(--mascot-area) - 72px); top:8px; }
- .about-story-podium { top:calc(var(--mascot-area) - 82px); }
- .about-story-location { top:calc(var(--mascot-area) - 54px); left:50%; transform:translateX(-50%); white-space:nowrap; }
+ .about-story-visual { --mascot-area:clamp(305px,44svh,385px); }
+ .about-story-halo { width:min(58%,184px); top:calc((var(--mascot-area) - 56px) * .5); }
+ .about-story-orbit { width:min(76%,240px); top:calc((var(--mascot-area) - 56px) * .5); }
+ .about-story-orbit-inner { width:min(67%,212px); top:calc((var(--mascot-area) - 56px) * .5); }
+ .about-story-mascot { height:calc(var(--mascot-area) - 72px); top:10px; }
+ .about-story-podium { top:calc(var(--mascot-area) - 80px); }
+ .about-story-location { top:calc(var(--mascot-area) - 52px); left:50%; transform:translateX(-50%); white-space:nowrap; }
 }
 @media(max-width:350px) {
  .about-story-stats strong { padding-right:0; }

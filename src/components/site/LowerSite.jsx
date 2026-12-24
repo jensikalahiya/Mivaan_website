@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { ArrowRight, ArrowUpRight, BarChart3, Monitor, MousePointerClick, Palette, MessageCircle, Check, HeartPulse, Building2, GraduationCap, ShoppingBag, Wallet, Hotel, Cpu, Store, Users, Target, Sparkles, Layers, SlidersHorizontal, Clock, Mail, Phone, MapPin, Instagram, Facebook, Plus, Minus, ChevronLeft, ChevronRight, TrendingUp, Rocket, Share2, Zap, CalendarDays, Play } from "lucide-react";
+import { ArrowRight, ArrowUpRight, BarChart3, Monitor, MousePointerClick, Palette, MessageCircle, Check, HeartPulse, Building2, GraduationCap, ShoppingBag, Wallet, Hotel, Cpu, Store, Users, Target, Sparkles, Layers, SlidersHorizontal, Clock, Mail, Phone, MapPin, Instagram, Facebook, Linkedin, Plus, Minus, ChevronLeft, ChevronRight, TrendingUp, Rocket, Share2, Zap, CalendarDays, Play } from "lucide-react";
 import "./lower-site.css";
 
 const services = [
@@ -72,72 +72,73 @@ export function ServiceMarquee(){
  const words=["Brand Systems","Performance Marketing","UI/UX Design","Website Design","Motion & Identity","SEO & Analytics"];
  return <div className="ls-marquee" aria-label={words.join(", ")}><div className="ls-marquee-track" aria-hidden="true">{[0,1].map(i=><div className="ls-marquee-group" key={i}>{words.map(w=><span key={w}>{w}<i /></span>)}</div>)}</div></div>;
 }
-function Services({onContact}){
- const [index,setIndex]=useState(0);
- const trackRef=useRef(null), stageRef=useRef(null), gridRef=useRef(null), tabsRef=useRef(null);
- const pinTop=()=>parseFloat(getComputedStyle(trackRef.current).getPropertyValue("--service-pin-top"))||100;
- useEffect(()=>{
-  const track=trackRef.current, stage=stageRef.current, grid=gridRef.current;
-  const reduced=window.matchMedia("(prefers-reduced-motion: reduce)");
-  let frame=0;
-  const update=()=>{
-   frame=0;
-   const headingEl=stage.firstElementChild;
-   const headingHeight=stage.offsetHeight-grid.offsetHeight;
-   const headerBottom=document.querySelector("header")?.getBoundingClientRect().bottom||0;
-   const topInset=Math.max(pinTop(),headerBottom+18);
-   const available=window.innerHeight-topInset-18;
-   const canPin=!reduced.matches && window.innerHeight>=560 && grid.offsetHeight<=available;
-   const hideHeading=canPin && grid.offsetHeight+headingHeight>available;
-   const stickyTop=hideHeading?topInset+Math.max(0,(available-grid.offsetHeight)/2)-headingHeight:topInset+Math.max(0,(available-stage.offsetHeight)/2);
-   track.dataset.scrollable=String(canPin);
-   track.dataset.pinMode=hideHeading?"grid":"full";
-   track.style.setProperty("--service-stage-top",stickyTop+"px");
-   if(!canPin)return;
-   const travel=Math.max(1,track.offsetHeight-stage.offsetHeight);
-   const progress=Math.max(0,Math.min(1,(stickyTop-track.getBoundingClientRect().top)/travel));
-   const next=Math.min(services.length-1,Math.floor(progress*services.length));
-   setIndex(previous=>previous===next?previous:next);
-  };
-  const schedule=()=>{if(!frame)frame=requestAnimationFrame(update);};
-  const observer=new ResizeObserver(schedule);
-  observer.observe(grid);
-  observer.observe(stage.firstElementChild);
-  window.addEventListener("scroll",schedule,{passive:true});
-  window.addEventListener("resize",schedule,{passive:true});
-  reduced.addEventListener("change",schedule);
-  update();
-  return ()=>{cancelAnimationFrame(frame);observer.disconnect();window.removeEventListener("scroll",schedule);window.removeEventListener("resize",schedule);reduced.removeEventListener("change",schedule);};
- },[]);
- useEffect(()=>{
-  const tabs=tabsRef.current, button=tabs?.children[index];
-  if(!button||tabs.scrollWidth<=tabs.clientWidth)return;
-  const rail=tabs.getBoundingClientRect(), item=button.getBoundingClientRect();
-  if(item.left<rail.left||item.right>rail.right)tabs.scrollTo({left:tabs.scrollLeft+item.left-rail.left-(rail.width-item.width)/2,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
- },[index]);
- const selectService=(next)=>{
-  setIndex(next);
-  const track=trackRef.current, stage=stageRef.current, grid=gridRef.current;
-  if(track.dataset.scrollable!=="true")return;
-  const travel=Math.max(1,track.offsetHeight-stage.offsetHeight);
-  const stickyTop=Number.parseFloat(track.style.getPropertyValue("--service-stage-top"));
-  const target=window.scrollY+track.getBoundingClientRect().top-stickyTop+travel*(next+.5)/services.length;
-  window.scrollTo({top:target,behavior:"instant"});
- };
- return <section className="ls-section ls-services" id="services">
- <div className="ls-service-track" ref={trackRef}><div className="ls-service-stage" ref={stageRef}>
- <div className="ls-heading ls-service-heading">
-  <div><p className="ls-kicker">Our services</p><h2>Five disciplines. <em>One growth system.</em></h2></div>
-  <p className="ls-intro">Scroll to explore all five services, or select the one your business needs.</p>
- </div>
- <div className="ls-service-grid" ref={gridRef}>
-  <div className="ls-service-tabs" ref={tabsRef} role="tablist" aria-label="Services">{services.map((s,i)=><button key={s.name} id={"service-tab-"+i} role="tab" aria-selected={index===i} aria-controls={"service-detail-"+i} className={i===index?"active":""} onClick={()=>selectService(i)}><span className="ls-service-tab-icon"><s.icon size={25} strokeWidth={1.8} aria-hidden="true" /></span><span className="ls-service-tab-copy"><strong>{s.name}</strong><small>{s.subtitle}</small></span><span className="ls-service-tab-arrow"><ArrowRight size={18} aria-hidden="true" /></span></button>)}</div>
-  <div className="ls-service-panels">{services.map((service,i)=>{const Icon=service.icon, active=index===i;return <article className={`ls-service-panel${active?" is-active":""}`} id={"service-detail-"+i} role="tabpanel" aria-labelledby={"service-tab-"+i} aria-hidden={!active} inert={!active} key={service.name}>
-   <div className={`ls-service-illustration ls-service-art art-${i}`} aria-hidden="true"><div className="ls-service-art-fallback"><Icon size={72} strokeWidth={1.5}/></div><img className="ls-service-art-image" src={"/images/services/"+service.name.toLowerCase().replace(/\s+/g,"-")+".png"} alt="" loading={active?"eager":"lazy"} decoding="async" onError={e=>{e.currentTarget.style.visibility="hidden"}} /></div>
-   <div className="ls-service-content"><p className="ls-service-label"><span/>{service.name}</p><h3><em>{service.lead}</em> {service.headline}</h3><p className="ls-service-description">{service.text}</p><div className="ls-service-benefits">{service.benefits.map(([Benefit,label])=><div key={label}><Benefit size={22} strokeWidth={1.8} aria-hidden="true"/><span>{label}</span></div>)}</div><button className="ls-btn" onClick={()=>onContact(service.name)}>Discuss this service <ArrowRight size={18}/></button></div>
-  </article>;})}</div>
- </div></div></div>
- </section>;
+function Services(){
+ return null;
+//  const [index,setIndex]=useState(0);
+//  const trackRef=useRef(null), stageRef=useRef(null), gridRef=useRef(null), tabsRef=useRef(null);
+//  const pinTop=()=>parseFloat(getComputedStyle(trackRef.current).getPropertyValue("--service-pin-top"))||100;
+//  useEffect(()=>{
+//   const track=trackRef.current, stage=stageRef.current, grid=gridRef.current;
+//   const reduced=window.matchMedia("(prefers-reduced-motion: reduce)");
+//   let frame=0;
+//   const update=()=>{
+//    frame=0;
+//    const headingEl=stage.firstElementChild;
+//    const headingHeight=stage.offsetHeight-grid.offsetHeight;
+//    const headerBottom=document.querySelector("header")?.getBoundingClientRect().bottom||0;
+//    const topInset=Math.max(pinTop(),headerBottom+18);
+//    const available=window.innerHeight-topInset-18;
+//    const canPin=!reduced.matches && window.innerHeight>=560 && grid.offsetHeight<=available;
+//    const hideHeading=canPin && grid.offsetHeight+headingHeight>available;
+//    const stickyTop=hideHeading?topInset+Math.max(0,(available-grid.offsetHeight)/2)-headingHeight:topInset+Math.max(0,(available-stage.offsetHeight)/2);
+//    track.dataset.scrollable=String(canPin);
+//    track.dataset.pinMode=hideHeading?"grid":"full";
+//    track.style.setProperty("--service-stage-top",stickyTop+"px");
+//    if(!canPin)return;
+//    const travel=Math.max(1,track.offsetHeight-stage.offsetHeight);
+//    const progress=Math.max(0,Math.min(1,(stickyTop-track.getBoundingClientRect().top)/travel));
+//    const next=Math.min(services.length-1,Math.floor(progress*services.length));
+//    setIndex(previous=>previous===next?previous:next);
+//   };
+//   const schedule=()=>{if(!frame)frame=requestAnimationFrame(update);};
+//   const observer=new ResizeObserver(schedule);
+//   observer.observe(grid);
+//   observer.observe(stage.firstElementChild);
+//   window.addEventListener("scroll",schedule,{passive:true});
+//   window.addEventListener("resize",schedule,{passive:true});
+//   reduced.addEventListener("change",schedule);
+//   update();
+//   return ()=>{cancelAnimationFrame(frame);observer.disconnect();window.removeEventListener("scroll",schedule);window.removeEventListener("resize",schedule);reduced.removeEventListener("change",schedule);};
+//  },[]);
+//  useEffect(()=>{
+//   const tabs=tabsRef.current, button=tabs?.children[index];
+//   if(!button||tabs.scrollWidth<=tabs.clientWidth)return;
+//   const rail=tabs.getBoundingClientRect(), item=button.getBoundingClientRect();
+//   if(item.left<rail.left||item.right>rail.right)tabs.scrollTo({left:tabs.scrollLeft+item.left-rail.left-(rail.width-item.width)/2,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
+//  },[index]);
+//  const selectService=(next)=>{
+//   setIndex(next);
+//   const track=trackRef.current, stage=stageRef.current, grid=gridRef.current;
+//   if(track.dataset.scrollable!=="true")return;
+//   const travel=Math.max(1,track.offsetHeight-stage.offsetHeight);
+//   const stickyTop=Number.parseFloat(track.style.getPropertyValue("--service-stage-top"));
+//   const target=window.scrollY+track.getBoundingClientRect().top-stickyTop+travel*(next+.5)/services.length;
+//   window.scrollTo({top:target,behavior:"instant"});
+//  };
+//  return <section className="ls-section ls-services" id="services">
+//  <div className="ls-service-track" ref={trackRef}><div className="ls-service-stage" ref={stageRef}>
+//  <div className="ls-heading ls-service-heading">
+//   <div><p className="ls-kicker">Our services</p><h2>Five disciplines. <em>One growth system.</em></h2></div>
+//   <p className="ls-intro">Scroll to explore all five services, or select the one your business needs.</p>
+//  </div>
+//  <div className="ls-service-grid" ref={gridRef}>
+//   <div className="ls-service-tabs" ref={tabsRef} role="tablist" aria-label="Services">{services.map((s,i)=><button key={s.name} id={"service-tab-"+i} role="tab" aria-selected={index===i} aria-controls={"service-detail-"+i} className={i===index?"active":""} onClick={()=>selectService(i)}><span className="ls-service-tab-icon"><s.icon size={25} strokeWidth={1.8} aria-hidden="true" /></span><span className="ls-service-tab-copy"><strong>{s.name}</strong><small>{s.subtitle}</small></span><span className="ls-service-tab-arrow"><ArrowRight size={18} aria-hidden="true" /></span></button>)}</div>
+//   <div className="ls-service-panels">{services.map((service,i)=>{const Icon=service.icon, active=index===i;return <article className={`ls-service-panel${active?" is-active":""}`} id={"service-detail-"+i} role="tabpanel" aria-labelledby={"service-tab-"+i} aria-hidden={!active} inert={!active} key={service.name}>
+//    <div className={`ls-service-illustration ls-service-art art-${i}`} aria-hidden="true"><div className="ls-service-art-fallback"><Icon size={72} strokeWidth={1.5}/></div><img className="ls-service-art-image" src={"/images/services/"+service.name.toLowerCase().replace(/\s+/g,"-")+".png"} alt="" loading={active?"eager":"lazy"} decoding="async" onError={e=>{e.currentTarget.style.visibility="hidden"}} /></div>
+//    <div className="ls-service-content"><p className="ls-service-label"><span/>{service.name}</p><h3><em>{service.lead}</em> {service.headline}</h3><p className="ls-service-description">{service.text}</p><div className="ls-service-benefits">{service.benefits.map(([Benefit,label])=><div key={label}><Benefit size={22} strokeWidth={1.8} aria-hidden="true"/><span>{label}</span></div>)}</div><button className="ls-btn" onClick={()=>onContact(service.name)}>Discuss this service <ArrowRight size={18}/></button></div>
+//   </article>;})}</div>
+//  </div></div></div>
+//  </section>;
 }
 function Industries({onContact}){
  return <section className="ls-section ls-industries" id="industries" aria-labelledby="industries-heading">
@@ -354,16 +355,16 @@ function ProcessFaq(){
 export function QuoteForm({initial=""}){
  const [prepared,setPrepared]=useState(false);
  const choices=[...services.map(s=>s.name),...plans.map(p=>p.name+" Package"),"Custom plan","Multiple services"];
- return <form className="ls-form" onSubmit={e=>{e.preventDefault();const fd=new FormData(e.currentTarget);const body=["Name: "+fd.get("name"),"Email: "+fd.get("email"),"Company: "+fd.get("company"),"Budget: "+fd.get("budget"),"Interested in: "+fd.get("service"),"","Project: "+fd.get("project")].join("\n");window.location.href="mailto:"+email+"?subject="+encodeURIComponent("MIVAAN project enquiry — "+fd.get("name"))+"&body="+encodeURIComponent(body);setPrepared(true)}}>
+ return <form className="ls-form" onSubmit={e=>{e.preventDefault();const fd=new FormData(e.currentTarget);const body=["Hello MIVAAN Digital Solutions,","","Name: "+fd.get("name"),"Email: "+fd.get("email"),"Company: "+(fd.get("company")||"-"),"Budget: "+(fd.get("budget")||"Not specified"),"Interested in: "+fd.get("service"),"","Project details:",fd.get("project")].join("\n");window.open("https://wa.me/919067853260?text="+encodeURIComponent(body),"_blank","noopener,noreferrer");setPrepared(true)}}>
  <div className="ls-form-grid"><label>Name<input autoComplete="name" name="name" placeholder="Your name" required/></label><label>Email<input type="email" autoComplete="email" name="email" placeholder="you@company.com" required/></label><label>Company<input autoComplete="organization" name="company" placeholder="Business name"/></label><label>Budget<select name="budget" defaultValue=""><option value="">Select a budget</option><option>Under ₹10,000</option><option>₹10,000–₹30,000</option><option>₹30,000–₹80,000</option><option>₹80,000+</option><option>Not sure yet</option></select></label></div>
- <label>Service or package<select name="service" defaultValue={initial||"Multiple services"}>{initial&&!choices.includes(initial)&&<option>{initial}</option>}{choices.map(c=><option key={c}>{c}</option>)}</select></label><label>Project details<textarea name="project" rows={4} placeholder="Tell us what you want to achieve…" required/></label><button type="submit" className="ls-btn">Prepare inquiry email <ArrowRight size={18}/></button><p className="ls-form-note" role="status">{prepared?"Your email app should open with the prepared brief. Send it there to reach MIVAAN.":"Opens your email app with your brief. No information is stored by this website."}</p></form>;
+ <label>Service or package<select name="service" defaultValue={initial||"Multiple services"}>{initial&&!choices.includes(initial)&&<option>{initial}</option>}{choices.map(c=><option key={c}>{c}</option>)}</select></label><label>Project details<textarea name="project" rows={4} placeholder="Tell us what you want to achieve…" required/></label><button type="submit" className="ls-btn">Send inquiry on WhatsApp <ArrowRight size={18}/></button><p className="ls-form-note" role="status">{prepared?"WhatsApp (+91 90678 53260) has been opened with your brief. Send the message there to reach MIVAAN.":"Opens WhatsApp (+91 90678 53260) with your brief. No information is stored by this website."}</p></form>;
 }
 export function ContactSection(){
  return <section className="ls-section ls-contact" id="contact">{heading("Contact MIVAAN","Let's discuss","your next move.","Tell us about your goals and timeline. Our team will work with you to identify the best starting point.")}<div className="ls-contact-grid"><div className="ls-contact-info"><div className="ls-contact-badge"><span/>Surat Studio · Replies within 24h</div><div className="ls-contact-row"><span className="ls-contact-icon"><Mail size={19}/></span><section><h3>Email</h3><a href={"mailto:"+email}>{email}</a></section></div><div className="ls-contact-row"><span className="ls-contact-icon"><Phone size={19}/></span><section><h3>Mobile</h3><a href="tel:+919712962862">+91 97129 62862</a><a href="tel:+919067853260">+91 90678 53260</a></section></div><div className="ls-contact-row"><span className="ls-contact-icon"><MapPin size={19}/></span><section><h3>Studio</h3><a href={maps} target="_blank" rel="noreferrer">{address}</a></section></div><div className="ls-contact-row"><span className="ls-contact-icon"><Clock size={19}/></span><section><h3>Hours</h3><p>Mon–Fri · 9 AM–6 PM IST</p></section></div></div><div className="ls-contact-form"><QuoteForm/></div></div></section>;
 }
 export function SiteFooter({pricingPage=false}){
  const home=pricingPage?"/":"";
- return <footer className="ls-footer"><div className="ls-footer-grid"><div><a href={home+"#home"}><img src="/images/mivaan-logo.svg" alt="MIVAAN Digital Solutions" /></a><p>Strategy, design and campaigns that bring attention closer to meaningful growth.</p></div><div><h3>Explore</h3>{["about","services","work","process"].map(x=><a key={x} href={home+"#"+x}>{x[0].toUpperCase()+x.slice(1)}</a>)}<a href="/pricing">Pricing</a></div><div><h3>Contact</h3><a href={"mailto:"+email}>{email}</a><a href="tel:+919712962862">+91 97129 62862</a><a href="tel:+919067853260">+91 90678 53260</a><a href={maps} target="_blank" rel="noreferrer">{address}</a></div><div><h3>Connect</h3><a href="https://www.facebook.com/profile.php?id=61590979620794" target="_blank" rel="noreferrer"><Facebook size={17}/> Facebook</a><a href="https://www.instagram.com/mivaandigitalsolution/" target="_blank" rel="noreferrer"><Instagram size={17}/> Instagram</a></div></div><div className="ls-footer-bottom"><p>© {new Date().getFullYear()} MIVAAN Digital Solutions. All rights reserved.</p><a href={home+"#home"}>Back to top ↑</a></div></footer>;
+ return <footer className="ls-footer"><div className="ls-footer-grid"><div><a href={home+"#home"}><img src="/images/mivaan-logo.svg" alt="MIVAAN Digital Solutions" /></a><p>Strategy, design and campaigns that bring attention closer to meaningful growth.</p></div><div><h3>Explore</h3>{["about","services","work","process"].map(x=><a key={x} href={home+"#"+x}>{x[0].toUpperCase()+x.slice(1)}</a>)}<a href="/pricing">Pricing</a></div><div><h3>Contact</h3><a href={"mailto:"+email}>{email}</a><a href="tel:+919712962862">+91 97129 62862</a><a href="tel:+919067853260">+91 90678 53260</a><a href={maps} target="_blank" rel="noreferrer">{address}</a></div><div><h3>Connect</h3><a href="https://wa.me/919067853260?text=Hello%20MIVAAN%20Digital%20Solutions%2C%20I%20would%20like%20to%20discuss%20a%20project%20inquiry." target="_blank" rel="noreferrer"><MessageCircle size={17}/> WhatsApp</a><a href="https://www.linkedin.com/company/mivaandigital/" target="_blank" rel="noreferrer"><Linkedin size={17}/> LinkedIn</a><a href="https://www.facebook.com/profile.php?id=61590979620794" target="_blank" rel="noreferrer"><Facebook size={17}/> Facebook</a><a href="https://www.instagram.com/mivaandigitalsolution/" target="_blank" rel="noreferrer"><Instagram size={17}/> Instagram</a></div></div><div className="ls-footer-bottom"><p>© {new Date().getFullYear()} MIVAAN Digital Solutions. All rights reserved.</p><a href={home+"#home"}>Back to top ↑</a></div></footer>;
 }
 export function LowerSite({onContact}){
  return <div className="lower-site"><ServiceMarquee/><Services onContact={onContact}/><Industries onContact={onContact}/><Portfolio onContact={onContact}/><WhyChoose/><Pricing onContact={onContact}/><ProcessFaq/><ContactSection/></div>;

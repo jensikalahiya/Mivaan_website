@@ -18,6 +18,7 @@ interface StoryBeat {
   title: string;
   body: string;
   summary: string;
+  benefits: readonly string[];
   align: "left" | "right";
   start: number;
   end: number;
@@ -30,6 +31,7 @@ const STORY_BEATS: StoryBeat[] = [
     title: "Digital Marketing",
     summary: "Campaigns, ads & lead generation",
     body: "Reach the right audience with strategic Google and Meta campaigns, measurable funnels and lead generation.",
+    benefits: ["More traffic", "Better engagement", "Higher conversions", "Measurable growth"],
     align: "left",
     start: 0.405,
     end: 0.55,
@@ -40,6 +42,7 @@ const STORY_BEATS: StoryBeat[] = [
     title: "Website Design",
     summary: "Responsive, fast & SEO-ready websites",
     body: "Fast, responsive websites built for clarity, credibility and customer action, with CMS-ready and SEO-friendly structure.",
+    benefits: ["Responsive design", "CMS-ready", "SEO structure", "Performance"],
     align: "right",
     start: 0.555,
     end: 0.625,
@@ -50,6 +53,7 @@ const STORY_BEATS: StoryBeat[] = [
     title: "Landing Page Design",
     summary: "Focused pages that convert",
     body: "Convert campaign traffic into enquiries with focused offers, compelling copy and streamlined lead capture.",
+    benefits: ["Clear offers", "A/B testing", "Lead capture", "Conversion copy"],
     align: "left",
     start: 0.63,
     end: 0.71,
@@ -60,6 +64,7 @@ const STORY_BEATS: StoryBeat[] = [
     title: "Graphic Design",
     summary: "Brand visuals & campaign creatives",
     body: "Create consistent, memorable brand visuals for every campaign, conversation and customer touchpoint.",
+    benefits: ["Brand kits", "Ad creatives", "Social posts", "Sales collateral"],
     align: "right",
     start: 0.715,
     end: 0.77,
@@ -70,6 +75,7 @@ const STORY_BEATS: StoryBeat[] = [
     title: "Social Media Management",
     summary: "Content, publishing & reporting",
     body: "Stay visible and consistent with a reliable content system, community management, reels and performance reporting.",
+    benefits: ["Content planning", "Community", "Reels & stories", "Reporting"],
     align: "left",
     start: 0.775,
     end: 0.825,
@@ -466,6 +472,11 @@ export function HeroScrollFilm({ onContact }: { onContact: () => void }) {
               >
                 {beat.body}
               </p>
+              <div className={`film-beat-benefits${beat.align === "right" ? " is-right" : ""}`}>
+                {beat.benefits.map((b) => (
+                  <span key={b}>{b}</span>
+                ))}
+              </div>
             </div>
           ))}
 
