@@ -1,6 +1,6 @@
 
 
-import { ArrowRight, Play, MapPin, MessageCircle, Monitor, BarChart3, Layers } from "lucide-react";
+import { ArrowDown, ArrowRight, Mouse, Play, MapPin, MessageCircle, Monitor, BarChart3, Layers, Megaphone, PanelsTopLeft, Palette, Share2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { LegacyFrameJourney, openingGlobeScale, openingGlobeCenterY } from "./LegacyFrameJourney";
 import { LegacyEarth } from "./LegacyEarth";
@@ -13,6 +13,7 @@ const services = [
 ] as const;
 
 interface StoryBeat {
+  icon: typeof Megaphone;
   code: string;
   title: string;
   body: string;
@@ -24,6 +25,7 @@ interface StoryBeat {
 
 const STORY_BEATS: StoryBeat[] = [
   {
+    icon: Megaphone,
     code: "01 / 05 — Our services",
     title: "Digital Marketing",
     summary: "Campaigns, ads & lead generation",
@@ -33,6 +35,7 @@ const STORY_BEATS: StoryBeat[] = [
     end: 0.55,
   },
   {
+    icon: Monitor,
     code: "02 / 05 — Our services",
     title: "Website Design",
     summary: "Responsive, fast & SEO-ready websites",
@@ -42,6 +45,7 @@ const STORY_BEATS: StoryBeat[] = [
     end: 0.625,
   },
   {
+    icon: PanelsTopLeft,
     code: "03 / 05 — Our services",
     title: "Landing Page Design",
     summary: "Focused pages that convert",
@@ -51,6 +55,7 @@ const STORY_BEATS: StoryBeat[] = [
     end: 0.71,
   },
   {
+    icon: Palette,
     code: "04 / 05 — Our services",
     title: "Graphic Design",
     summary: "Brand visuals & campaign creatives",
@@ -60,6 +65,7 @@ const STORY_BEATS: StoryBeat[] = [
     end: 0.77,
   },
   {
+    icon: Share2,
     code: "05 / 05 — Our services",
     title: "Social Media Management",
     summary: "Content, publishing & reporting",
@@ -383,29 +389,33 @@ export function HeroScrollFilm({ onContact }: { onContact: () => void }) {
         <div
           ref={manifestoWrapRef}
           style={{ opacity: 0, willChange: "transform, opacity" }}
-          className="studio-manifesto pointer-events-none absolute z-50 flex flex-col justify-center"
+          className="studio-manifesto pointer-events-auto absolute z-50 flex flex-col justify-center"
         >
           <div className="w-full">
-            <h2 className="studio-heading">Our Services<span>.</span></h2>
+            <p className="studio-services-kicker">Our services</p>
+            <h2 className="studio-heading">Our Services.<br />Built for <span>your growth.<svg aria-hidden="true" viewBox="0 0 260 20" preserveAspectRatio="none" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round"><path d="M4 14 Q130 -2 256 14" /></svg></span></h2>
+            <p className="studio-services-description">
+              Innovative digital solutions to help your brand grow, engage and succeed online.
+            </p>
 
-            <div className="mt-4 flex flex-col space-y-4">
-              <div className="studio-card studio-service-overview rounded-2xl border border-black/10 bg-white/80 backdrop-blur-sm">
+            <div className="studio-service-overview">
                 <ul>
-                  {STORY_BEATS.map(beat => (
+                  {STORY_BEATS.map(({ icon: Icon, ...beat }) => (
                     <li key={beat.title}>
-                      <span className="studio-service-indicator" aria-hidden="true" />
-                      <div><strong>{beat.title}</strong><p>{beat.summary}</p></div>
+                      <a href="#services" aria-label={`Explore ${beat.title}`}>
+                        <span className="studio-service-icon"><Icon aria-hidden="true" /></span>
+                        <span className="studio-service-divider" aria-hidden="true" />
+                        <span className="studio-service-copy"><strong>{beat.title}</strong><span>{beat.summary}</span></span>
+                        <span className="studio-service-arrow"><ArrowRight aria-hidden="true" /></span>
+                      </a>
                     </li>
                   ))}
                 </ul>
-              </div>
-
-              <div className="hidden items-center space-x-3 text-xs font-bold uppercase tracking-[0.22em] text-[#0A0A0A]/70 dark:text-white/70 lg:flex">
-                <span>Keep scrolling to zoom in</span>
-                <span className="flex h-7 w-4 justify-center border border-black/25 p-1 dark:border-white/25">
-                  <span className="h-1.5 w-1 bg-[#E30613] animate-scroll-dot" />
-                </span>
-              </div>
+            </div>
+            <div className="studio-service-scroll" aria-hidden="true">
+              <span />
+              <div><Mouse /><strong>Keep scrolling to zoom in</strong><ArrowDown /></div>
+              <span />
             </div>
           </div>
         </div>
