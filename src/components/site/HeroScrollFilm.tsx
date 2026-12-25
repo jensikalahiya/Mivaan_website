@@ -105,6 +105,21 @@ export function HeroScrollFilm({ onContact }: { onContact: () => void }) {
   const [heroInteractive, setHeroInteractive] = useState(true);
 
   const [activeBeat, setActiveBeat] = useState(-1);
+
+  const scrollToProgress = (progress: number) => {
+    const section = sectionRef.current;
+    if (!section) return;
+    const maxScroll = Math.max(0, section.offsetHeight - window.innerHeight);
+    if (maxScroll <= 0) {
+      document.getElementById("about")?.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth" });
+      return;
+    }
+    const sectionTop = section.getBoundingClientRect().top + window.scrollY;
+    window.scrollTo({
+      top: sectionTop + maxScroll * progress,
+      behavior: reducedMotion ? "auto" : "smooth",
+    });
+  };
   const [reducedMotion, setReducedMotion] = useState(false);
 
   useEffect(() => {
@@ -365,7 +380,13 @@ export function HeroScrollFilm({ onContact }: { onContact: () => void }) {
               <p className="studio-description">We build campaign funnels, landing pages, social content and websites for qualified leads and measurable growth.</p>
               <div className="studio-actions">
                 <button type="button" onClick={onContact}>Get a Quote <ArrowRight /></button>
-                <a href="#services"><Play /> See Growth Services</a>
+                <a
+                  href="#services"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    scrollToProgress(0.09);
+                  }}
+                ><Play /> See Growth Services</a>
               </div>
             </div>
             <p className="studio-location"><MapPin /> Surat, India · Working everywhere</p>
@@ -381,12 +402,23 @@ export function HeroScrollFilm({ onContact }: { onContact: () => void }) {
             </div>
           </div>
           <div className="studio-services">
-            {services.map(([Icon, title, description]) => (
-              <a key={title} href="#services">
-                <Icon aria-hidden="true" />
-                <span><strong>{title}</strong>{description}</span>
-              </a>
-            ))}
+            {services.map(([Icon, title, description], idx) => {
+              const beatIndex = idx === 2 ? 3 : idx === 3 ? 4 : idx;
+              const beat = STORY_BEATS[beatIndex];
+              return (
+                <a
+                  key={title}
+                  href="#services"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    scrollToProgress(beat ? (beat.start + beat.end) / 2 : 0.09);
+                  }}
+                >
+                  <Icon aria-hidden="true" />
+                  <span><strong>{title}</strong>{description}</span>
+                </a>
+              );
+            })}
           </div>
         </div>
         <span className="studio-earth-credit">Google Earth</span>
@@ -408,7 +440,14 @@ export function HeroScrollFilm({ onContact }: { onContact: () => void }) {
                 <ul>
                   {STORY_BEATS.map(({ icon: Icon, ...beat }) => (
                     <li key={beat.title}>
-                      <a href="#services" aria-label={`Explore ${beat.title}`}>
+                      <a
+                        href="#services"
+                        aria-label={`Explore ${beat.title}`}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          scrollToProgress((beat.start + beat.end) / 2);
+                        }}
+                      >
                         <span className="studio-service-icon"><Icon aria-hidden="true" /></span>
                         <span className="studio-service-divider" aria-hidden="true" />
                         <span className="studio-service-copy"><strong>{beat.title}</strong><span>{beat.summary}</span></span>

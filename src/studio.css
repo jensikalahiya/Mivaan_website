@@ -245,3 +245,60 @@
   #root > header .menu-button { padding:4px; }
 }
 @media(max-width:365px) { #root > header .header-cta svg { display:none; } }
+
+/* Dark Theme: Hero & Studio Intro */
+html.dark .studio-intro,
+html.dark .film-active > div:first-child {
+  background:radial-gradient(ellipse at 69% 57%,rgba(214,0,21,.22),transparent 46%),linear-gradient(140deg,#0b0c10,#12141b 66%,#181116 78%,#0b0c10);
+  color:#f4f5f8;
+}
+html.dark .studio-intro::before,
+html.dark .studio-intro::after {
+  opacity:calc(var(--studio-ribbons,1) * .72);
+}
+html.dark .studio-kicker,
+html.dark .studio-location { color:#a4a7b5; }
+html.dark .studio-message h1 { color:#f7f8fb; }
+html.dark .studio-message h1 span { color:var(--red); }
+html.dark .studio-description { color:#c6c9d4; }
+html.dark .studio-actions a { color:#f4f5f8; border-color:#d60015; }
+html.dark .studio-actions a svg { color:#d60015; }
+html.dark .studio-art::before {
+  border-color:rgba(255,255,255,.16);
+  background:radial-gradient(circle,rgba(214,0,21,.16) 0%,rgba(255,90,105,.08) 55%,transparent 75%);
+  box-shadow:0 0 42px rgba(214,0,21,.24),0 0 84px rgba(255,70,90,.14),inset 0 0 38px rgba(255,255,255,.06);
+}
+html.dark .studio-services {
+  background:rgba(20,22,30,.78);
+  border-color:rgba(255,255,255,.12);
+  box-shadow:0 12px 32px rgba(0,0,0,.45);
+}
+html.dark .studio-services a { color:#a8abb8; }
+html.dark .studio-services a+a { border-left-color:rgba(255,255,255,.1); }
+html.dark .studio-services strong { color:#f5f6fa; }
+html.dark .studio-services a:hover strong { color:#d60015; }
+html.dark .studio-earth-credit { color:#8f92a0; }
+html.dark .studio-services-kicker { color:#d60015; }
+html.dark .studio-manifesto .studio-heading { color:#f5f6fa; }
+html.dark .studio-heading span { color:#d60015; }
+html.dark .studio-services-description { color:#b4b7c4; }
+html.dark .studio-service-overview li > a {
+  background:rgba(20,22,30,.86);
+  border-color:rgba(255,255,255,.12);
+  box-shadow:0 8px 20px rgba(0,0,0,.35);
+}
+html.dark .studio-service-overview li > a:hover {
+  border-color:rgba(255,71,87,.45);
+  box-shadow:0 12px 26px rgba(214,0,21,.2);
+}
+html.dark .studio-service-icon { background:rgba(214,0,21,.18); color:#e30613; }
+html.dark .studio-service-copy strong { color:#f5f6fa; }
+html.dark .studio-service-copy span { color:#a6a9b6; }
+html.dark .studio-service-arrow { background:rgba(255,255,255,.08); color:#e30613; box-shadow:none; }
+html.dark .studio-service-scroll > span { background:rgba(255,255,255,.16); }
+html.dark .studio-service-scroll > div {
+  background:rgba(20,22,30,.88);
+  border-color:rgba(255,255,255,.14);
+  color:#f4f5f8;
+}
+html.dark .studio-service-scroll svg { color:#e30613; }

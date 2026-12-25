@@ -4,7 +4,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Float, OrbitControls, RoundedBox } from '@react-three/drei';
 import * as THREE from 'three';
 import gsap from 'gsap'; import { ScrollTrigger } from 'gsap/ScrollTrigger'; import Lenis from 'lenis';
-import { Menu, X, Plus, Minus, Check, MoveUpRight, Instagram, Mail, ArrowRight, Play, MapPin, Zap, Monitor, BarChart3, Layers } from 'lucide-react';
+import { Menu, X, Plus, Minus, Check, MoveUpRight, Instagram, Mail, ArrowRight, Play, MapPin, Zap, Monitor, BarChart3, Layers, Sun, Moon, MessageCircle, Phone } from 'lucide-react';
 import './opening.css';
 import './studio.css';
 import { HeroScrollFilm } from './components/site/HeroScrollFilm';
@@ -45,6 +45,21 @@ function App() {
     const [menu, setMenu] = useState(false);
     const [quote, setQuote] = useState(null);
     const [heroVisible, setHeroVisible] = useState(!pricingPage);
+    const [theme, setTheme] = useState(() => {
+      try {
+        return localStorage.getItem('mivaan-theme') === 'dark' ? 'dark' : 'light';
+      } catch {
+        return 'light';
+      }
+    });
+    useEffect(() => {
+      document.documentElement.classList.toggle('dark', theme === 'dark');
+      document.documentElement.dataset.theme = theme;
+      try { localStorage.setItem('mivaan-theme', theme); } catch {}
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#0b0c10' : '#E30613');
+    }, [theme]);
+    const toggleTheme = () => setTheme(t => (t === 'dark' ? 'light' : 'dark'));
     useEffect(() => {
       const hero = document.querySelector('#home');
       if (!hero) return;
@@ -58,14 +73,41 @@ function App() {
     }, [heroVisible]);
     useEffect(() => {
       document.title = pricingPage ? 'Pricing | MIVAAN Digital Solutions' : 'MIVAAN — Digital Marketing Agency in Surat';
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      const lenis = new Lenis({ duration: 1.15, anchors: true });
-      let raf;
-      const tick = t => { lenis.raf(t); raf = requestAnimationFrame(tick); };
-      raf = requestAnimationFrame(tick);
-      lenis.on('scroll', ScrollTrigger.update);
-      return () => { cancelAnimationFrame(raf); lenis.destroy(); };
-    }, []);
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let lenis = null;
+      let raf = 0;
+      if (!reduced) {
+        lenis = new Lenis({ duration: 1.15, anchors: true });
+        const tick = t => { lenis.raf(t); raf = requestAnimationFrame(tick); };
+        raf = requestAnimationFrame(tick);
+        lenis.on('scroll', ScrollTrigger.update);
+      }
+      let hashTimer = 0;
+      const hash = window.location.hash;
+      if (!pricingPage && hash && hash !== '#home') {
+        const scrollToHash = () => {
+          let targetTop = null;
+          if (hash === '#services') {
+            const hero = document.getElementById('home');
+            const maxScroll = hero ? Math.max(0, hero.offsetHeight - window.innerHeight) : 0;
+            if (maxScroll > 0) targetTop = hero.offsetTop + maxScroll * 0.09;
+          } else {
+            const el = document.querySelector(hash);
+            if (el) targetTop = el.getBoundingClientRect().top + window.scrollY - 95;
+          }
+          if (targetTop !== null) {
+            if (lenis) lenis.scrollTo(targetTop, { immediate: false });
+            else window.scrollTo({ top: targetTop, behavior: reduced ? 'auto' : 'smooth' });
+          }
+        };
+        hashTimer = window.setTimeout(scrollToHash, 450);
+      }
+      return () => {
+        if (hashTimer) clearTimeout(hashTimer);
+        if (raf) cancelAnimationFrame(raf);
+        lenis?.destroy();
+      };
+    }, [pricingPage]);
     useEffect(() => {
       if (quote === null) return;
       const previous = document.activeElement;
@@ -88,16 +130,40 @@ function App() {
     return <>
       <a className="skip" href="#main">Skip to content</a>
       <header>
-        <a className="wordmark" href={home+'#home'}><img src="/images/mivaan-logo.svg" alt="MIVAAN Digital Solutions" width="185" height="45" /></a>
+        <a className="wordmark" href={home+'#home'}><img src={theme === 'dark' ? '/images/mivaan-logo-dark.svg' : '/images/mivaan-logo.svg'} alt="MIVAAN Digital Solutions" width="185" height="45" /></a>
         <nav className={menu ? 'open' : ''}>
           <a href={home+'#about'} onClick={()=>setMenu(false)}>About Us</a>
-          <a href={home+'#services'} onClick={()=>setMenu(false)}>What We Do</a>
+          <a
+            href={home+'#services'}
+            onClick={(e)=>{
+              setMenu(false);
+              if (!pricingPage) {
+                const hero = document.getElementById('home');
+                const maxScroll = hero ? Math.max(0, hero.offsetHeight - window.innerHeight) : 0;
+                if (maxScroll > 0) {
+                  e.preventDefault();
+                  window.scrollTo({ top: hero.offsetTop + maxScroll * 0.09, behavior: 'smooth' });
+                }
+              }
+            }}
+          >What We Do</a>
           <a href={home+'#work'} onClick={()=>setMenu(false)}>Our Work</a>
           <a href="/pricing" onClick={()=>setMenu(false)}>Pricing</a>
           <a href={home+'#process'} onClick={()=>setMenu(false)}>The Process</a>
         </nav>
-        <button className="button small header-cta pill-btn" onClick={()=>open()}>Let's Talk Growth <ArrowRight size={15}/></button>
-        <button className="menu-button" aria-label={menu?'Close menu':'Open menu'} aria-expanded={menu} onClick={()=>setMenu(!menu)}>{menu?<X/>:<Menu/>}</button>
+        <div className="header-actions">
+          <button
+            type="button"
+            className="theme-toggle"
+            onClick={toggleTheme}
+            aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+            title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+          >
+            {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
+          </button>
+          <button className="button small header-cta pill-btn" onClick={()=>open()}>Let's Talk Growth <ArrowRight size={15}/></button>
+          <button className="menu-button" aria-label={menu?'Close menu':'Open menu'} aria-expanded={menu} onClick={()=>setMenu(!menu)}>{menu?<X/>:<Menu/>}</button>
+        </div>
       </header>
       <main id="main">
         {pricingPage ? <div className="lower-site"><Pricing onContact={open} standalone/><ContactSection/></div> : <>
@@ -105,8 +171,26 @@ function App() {
           <LowerSite onContact={open}/>
         </>}
       </main>
-      <SiteFooter pricingPage={pricingPage}/>
-      <button className="floating-contact" onClick={()=>open()}><span/> Let's talk</button>
+      <SiteFooter pricingPage={pricingPage} theme={theme}/>
+      <div className="floating-actions">
+        <a
+          className="floating-fab floating-call"
+          href="tel:+919712962862"
+          aria-label="Call MIVAAN Digital Solutions"
+          title="Call +91 97129 62862"
+        >
+          <Phone size={20} aria-hidden="true"/>
+        </a>
+        <button
+          type="button"
+          className="floating-fab floating-contact"
+          onClick={()=>open()}
+          aria-label="Let's talk"
+          title="Let's talk"
+        >
+          <MessageCircle size={20} aria-hidden="true"/>
+        </button>
+      </div>
       {quote !== null && <div className="modal" onClick={e=>{if(e.target===e.currentTarget)setQuote(null);}}>
         <section className="dialog ls-quote-dialog" role="dialog" aria-modal="true" aria-labelledby="quote-title">
           <button className="close" aria-label="Close project brief" onClick={()=>setQuote(null)}><X/></button>
